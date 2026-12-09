@@ -64,6 +64,42 @@ button.b:disabled{opacity:.5}
 label.ta{display:flex;flex-direction:column;font-size:12px;color:var(--mut);margin-top:10px;gap:3px}
 label.ta textarea{width:100%}
 .ml{color:inherit;text-decoration:underline}
+
+/* formularios agrupados */
+.card{box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04);border-color:#ececf0}
+.card>h2{font-size:20px;letter-spacing:-.01em}
+.grid{display:block!important;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;max-width:720px}
+.grid label{flex-direction:row!important;align-items:center;justify-content:space-between;gap:16px;padding:0 14px;min-height:46px;border-bottom:1px solid #f0f0f3;font-size:14px!important;color:var(--ink)!important}
+.grid label:last-child{border-bottom:0}
+.grid label input,.grid label select{border:0!important;background:transparent!important;text-align:right;flex:1;min-width:0;padding:10px 0;color:#444;outline:none}
+.grid label:focus-within{background:#faf7f8}
+.grid label input::placeholder{color:#bbb}
+label.ta{color:var(--ink)!important;font-size:14px!important;max-width:720px}
+label.ta textarea{border:1px solid var(--line);border-radius:12px;padding:12px 14px;resize:vertical;min-height:70px;outline:none}
+label.ta textarea:focus,.card input:focus,.card select:focus{box-shadow:0 0 0 3px rgba(170,19,46,.15);border-color:var(--red)}
+.sh{margin:20px 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#8e8e93;font-weight:600}
+.sh:first-of-type{margin-top:4px}
+/* listados */
+table{border-collapse:separate;border-spacing:0}
+tbody tr:hover td{background:#fafafc}
+td{padding:11px 8px!important}
+th{border-bottom:1px solid var(--line)!important;font-weight:600}
+.av{display:inline-flex;width:30px;height:30px;border-radius:50%;background:#f1e4e7;color:var(--red);font-weight:600;font-size:12px;align-items:center;justify-content:center;margin-right:10px;vertical-align:middle}
+.tag{font-weight:500}
+/* barrancos en vivo */
+.stat.alert{border-color:var(--red);background:#fdf3f5}.stat.alert b{color:var(--red)}
+.kan{display:grid;grid-template-columns:repeat(3,minmax(240px,1fr));gap:12px;margin-top:8px;overflow-x:auto;align-items:start}
+.kcol h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#8e8e93;margin:6px 0 8px}
+.gc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.gc.late{border-left:4px solid var(--red);background:#fdf3f5}
+.gc.noshow{border-left:4px solid #d98a00;background:#fff8ea}
+.gh{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:2px;flex-wrap:wrap}
+.why{font-size:12px;font-weight:600;color:var(--red);width:100%}
+.gc.noshow .why{color:#9a6200}
+.gm{margin-top:6px;font-size:13px}
+.ah{font-size:14px;margin:18px 0 8px}.ah.red{color:var(--red)}.ah.amber{color:#9a6200}
+a.b.wa{background:#25D366;border-color:#25D366;color:#fff;text-decoration:none;display:inline-block}
+a.b.sm{padding:3px 9px;font-size:13px;border-radius:8px}
 .hide{display:none!important}
 .scroll{overflow-x:auto}
 </style>
@@ -136,8 +172,9 @@ async function init(){
 }
 $('#nav').onclick = e => { const b=e.target.closest('button'); if(b) show(b.dataset.t); };
 function show(t){
-  tab=t; document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  clearInterval(live); tab=t; document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
   ({part:vPart,prog:vProg,barr:vBarr,donde:vDonde,cena:vCena,log:vLog})[t]();
+  if(t==='donde') live=setInterval(()=>{ if(tab==='donde' && !document.hidden) vDonde(); },30000);
 }
 
 /* ---------- participantes ---------- */
@@ -174,7 +211,7 @@ async function vPart(){
   const draw = () => {
     const q = $('#q').value.toLowerCase(), s = $('#sf').value;
     $('#pt').innerHTML = rows.filter(r => (!s||r.status===s) && (!q || (r.full_name+' '+r.email+' '+(r.code?pad(r.code):'')).toLowerCase().includes(q))).map(r=>`
-      <tr><td>${r.code?pad(r.code):'—'}</td><td>${esc(r.full_name)}<div class="mut">${esc(r.phone||'')}</div></td><td>${esc(r.email)}</td>
+      <tr><td>${r.code?pad(r.code):'—'}</td><td><span class="av">${esc(r.full_name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase())}</span><span style="display:inline-block;vertical-align:middle">${esc(r.full_name)}<div class="mut">${esc(r.phone||'')}</div></span></td><td>${esc(r.email)}</td>
       <td><span class="tag ${r.status}">${r.status}</span></td>
       <td>
         ${r.status==='pendiente'?`<button class="b sm" data-a="pagado" data-id="${r.id}">Marcar pagado</button>`:''}
@@ -215,6 +252,7 @@ function readForm(f){
   for(const [k,v] of d.entries()){ if(k==='id') continue; o[k]=(typeof v==='string'?v.trim():v)||null; }
   ['starts_at','ends_at'].forEach(k=>{ if(o[k]) o[k]=new Date(o[k]).toISOString(); });
   if(o.capacity) o.capacity=+o.capacity;
+  if(o.duration_min) o.duration_min=+o.duration_min;
   if('visible' in o) o.visible = o.visible==='true';
   return {id:d.get('id'),o};
 }
@@ -293,26 +331,31 @@ async function vBarr(){
   <div class="row"><h2 style="margin:0;flex:1">Barrancos</h2><button class="b red" id="newb">+ Nuevo barranco</button></div>
   <div class="card hide" id="fc"><h2 id="ft">Nuevo barranco</h2>
     <form id="bf"><input type="hidden" name="id">
+      <h4 class="sh">Datos técnicos</h4>
       <div class="grid">
         <label>Nombre<input name="title" required></label>
         <label>Dificultad<input name="grade" placeholder="v3 a2 II"></label>
         <label>Caudal<input name="flow" placeholder="ej. bajo / medio / l/s"></label>
         <label>Longitud<input name="length" placeholder="ej. 1,2 km"></label>
-        <label>Duración del descenso<input name="duration" placeholder="ej. 3 h"></label>
+        <label>Duración estimada (minutos)<input name="duration_min" type="number" min="15" step="15" placeholder="ej. 180"></label>
         <label>Rápel máximo<input name="max_rappel" placeholder="ej. 30 m"></label>
         <label>Punto de inicio<input name="place"></label>
         <label>Enlace de Google Maps<input name="maps_url" type="url" placeholder="https://maps.app.goo.gl/…"></label>
+      </div>
+      <h4 class="sh">Salida y plazas</h4>
+      <div class="grid">
         <label>Salida prevista<input name="starts_at" type="datetime-local"></label>
         <label>Hora límite de vuelta<input name="ends_at" type="datetime-local"></label>
         <label>Plazas totales (personas)<input name="capacity" type="number" min="1"></label>
         ${vis}
       </div>
+      <h4 class="sh">Acceso y reseña</h4>
       <label class="ta">Acceso y aproximación<textarea name="approach" rows="2"></textarea></label>
       <label class="ta">Reseña<textarea name="description" rows="4" placeholder="Descripción, material, riesgos, escapes…"></textarea></label>
       <div class="row" style="margin-top:12px"><button class="b red">Guardar</button><button type="button" class="b ghost" id="cl">Cancelar</button><button type="button" class="b ghost hide" id="dl">Borrar</button></div>
     </form></div>
   ${acts.map(a=>`<div class="card"><div class="row"><b style="font-size:17px">${esc(a.title)}</b> ${a.grade?`<span class="tag">${esc(a.grade)}</span>`:''}${a.visible?'':'<span class="tag">oculto</span>'}<button class="b sm ghost" style="margin-left:auto" data-e="${a.id}">Editar</button></div>
-    <div class="mut">${[a.flow&&'Caudal: '+esc(a.flow),a.length&&'Longitud: '+esc(a.length),a.duration&&'Descenso: '+esc(a.duration),a.max_rappel&&'Rápel máx.: '+esc(a.max_rappel),placeLink(a)].filter(Boolean).join(' · ')||'Sin datos técnicos todavía'}</div>
+    <div class="mut">${[a.flow&&'Caudal: '+esc(a.flow),a.length&&'Longitud: '+esc(a.length),a.duration_min&&'Descenso: '+fmtDur(a.duration_min),a.max_rappel&&'Rápel máx.: '+esc(a.max_rappel),placeLink(a)].filter(Boolean).join(' · ')||'Sin datos técnicos todavía'}</div>
     ${a.starts_at?`<div class="mut">Salida: ${fdt(a.starts_at)}${a.ends_at?' · vuelta antes de '+fdt(a.ends_at):''}</div>`:''}
     <div style="margin-top:6px"><b>${bk[a.id]||0}</b>${a.capacity?' / '+a.capacity:''} personas apuntadas en <b>${gc[a.id]||0}</b> grupos</div>
     ${a.description?`<p style="white-space:pre-wrap;margin:8px 0 0">${esc(a.description)}</p>`:''}</div>`).join('')||'<div class="card mut">Aún no hay barrancos. Añade el primero.</div>'}`;
@@ -363,37 +406,72 @@ async function vCena(){
     if(x){ const m=bks.filter(k=>k.activity_id===x.dataset.x); csv([['Código','Nombre','Preferencia','Alergias'],...m.map(k=>[pad(k.participant.code),k.participant.full_name,k.participant.diet,k.participant.allergies])],'cena.csv'); } };
 }
 
-/* ---------- quién está dónde ---------- */
+/* ---------- quién está dónde (barrancos en vivo) ---------- */
+const SALIDA_MARGEN=30, VUELTA_MARGEN=60; // minutos de cortesía antes de avisar
+const waNum = p => { let d=String(p||'').replace(/\D/g,''); if(d.length===9) d='34'+d; return d; };
+const waLink = (p,t) => { const n=waNum(p); return n ? `https://wa.me/${n}?text=${encodeURIComponent(t)}` : ''; };
+const fmtDur = m => { m=Math.max(0,Math.round(m)); const h=Math.floor(m/60), r=m%60; return h ? h+' h'+(r?' '+r+' min':'') : r+' min'; };
+let live=null, dondeFilter='';
 async function vDonde(){
-  const acts = await run(sb.from('activities').select('id,kind,title,starts_at,capacity').order('starts_at',{ascending:true,nullsFirst:false}));
+  const [grs,mem,acts] = await Promise.all([
+    run(sb.from('groups').select('id,size,status,started_at,finished_at,activity:activities(id,title,starts_at,ends_at,duration_min),leader:participants!leader_id(full_name,code,phone)')),
+    run(sb.from('bookings').select('group_id,participant:participants(full_name,code)').not('group_id','is',null)),
+    run(sb.from('activities').select('id,kind,title,starts_at').neq('kind','barranco').neq('kind','cena').order('starts_at'))
+  ]);
+  const now=Date.now();
+  const info = g => {
+    const a=g.activity, st=g.started_at?new Date(g.started_at).getTime():null;
+    let deadline=null;
+    if(g.status==='en_ruta'){ if(a.duration_min&&st) deadline=st+(a.duration_min+VUELTA_MARGEN)*60000; else if(a.ends_at) deadline=new Date(a.ends_at).getTime(); }
+    const late = g.status==='en_ruta' && deadline && now>deadline;
+    const noshow = g.status==='apuntado' && a.starts_at && now>new Date(a.starts_at).getTime()+SALIDA_MARGEN*60000;
+    return {late,noshow,st,deadline};
+  };
+  const all = grs.map(g=>({g,...info(g),m:mem.filter(x=>x.group_id===g.id)}));
+  const list = dondeFilter ? all.filter(x=>x.g.activity.id===dondeFilter) : all;
+  const first = n => (n||'').split(' ')[0];
+  const wa = x => {
+    const a=x.g.activity, p=x.g.leader.phone, nm=first(x.g.leader.full_name);
+    const t = x.late ? `Hola ${nm}, soy de la organización de Pirineos Canyon. Vuestro grupo salió a las ${hm(x.g.started_at)} del barranco ${a.title} y aún no consta la llegada. ¿Va todo bien? ¿Dónde estáis?`
+      : `Hola ${nm}, soy de la organización de Pirineos Canyon. Vuestro grupo tenía el barranco ${a.title} a las ${hm(a.starts_at)} y no consta que hayáis salido. ¿Vais a hacerlo o preferís cancelar?`;
+    const u=waLink(p,t);
+    return u ? `<a class="b sm wa" href="${esc(u)}" target="_blank" rel="noopener">WhatsApp</a>` : '<span class="mut">sin teléfono</span>';
+  };
+  const people = x => x.m.map(k=>`${esc(k.participant.full_name)} <span class="mut">${pad(k.participant.code)}</span>`).join(' · ');
+  const btns = x => x.g.status==='apuntado' ? `<button class="b sm" data-g="${x.g.id}" data-s="en_ruta">Ha salido</button>`
+    : x.g.status==='en_ruta' ? `<button class="b sm ghost" data-g="${x.g.id}" data-s="finalizado">Ha llegado</button>` : '';
+  const gcard = (x,cls='') => `<div class="gc ${cls}">
+    <div class="gh"><b>${esc(x.g.activity.title)}</b><span class="tag ${x.g.status}">${x.g.status.replace('_',' ')}</span></div>
+    <div class="mut">Grupo de ${x.g.size} · ${esc(x.g.leader.full_name)} (${pad(x.g.leader.code)})${x.g.leader.phone?' · '+esc(x.g.leader.phone):''}</div>
+    <div class="mut">${x.g.activity.starts_at?'Salida prevista '+hm(x.g.activity.starts_at):''}${x.st?' · salió '+hm(x.g.started_at)+' · lleva '+fmtDur((x.g.finished_at?new Date(x.g.finished_at).getTime():now)/60000-x.st/60000):''}${x.g.finished_at?' · llegó '+hm(x.g.finished_at):''}</div>
+    <div class="gm">${people(x)}</div>
+    <div class="row" style="margin:8px 0 0">${btns(x)}${(x.late||x.noshow)?wa(x):''}</div></div>`;
+  const late=list.filter(x=>x.late), noshow=list.filter(x=>x.noshow);
+  const col = (st,title) => { const it=list.filter(x=>x.g.status===st&&!x.late&&!x.noshow); return `<div class="kcol"><h3>${title} <span class="mut">${list.filter(x=>x.g.status===st).length}</span></h3>${it.map(x=>gcard(x)).join('')||'<div class="mut">—</div>'}</div>`; };
+  const barr = [...new Map(all.map(x=>[x.g.activity.id,x.g.activity.title])).entries()];
   $('#main').innerHTML = `
-  <div class="card"><div class="row"><select id="as" style="flex:1;min-width:220px">${acts.map(a=>`<option value="${a.id}">${KIND[a.kind]} · ${esc(a.title)} · ${fdt(a.starts_at)}</option>`).join('')||'<option value="">Sin actividades</option>'}</select>
-  <input id="ck" type="number" min="1" placeholder="Código" style="width:110px"><button class="b red" id="ckb">Registrar llegada</button></div>
-  <div class="mut">El registro de llegada pide el código del participante (el del QR o el de su pulsera).</div></div>
-  <div id="dd"></div>`;
-  async function draw(){
-    const id=$('#as').value; if(!id){ $('#dd').innerHTML=''; return; }
-    const [bks, grs, cks] = await Promise.all([
-      run(sb.from('bookings').select('group_id,participant:participants(full_name,code,phone)').eq('activity_id',id)),
-      run(sb.from('groups').select('id,size,status,started_at,finished_at,leader:participants!leader_id(full_name,code,phone)').eq('activity_id',id)),
-      run(sb.from('checkins').select('participant_id').eq('activity_id',id))
-    ]);
-    const a = acts.find(x=>x.id===id);
-    const solos = bks.filter(b=>!b.group_id);
-    $('#dd').innerHTML = `<div class="stats"><div class="stat"><b>${bks.length}${a.capacity?' / '+a.capacity:''}</b>Apuntados</div><div class="stat"><b>${cks.length}</b>Han llegado</div><div class="stat"><b>${grs.length}</b>Grupos</div></div>
-    ${grs.map(g=>{const m=bks.filter(b=>b.group_id===g.id);return `<div class="card"><div class="row"><b>Grupo de ${g.size}</b> <span class="tag ${g.status}">${g.status.replace('_',' ')}</span>
-      <span class="mut">Responsable: ${esc(g.leader.full_name)} (${pad(g.leader.code)}) ${esc(g.leader.phone||'')}</span>
-      <span style="margin-left:auto"><button class="b sm" data-g="${g.id}" data-s="en_ruta">En ruta</button> <button class="b sm ghost" data-g="${g.id}" data-s="finalizado">Finalizado</button></span></div>
-      <div class="mut">${g.started_at?'Salida: '+fdt(g.started_at)+' · ':''}${g.finished_at?'Llegada: '+fdt(g.finished_at):''}</div>
-      <div>${m.map(x=>`${esc(x.participant.full_name)} (${pad(x.participant.code)})`).join(' · ')}</div></div>`}).join('')}
-    ${solos.length?`<div class="card"><h3 style="margin-top:0">Apuntados sin grupo</h3>${solos.map(x=>`${esc(x.participant.full_name)} (${pad(x.participant.code)})`).join(' · ')}</div>`:''}
-    ${!bks.length?'<div class="card mut">Nadie apuntado todavía.</div>':''}`;
-  }
-  $('#as').onchange=draw; draw();
-  $('#dd').onclick = async e => { const b=e.target.closest('[data-g]'); if(!b) return;
-    await run(sb.rpc('group_set_status',{p_group:b.dataset.g,p_status:b.dataset.s})); toast('Grupo actualizado'); draw(); };
+  <div class="row"><h2 style="margin:0;flex:1">Quién está dónde</h2>
+    <select id="bf2"><option value="">Todos los barrancos</option>${barr.map(([id,t])=>`<option value="${id}" ${id===dondeFilter?'selected':''}>${esc(t)}</option>`).join('')}</select></div>
+  <div class="mut" style="margin-bottom:12px">Se actualiza solo cada 30 s. Avisa si un grupo pasa del tiempo previsto (+${VUELTA_MARGEN} min) o si no ha salido ${SALIDA_MARGEN} min después de su hora.</div>
+  <div class="stats">
+    <div class="stat"><b>${list.filter(x=>x.g.status==='en_ruta').length}</b>En ruta</div>
+    <div class="stat"><b>${list.filter(x=>x.g.status==='apuntado').length}</b>Apuntados sin salir</div>
+    <div class="stat"><b>${list.filter(x=>x.g.status==='finalizado').length}</b>Finalizados</div>
+    <div class="stat ${late.length+noshow.length?'alert':''}"><b>${late.length+noshow.length}</b>Avisos</div>
+  </div>
+  ${late.length?`<h3 class="ah red">Sin llegar a su hora</h3>${late.map(x=>gcard(x,'late').replace('<div class="gh">',`<div class="gh"><span class="why">Pasado ${fmtDur((now-x.deadline)/60000)}</span>`)).join('')}`:''}
+  ${noshow.length?`<h3 class="ah amber">Sin salir</h3>${noshow.map(x=>gcard(x,'noshow').replace('<div class="gh">',`<div class="gh"><span class="why">Debían salir a las ${hm(x.g.activity.starts_at)}</span>`)).join('')}`:''}
+  <div class="kan">${col('apuntado','Apuntados')}${col('en_ruta','En ruta')}${col('finalizado','Finalizados')}</div>
+  ${!grs.length?'<div class="card mut">Todavía no hay grupos de barranco apuntados.</div>':''}
+  <div class="card" style="margin-top:20px"><h2>Asistencia a charlas y actividades</h2>
+    <div class="row"><select id="as" style="flex:1;min-width:220px">${acts.map(a=>`<option value="${a.id}">${KIND[a.kind]} · ${esc(a.title)} · ${fdt(a.starts_at)}</option>`).join('')||'<option value="">Sin actividades</option>'}</select>
+    <input id="ck" type="number" min="1" placeholder="Código" style="width:110px"><button class="b red" id="ckb">Registrar llegada</button></div>
+    <div class="mut">Por ahora, con el código del participante. El escáner de QR llegará aquí.</div></div>`;
+  $('#bf2').onchange = e => { dondeFilter=e.target.value; vDonde(); };
+  $('#main').onclick = async e => { const b=e.target.closest('[data-g]'); if(!b) return;
+    await run(sb.rpc('group_set_status',{p_group:b.dataset.g,p_status:b.dataset.s})); toast('Grupo actualizado'); vDonde(); };
   $('#ckb').onclick = async () => { const c=+$('#ck').value; if(!c) return;
-    await run(sb.rpc('admin_checkin',{p_code:c,p_activity:$('#as').value||null})); toast('Llegada registrada: '+pad(c)); $('#ck').value=''; draw(); };
+    await run(sb.rpc('admin_checkin',{p_code:c,p_activity:$('#as').value||null})); toast('Llegada registrada: '+pad(c)); $('#ck').value=''; };
 }
 
 /* ---------- registro ---------- */
