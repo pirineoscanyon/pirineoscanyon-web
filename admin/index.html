@@ -11,6 +11,7 @@
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--paper);color:var(--ink)}
 header{background:var(--ink);color:#fff;display:flex;align-items:center;gap:16px;padding:10px 20px;flex-wrap:wrap}
+.hl{font-size:12px;text-transform:uppercase;letter-spacing:.08em;opacity:.7;border-left:1px solid #555;padding-left:14px}
 header h1{font-size:17px;margin:0;letter-spacing:.04em;text-transform:uppercase}
 header h1 b{color:var(--red);background:#fff;padding:1px 6px;border-radius:4px;margin-right:6px}
 header .who{margin-left:auto;font-size:13px;opacity:.8}
@@ -58,13 +59,13 @@ button.b:disabled{opacity:.5}
 </div>
 
 <div id="app" class="hide">
-  <header><h1><b>PC</b>Panel 2027</h1><span class="who" id="who"></span><button class="b ghost sm" id="out">Salir</button></header>
+  <header><img src="../logo-dark.svg" alt="Pirineos Canyon" height="38" style="display:block"><span class="hl">Panel de la organización</span><span class="who" id="who"></span><button class="b ghost sm" id="out">Salir</button></header>
   <nav id="nav">
     <button data-t="part" class="on">Participantes</button>
     <button data-t="prog">Programa y aforos</button>
     <button data-t="donde">Quién está dónde</button>
     <button data-t="cena">Cena</button>
-    <button data-t="log">Registro</button>
+    <button data-t="log">Historial de cambios</button>
   </nav>
   <main id="main"></main>
 </div>
@@ -108,7 +109,8 @@ async function init(){
     return;
   }
   $('#login').classList.add('hide'); $('#app').classList.remove('hide');
-  $('#who').textContent = session.user.email;
+  const { data:me } = await sb.from('admins').select('name').ilike('email',session.user.email).maybeSingle();
+  $('#who').textContent = (me && me.name) || session.user.email;
   show('part');
 }
 $('#nav').onclick = e => { const b=e.target.closest('button'); if(b) show(b.dataset.t); };
@@ -278,7 +280,7 @@ async function vCena(){
 /* ---------- registro ---------- */
 async function vLog(){
   const rows = await run(sb.from('audit_log').select('*').order('at',{ascending:false}).limit(100));
-  $('#main').innerHTML = `<div class="card"><h2>Registro de cambios</h2><div class="scroll"><table><thead><tr><th>Cuándo</th><th>Quién</th><th>Acción</th><th>Detalle</th></tr></thead><tbody>
+  $('#main').innerHTML = `<div class="card"><h2>Historial de cambios</h2><p class="mut">Quién de la organización ha cambiado qué (por ejemplo, quién aceptó a cada participante). Sirve para aclarar dudas entre nosotros.</p><div class="scroll"><table><thead><tr><th>Cuándo</th><th>Quién</th><th>Acción</th><th>Detalle</th></tr></thead><tbody>
   ${rows.map(r=>`<tr><td>${fdt(r.at)}</td><td>${esc(r.actor_email)}</td><td>${esc(r.action)}</td><td class="mut">${esc(JSON.stringify(r.detail))}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">Sin cambios todavía</td></tr>'}
   </tbody></table></div></div>`;
 }
