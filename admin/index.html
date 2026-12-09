@@ -80,6 +80,29 @@ main{flex:1;min-width:0;max-width:1120px;margin:0 auto;padding:26px 28px}
  table.rt td[colspan]{grid-column:1/-1}
  .stats .stat b{display:block;font-size:20px}
 }
+.qrov{position:fixed;inset:0;z-index:100;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.qrov video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.qrf{position:relative;width:62vmin;height:62vmin;border:3px solid #fff;border-radius:18px;box-shadow:0 0 0 100vmax rgba(0,0,0,.55)}
+.qrt{position:relative;color:#fff;font-size:15px}
+.qrov .b{position:relative;min-height:44px;padding:8px 22px}
+details.acc{border:1px solid var(--line);border-radius:10px;margin:8px 0;background:#fff}
+details.acc summary{padding:12px;font-weight:600;cursor:pointer}
+details.acc[open] summary{border-bottom:1px solid var(--line)}
+details.acc>*:not(summary){margin-left:12px;margin-right:12px}
+details.acc>*:last-child{margin-bottom:12px}
+.sticky-s{position:static}
+@media(max-width:820px){
+ .sticky-s{position:sticky;top:74px;z-index:15;background:#fff;padding:8px 0;margin:0 0 8px;box-shadow:0 1px 0 var(--line)}
+ .sticky-s input{flex:1 1 100%}
+ .sticky-s select{flex:1 1 40%}
+ #fc .grid{grid-template-columns:1fr}
+ #fc form>.row:last-of-type{position:sticky;bottom:64px;background:#fff;padding:10px 0;margin:12px 0 0!important;border-top:1px solid var(--line);z-index:12}
+ #fc form>.row:last-of-type .b{flex:1}
+ .xt th,.xt td{padding:8px 4px;font-size:12.5px}
+ table.rt.lg td.c-name{padding-right:110px}
+ table.rt.lg td.c-code{font-size:12px}
+ table.rt td[data-l=""]::before{content:none}
+}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
 h2{margin:0 0 12px;font-size:18px}
 h3{margin:16px 0 8px;font-size:15px}
@@ -350,11 +373,11 @@ async function vPart(){
     <div class="stat"><b>${rows.filter(r=>r.bag_given).length}</b>Bolsas entregadas</div>
   </div>
   <div class="card"><h2>Check-in rápido</h2>
-    <div class="row"><input id="qc" inputmode="numeric" autocomplete="off" placeholder="Código del participante (o escanea su QR)" style="flex:1;min-width:220px"><button class="b red" id="qcb">Hacer check-in</button></div>
+    <div class="row"><input id="qc" inputmode="numeric" autocomplete="off" placeholder="Código del participante (o escanea su QR)" style="flex:1;min-width:220px"><button class="b red" id="qcb">Hacer check-in</button><button class="b ghost" id="qrb" type="button">Escanear QR</button></div>
     <div class="mut" id="qcr">Confirma la asistencia y marca la bolsa de bienvenida como entregada. Tras el check-in podrán apuntarse a los barrancos.</div>
   </div>
   <div class="card">
-    <div class="row">
+    <div class="row sticky-s">
       <input id="q" placeholder="Buscar nombre o código" style="flex:1;min-width:200px">
       <select id="sf"><option value="">Todos</option><option value="falta">Faltan por llegar</option><option value="hecho">Con check-in hecho</option></select>
       <button class="b ghost" id="exp">Exportar CSV</button>
@@ -388,7 +411,7 @@ async function vPart(){
     <div class="mut">Es una vía excepcional. Colaboradores e invitados se aceptan sin pago; los participantes añadidos a mano siguen el circuito normal (pendiente → pagado → aceptado).</div>
   </details>
   <div class="card">
-    <div class="row">
+    <div class="row sticky-s">
       <input id="q" placeholder="Buscar nombre, correo o código" style="flex:1;min-width:200px">
       <select id="sf"><option value="">Todos los estados</option><option>pendiente</option><option>pagado</option><option>aceptado</option><option>rechazado</option></select>
       <select id="kf"><option value="">Todos los tipos</option><option value="participante">Participantes</option><option value="colaborador">Colaboradores</option><option value="invitado">Invitados</option></select>
@@ -442,7 +465,8 @@ async function vPart(){
       if(r.checked_in_at){ out.textContent=r.full_name+' ('+pad(r.code)+') ya hizo el check-in a las '+hm(r.checked_in_at)+'.'; toast('Ya tenía check-in'); $('#qc').value=''; return; }
       try{ await run(sb.rpc('admin_participant_checkin',{p_id:r.id,p_bag:true})); toast('✓ '+r.full_name+' ('+pad(r.code)+')'); show(tab); }catch{}
     };
-    $('#qcb').onclick=quick; $('#qc').onkeydown=e=>{ if(e.key==='Enter') quick(); }; $('#qc').focus();
+    $('#qcb').onclick=quick; $('#qc').onkeydown=e=>{ if(e.key==='Enter') quick(); }; if(innerWidth>820) $('#qc').focus();
+    $('#qrb').onclick=()=>scanQR(txt=>{ const m=String(txt).match(/(\d+)(?!.*\d)/); if(!m){ toast('QR no válido',true); return; } $('#qc').value=String(parseInt(m[1],10)); quick(); });
   } else {
     $('#np').onsubmit = async e => {
       e.preventDefault(); const f=new FormData(e.target);
@@ -492,6 +516,37 @@ async function delAct(id){
 const vis = '<label>Visible para participantes<select name="visible"><option value="true">Sí</option><option value="false">No</option></select></label>';
 
 /* ---------- programa (calendario) ---------- */
+
+/* ---------- escáner QR (cámara) ---------- */
+let jsqrP=null;
+const loadJsQR=()=>jsqrP||(jsqrP=new Promise((ok,ko)=>{ if(window.jsQR) return ok(); const sc=document.createElement('script'); sc.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js'; sc.onload=ok; sc.onerror=()=>{ jsqrP=null; ko(); }; document.head.appendChild(sc); }));
+async function scanQR(cb){
+  let stream=null, stop=false;
+  const ov=document.createElement('div'); ov.className='qrov';
+  ov.innerHTML='<video playsinline muted></video><div class="qrf"></div><div class="qrt">Apunta al QR del participante</div><button class="b ghost" type="button">Cancelar</button>';
+  document.body.appendChild(ov);
+  const end=()=>{ stop=true; if(stream) stream.getTracks().forEach(t=>t.stop()); ov.remove(); };
+  ov.querySelector('button').onclick=end;
+  try{
+    await loadJsQR();
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+  }catch{ end(); toast('No se puede abrir la cámara. Revisa el permiso o escribe el código.',true); return; }
+  const v=ov.querySelector('video'); v.srcObject=stream; await v.play().catch(()=>{});
+  const cv=document.createElement('canvas'), cx=cv.getContext('2d',{willReadFrequently:true});
+  const tick=()=>{ if(stop) return;
+    if(v.videoWidth){ const w=Math.min(640,v.videoWidth), h=Math.round(v.videoHeight*w/v.videoWidth); cv.width=w; cv.height=h; cx.drawImage(v,0,0,w,h);
+      const r=window.jsQR(cx.getImageData(0,0,w,h).data,w,h); if(r&&r.data){ end(); cb(r.data); return; } }
+    requestAnimationFrame(tick); };
+  tick();
+}
+/* ---------- formularios plegables en móvil ---------- */
+function accordion(form){
+  if(!matchMedia('(max-width:820px)').matches || form.dataset.acc) return; form.dataset.acc=1;
+  const hs=[...form.querySelectorAll('h4.sh')], last=form.querySelector(':scope > .row:last-of-type');
+  hs.forEach((h,i)=>{ const d=document.createElement('details'); d.className='acc'; if(i<2) d.open=true;
+    const sm=document.createElement('summary'); sm.textContent=h.textContent; h.before(d); d.appendChild(sm);
+    let n=h.nextSibling; h.remove(); while(n && !(n.nodeType===1&&(n.matches('h4.sh')||n===last))){ const nx=n.nextSibling; d.appendChild(n); n=nx; } });
+}
 let agDay=0;
 async function vProg(){
   const [acts,{bk,ck}] = await Promise.all([run(sb.from('activities').select('*').order('starts_at',{ascending:true,nullsFirst:false})),counts()]);
@@ -686,6 +741,7 @@ async function vBarr(){
     f.elements.source_url.value=data.source_url;
     INFO={...INFO,...data}; delete INFO.title; sum(); m.textContent='Datos importados. Revisa, añade parkings y guarda.';
   };
+  accordion($('#bf'));
   const open=a=>{ cur=a; INFO=(a&&a.info)||{}; $('#parks').value=parkTxt(INFO); $('#seq').value=INFO.secuencia||''; sum(); $('#impmsg').textContent='Rellena el formulario con los datos de la web (CC BY-SA 4.0). Revísalos antes de guardar.'; $('#fc').classList.remove('hide'); f.reset(); f.id.value=''; $('#dl').classList.toggle('hide',!a); $('#ft').textContent=a?'Editar barranco':'Nuevo barranco'; if(a) fillForm(f,a); $('#fc').scrollIntoView({behavior:'smooth'}); };
   const slotsAll=()=>TD.flatMap(d=>tw[d]);
   const rangeTxt=a=>TD.map(d=>tw[d].length?`${DAYLAB[d].slice(0,3)} ${tw[d][0]}–${tw[d][tw[d].length-1]}`:'').filter(Boolean).join(' · ');
@@ -776,8 +832,8 @@ async function vCena(){
     <tr class="tot"><td><b>Total</b></td><td><b>${cnt(x=>!al(x))}</b></td><td><b>${cnt(al)}</b></td><td><b>${m.length}</b></td></tr>
     </tbody></table></div>
     <div class="chips" style="margin:14px 0 8px">${Object.entries(FL).map(([k,v])=>`<button class="chip${cenaF===k?' on':''}" data-f="${k}">${v[0]} <b>${m.filter(v[1]).length}</b></button>`).join('')}</div>
-    <div class="scroll"><table><thead><tr><th>Cód.</th><th>Nombre</th><th>Menú</th><th>Alergias / intolerancias</th></tr></thead><tbody>
-    ${shown.map(x=>`<tr><td>${x.code?pad(x.code):''}</td><td>${esc(x.full_name)}</td><td>${V(x)?'Vegetariano':N(x)?'No vegetariano':'<span class="mut">—</span>'}</td><td>${al(x)?`<span class="tag">${esc(x.allergies)}</span>`:'<span class="mut">Ninguna</span>'}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">Nadie en esta lista</td></tr>'}
+    <div class="scroll"><table class="rt"><thead><tr><th>Cód.</th><th>Nombre</th><th>Menú</th><th>Alergias / intolerancias</th></tr></thead><tbody>
+    ${shown.map(x=>`<tr><td class="c-code" data-l="Cód.">${x.code?pad(x.code):''}</td><td class="c-name">${esc(x.full_name)}</td><td data-l="Menú">${V(x)?'Vegetariano':N(x)?'No vegetariano':'<span class="mut">—</span>'}</td><td data-l="Alergias">${al(x)?`<span class="tag">${esc(x.allergies)}</span>`:'<span class="mut">Ninguna</span>'}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">Nadie en esta lista</td></tr>'}
     </tbody></table></div>
     <div class="row" style="margin-top:12px"><button class="b ghost" data-x="${a.id}">Exportar lista completa (CSV)</button></div>
     <div class="mut">Datos de salud: solo para la organización. Borrar tras el evento.</div></div>`;}).join('')||'<div class="card mut">Aún no hay cena creada.</div>'}`;
@@ -851,8 +907,8 @@ async function vDonde(){
     $('#main').innerHTML = head + `<div class="chips">${acts.map(a=>`<button class="chip ${a.id===act.id?'on':''}" data-act="${a.id}"><small>${fdt(a.starts_at)}</small><b>${esc(a.title)}</b></button>`).join('')}</div>
     <div class="stats"><div class="stat"><b>${bk.length}</b>Apuntados</div><div class="stat"><b>${ck.length}</b>Han llegado</div><div class="stat"><b>${bk.filter(b=>!came.has(b.participant.id)).length}</b>Faltan</div></div>
     <div class="card"><div class="row"><input id="ck" type="number" min="1" placeholder="Código" style="width:130px"><button class="b red" id="ckb">Registrar llegada</button></div>
-    <div class="scroll"><table><thead><tr><th>Código</th><th>Nombre</th><th>Llegada</th></tr></thead><tbody>
-    ${bk.map(b=>`<tr><td>${pad(b.participant.code)}</td><td>${esc(b.participant.full_name)}</td><td>${came.has(b.participant.id)?'<span class="tag aceptado">✓ '+hm(came.get(b.participant.id))+'</span>':'<span class="mut">—</span>'}</td></tr>`).join('')||'<tr><td colspan="3" class="mut">Nadie apuntado todavía</td></tr>'}
+    <div class="scroll"><table class="rt"><thead><tr><th>Código</th><th>Nombre</th><th>Llegada</th></tr></thead><tbody>
+    ${bk.map(b=>`<tr><td class="c-code" data-l="Cód.">${pad(b.participant.code)}</td><td class="c-name">${esc(b.participant.full_name)}</td><td data-l="Llegada">${came.has(b.participant.id)?'<span class="tag aceptado">✓ '+hm(came.get(b.participant.id))+'</span>':'<span class="mut">—</span>'}</td></tr>`).join('')||'<tr><td colspan="3" class="mut">Nadie apuntado todavía</td></tr>'}
     </tbody></table></div></div>
     <div class="mut">Vista provisional: la afinaremos cuando esté cerrado el programa del fin de semana.</div>`;
     bindSeg();
@@ -887,8 +943,8 @@ async function vDonde(){
 /* ---------- registro ---------- */
 async function vLog(){
   const rows = await run(sb.from('audit_log').select('*').order('at',{ascending:false}).limit(100));
-  $('#main').innerHTML = `<div class="card"><h2>Historial de cambios</h2><p class="mut">Quién de la organización ha cambiado qué (por ejemplo, quién aceptó a cada participante). Sirve para aclarar dudas entre nosotros.</p><div class="scroll"><table><thead><tr><th>Cuándo</th><th>Quién</th><th>Acción</th><th>Detalle</th></tr></thead><tbody>
-  ${rows.map(r=>`<tr><td>${fdt(r.at)}</td><td>${esc(r.actor_email)}</td><td>${esc(r.action)}</td><td class="mut">${esc(JSON.stringify(r.detail))}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">Sin cambios todavía</td></tr>'}
+  $('#main').innerHTML = `<div class="card"><h2>Historial de cambios</h2><p class="mut">Quién de la organización ha cambiado qué (por ejemplo, quién aceptó a cada participante). Sirve para aclarar dudas entre nosotros.</p><div class="scroll"><table class="rt lg"><thead><tr><th>Cuándo</th><th>Quién</th><th>Acción</th><th>Detalle</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td class="c-name"><b>${esc(r.action)}</b></td><td class="c-code" data-l="" style="font-weight:400;font-size:12px">${fdt(r.at)}</td><td class="c-mail">${esc(r.actor_email)}</td><td class="c-mail">${esc(JSON.stringify(r.detail))}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">Sin cambios todavía</td></tr>'}
   </tbody></table></div></div>`;
 }
 
