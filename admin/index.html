@@ -132,7 +132,8 @@ a.b.sm{padding:3px 9px;font-size:13px;border-radius:8px}
     <img src="../logo-dark.svg" alt="Pirineos Canyon" class="slogo">
     <div class="hl">Panel de la organización</div>
     <nav id="nav">
-      <button data-t="part" class="on">Participantes</button>
+      <button data-t="part" class="on">Inscripciones</button>
+      <button data-t="ci">Check-in</button>
       <button data-t="prog">Programa</button>
       <button data-t="barr">Barrancos</button>
       <button data-t="cena">Cena</button>
@@ -190,28 +191,45 @@ async function init(){
 $('#nav').onclick = e => { const b=e.target.closest('button'); if(b) show(b.dataset.t); };
 function show(t){
   clearInterval(live); tab=t; document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
-  ({part:vPart,prog:vProg,barr:vBarr,donde:vDonde,cena:vCena,log:vLog})[t]();
+  ({part:vPart,ci:vPart,prog:vProg,barr:vBarr,donde:vDonde,cena:vCena,log:vLog})[t]();
   if(t==='donde') live=setInterval(()=>{ if(tab==='donde' && !document.hidden) vDonde(); },30000);
 }
 
 /* ---------- participantes ---------- */
 async function vPart(){
-  const rows = await run(sb.from('participants').select('*').order('created_at',{ascending:false}));
-  cache.parts = rows;
-  const c = s => rows.filter(r=>r.status===s).length;
-  $('#main').innerHTML = `
+  const CI = tab==='ci';
+  const all = await run(sb.from('participants').select('*').order('created_at',{ascending:false}));
+  const rows = CI ? all.filter(r=>r.status==='aceptado') : all;
+  const c = s => all.filter(r=>r.status===s).length;
+  const done = rows.filter(r=>r.checked_in_at).length;
+  const initials = n => esc(n.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase());
+  $('#main').innerHTML = CI ? `
+  <h2 style="margin:0 0 12px">Check-in</h2>
   <div class="stats">
-    <div class="stat"><b>${rows.length}</b>Total</div>
-    <div class="stat"><b>${c('pendiente')}</b>Pendientes</div>
-    <div class="stat"><b>${c('pagado')}</b>Pagados</div>
-    <div class="stat"><b>${c('aceptado')}</b>Aceptados</div>
-    <div class="stat"><b>${c('rechazado')}</b>Rechazados</div>
-    <div class="stat"><b>${rows.filter(r=>r.checked_in_at).length}</b>Check-in hecho</div>
+    <div class="stat"><b>${rows.length}</b>Aceptados</div>
+    <div class="stat"><b>${done}</b>Check-in hecho</div>
+    <div class="stat"><b>${rows.length-done}</b>Faltan</div>
     <div class="stat"><b>${rows.filter(r=>r.bag_given).length}</b>Bolsas entregadas</div>
   </div>
   <div class="card"><h2>Check-in rápido</h2>
     <div class="row"><input id="qc" inputmode="numeric" autocomplete="off" placeholder="Código del participante (o escanea su QR)" style="flex:1;min-width:220px"><button class="b red" id="qcb">Hacer check-in</button></div>
-    <div class="mut" id="qcr">Confirma la asistencia y marca la bolsa de bienvenida como entregada. Solo para participantes aceptados. Tras el check-in podrán apuntarse a los barrancos.</div>
+    <div class="mut" id="qcr">Confirma la asistencia y marca la bolsa de bienvenida como entregada. Tras el check-in podrán apuntarse a los barrancos.</div>
+  </div>
+  <div class="card">
+    <div class="row">
+      <input id="q" placeholder="Buscar nombre o código" style="flex:1;min-width:200px">
+      <select id="sf"><option value="">Todos</option><option value="falta">Faltan por llegar</option><option value="hecho">Con check-in hecho</option></select>
+      <button class="b ghost" id="exp">Exportar CSV</button>
+    </div>
+    <div class="scroll"><table><thead><tr><th>Código</th><th>Nombre</th><th>Teléfono</th><th>Check-in</th></tr></thead><tbody id="pt"></tbody></table></div>
+  </div>` : `
+  <h2 style="margin:0 0 12px">Inscripciones</h2>
+  <div class="stats">
+    <div class="stat"><b>${all.length}</b>Total</div>
+    <div class="stat"><b>${c('pendiente')}</b>Pendientes</div>
+    <div class="stat"><b>${c('pagado')}</b>Pagados</div>
+    <div class="stat"><b>${c('aceptado')}</b>Aceptados</div>
+    <div class="stat"><b>${c('rechazado')}</b>Rechazados</div>
   </div>
   <div class="card">
     <h2>Añadir participante</h2>
@@ -226,23 +244,27 @@ async function vPart(){
   <div class="card">
     <div class="row">
       <input id="q" placeholder="Buscar nombre, correo o código" style="flex:1;min-width:200px">
-      <select id="sf"><option value="">Todos los estados</option><option>pendiente</option><option>pagado</option><option>aceptado</option><option>rechazado</option><option value="ci_pend">Aceptados sin check-in</option><option value="ci_ok">Con check-in hecho</option></select>
+      <select id="sf"><option value="">Todos los estados</option><option>pendiente</option><option>pagado</option><option>aceptado</option><option>rechazado</option></select>
       <button class="b ghost" id="exp">Exportar CSV</button>
     </div>
-    <div class="scroll"><table><thead><tr><th>Código</th><th>Nombre</th><th>Correo</th><th>Estado</th><th>Check-in</th><th>Acciones</th></tr></thead><tbody id="pt"></tbody></table></div>
+    <div class="scroll"><table><thead><tr><th>Código</th><th>Nombre</th><th>Correo</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="pt"></tbody></table></div>
   </div>`;
+  const who = r => `<span class="av">${initials(r.full_name)}</span><span style="display:inline-block;vertical-align:middle">${esc(r.full_name)}<div class="mut">${esc(CI?'':(r.phone||''))}</div></span>`;
   const draw = () => {
     const q = $('#q').value.toLowerCase(), s = $('#sf').value;
-    $('#pt').innerHTML = rows.filter(r => (!s||(s==='ci_pend'?(r.status==='aceptado'&&!r.checked_in_at):s==='ci_ok'?!!r.checked_in_at:r.status===s)) && (!q || (r.full_name+' '+r.email+' '+(r.code?pad(r.code):'')).toLowerCase().includes(q))).map(r=>`
-      <tr><td>${r.code?pad(r.code):'—'}</td><td><span class="av">${esc(r.full_name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase())}</span><span style="display:inline-block;vertical-align:middle">${esc(r.full_name)}<div class="mut">${esc(r.phone||'')}</div></span></td><td>${esc(r.email)}</td>
+    const list = rows.filter(r => (!s || (CI ? (s==='falta'?!r.checked_in_at:!!r.checked_in_at) : r.status===s)) && (!q || (r.full_name+' '+r.email+' '+(r.code?pad(r.code):'')).toLowerCase().includes(q)));
+    $('#pt').innerHTML = (CI ? list.map(r=>`
+      <tr><td>${pad(r.code)}</td><td>${who(r)}</td><td>${esc(r.phone||'')}</td>
+      <td>${r.checked_in_at?`<span class="tag aceptado">✓ ${hm(r.checked_in_at)}</span>${r.bag_given?' <span class="mut">bolsa entregada</span>':''} <button class="b sm ghost" data-ci="undo" data-id="${r.id}">Deshacer</button>`:`<button class="b sm red" data-ci="do" data-id="${r.id}">Check-in</button>`}</td></tr>`)
+    : list.map(r=>`
+      <tr><td>${r.code?pad(r.code):'—'}</td><td>${who(r)}</td><td>${esc(r.email)}</td>
       <td><span class="tag ${r.status}">${r.status}</span></td>
-      <td>${r.status!=='aceptado'?'<span class="mut">—</span>':r.checked_in_at?`<span class="tag aceptado">✓ ${hm(r.checked_in_at)}</span>${r.bag_given?' <span class="mut">bolsa entregada</span>':''} <button class="b sm ghost" data-ci="undo" data-id="${r.id}">Deshacer</button>`:`<button class="b sm red" data-ci="do" data-id="${r.id}">Check-in</button>`}</td>
       <td>
         ${r.status==='pendiente'?`<button class="b sm" data-a="pagado" data-id="${r.id}">Marcar pagado</button>`:''}
         ${r.status==='pagado'?`<button class="b sm red" data-a="aceptado" data-id="${r.id}">Aceptar</button>`:''}
         ${r.status!=='rechazado'&&r.status!=='aceptado'?`<button class="b sm ghost" data-a="rechazado" data-id="${r.id}">Rechazar</button>`:''}
         ${r.status==='aceptado'||r.status==='rechazado'?`<button class="b sm ghost" data-a="pendiente" data-id="${r.id}">Volver a pendiente</button>`:''}
-      </td></tr>`).join('') || '<tr><td colspan="6" class="mut">Sin resultados</td></tr>';
+      </td></tr>`)).join('') || `<tr><td colspan="${CI?4:5}" class="mut">Sin resultados</td></tr>`;
   };
   draw(); $('#q').oninput=draw; $('#sf').onchange=draw;
   $('#pt').onclick = async e => {
@@ -250,26 +272,29 @@ async function vPart(){
     if(ci){ ci.disabled=true; try{
       if(ci.dataset.ci==='do'){ await run(sb.rpc('admin_participant_checkin',{p_id:ci.dataset.id,p_bag:true})); toast('Check-in hecho y bolsa entregada'); }
       else if(confirm('¿Deshacer el check-in de esta persona?')){ await run(sb.rpc('admin_participant_undo_checkin',{p_id:ci.dataset.id})); toast('Check-in deshecho'); }
-      vPart(); }catch{ ci.disabled=false; } return; }
+      show(tab); }catch{ ci.disabled=false; } return; }
     const b=e.target.closest('button[data-a]'); if(!b) return; b.disabled=true;
-    try{ await run(sb.rpc('admin_set_status',{p_id:b.dataset.id,p_status:b.dataset.a})); toast('Estado actualizado'); vPart(); }catch{ b.disabled=false; }
+    try{ await run(sb.rpc('admin_set_status',{p_id:b.dataset.id,p_status:b.dataset.a})); toast('Estado actualizado'); show(tab); }catch{ b.disabled=false; }
   };
-  $('#np').onsubmit = async e => {
-    e.preventDefault(); const f=new FormData(e.target);
-    await run(sb.from('participants').insert({full_name:f.get('full_name').trim(),email:f.get('email').trim(),phone:f.get('phone').trim()||null}));
-    toast('Participante añadido'); vPart();
-  };
-  const quick = async () => {
-    const v=$('#qc').value.trim(); if(!v) return;
-    const r = rows.find(x=>x.code && x.code===parseInt(v,10));
-    const out=$('#qcr');
-    if(!r){ out.textContent='No existe ningún participante con el código '+v+'.'; toast('Código no encontrado',true); return; }
-    if(r.status!=='aceptado'){ out.textContent=r.full_name+' ('+pad(r.code)+') no está aceptado.'; toast('No está aceptado',true); return; }
-    if(r.checked_in_at){ out.textContent=r.full_name+' ('+pad(r.code)+') ya hizo el check-in a las '+hm(r.checked_in_at)+'.'; toast('Ya tenía check-in'); $('#qc').value=''; return; }
-    try{ await run(sb.rpc('admin_participant_checkin',{p_id:r.id,p_bag:true})); toast('✓ '+r.full_name+' ('+pad(r.code)+')'); vPart(); }catch{}
-  };
-  $('#qcb').onclick=quick; $('#qc').onkeydown=e=>{ if(e.key==='Enter') quick(); };
-  $('#exp').onclick = () => csv([['Código','Nombre','Correo','Teléfono','Estado','Check-in','Bolsa entregada'],...rows.map(r=>[r.code?pad(r.code):'',r.full_name,r.email,r.phone,r.status,r.checked_in_at?new Date(r.checked_in_at).toLocaleString('es-ES'):'',r.bag_given?'Sí':'No'])],'participantes.csv');
+  if(CI){
+    const quick = async () => {
+      const v=$('#qc').value.trim(); if(!v) return;
+      const r = all.find(x=>x.code && x.code===parseInt(v,10));
+      const out=$('#qcr');
+      if(!r){ out.textContent='No existe ningún participante con el código '+v+'.'; toast('Código no encontrado',true); return; }
+      if(r.status!=='aceptado'){ out.textContent=r.full_name+' ('+pad(r.code)+') no está aceptado.'; toast('No está aceptado',true); return; }
+      if(r.checked_in_at){ out.textContent=r.full_name+' ('+pad(r.code)+') ya hizo el check-in a las '+hm(r.checked_in_at)+'.'; toast('Ya tenía check-in'); $('#qc').value=''; return; }
+      try{ await run(sb.rpc('admin_participant_checkin',{p_id:r.id,p_bag:true})); toast('✓ '+r.full_name+' ('+pad(r.code)+')'); show(tab); }catch{}
+    };
+    $('#qcb').onclick=quick; $('#qc').onkeydown=e=>{ if(e.key==='Enter') quick(); }; $('#qc').focus();
+  } else {
+    $('#np').onsubmit = async e => {
+      e.preventDefault(); const f=new FormData(e.target);
+      await run(sb.from('participants').insert({full_name:f.get('full_name').trim(),email:f.get('email').trim(),phone:f.get('phone').trim()||null}));
+      toast('Participante añadido'); show(tab);
+    };
+  }
+  $('#exp').onclick = () => csv([['Código','Nombre','Correo','Teléfono','Estado','Check-in','Bolsa entregada'],...rows.map(r=>[r.code?pad(r.code):'',r.full_name,r.email,r.phone,r.status,r.checked_in_at?new Date(r.checked_in_at).toLocaleString('es-ES'):'',r.bag_given?'Sí':'No'])],CI?'checkin.csv':'inscripciones.csv');
 }
 
 /* ---------- utilidades de actividades ---------- */
@@ -452,10 +477,11 @@ const waLink = (p,t) => { const n=waNum(p); return n ? `https://wa.me/${n}?text=
 const fmtDur = m => { m=Math.max(0,Math.round(m)); const h=Math.floor(m/60), r=m%60; return h ? h+' h'+(r?' '+r+' min':'') : r+' min'; };
 let live=null, dondeFilter='';
 async function vDonde(){
-  const [grs,mem,acts] = await Promise.all([
+  const [grs,mem,acts,bAll] = await Promise.all([
     run(sb.from('groups').select('id,size,status,started_at,finished_at,activity:activities(id,title,starts_at,ends_at,duration_min),leader:participants!leader_id(full_name,code,phone)')),
     run(sb.from('bookings').select('group_id,participant:participants(full_name,code)').not('group_id','is',null)),
-    run(sb.from('activities').select('id,kind,title,starts_at').neq('kind','barranco').neq('kind','cena').neq('kind','acreditacion').order('starts_at'))
+    run(sb.from('activities').select('id,kind,title,starts_at').neq('kind','barranco').neq('kind','cena').neq('kind','acreditacion').order('starts_at')),
+    run(sb.from('activities').select('id,title').eq('kind','barranco').order('title'))
   ]);
   const now=Date.now();
   const info = g => {
@@ -487,10 +513,31 @@ async function vDonde(){
     <div class="row" style="margin:8px 0 0">${btns(x)}${(x.late||x.noshow)?wa(x):''}</div></div>`;
   const late=list.filter(x=>x.late), noshow=list.filter(x=>x.noshow);
   const col = (st,title) => { const it=list.filter(x=>x.g.status===st&&!x.late&&!x.noshow); return `<div class="kcol"><h3>${title} <span class="mut">${list.filter(x=>x.g.status===st).length}</span></h3>${it.map(x=>gcard(x)).join('')||'<div class="mut">—</div>'}</div>`; };
-  const barr = [...new Map(all.map(x=>[x.g.activity.id,x.g.activity.title])).entries()];
+  const head = `<div class="row"><h2 style="margin:0;flex:1">Seguimiento</h2>
+    <select id="bf2"><option value="">Todos los barrancos</option>
+      <optgroup label="Barrancos">${bAll.map(a=>`<option value="${a.id}" ${a.id===dondeFilter?'selected':''}>${esc(a.title)}</option>`).join('')}</optgroup>
+      <optgroup label="Charlas y actividades">${acts.map(a=>`<option value="${a.id}" ${a.id===dondeFilter?'selected':''}>${esc(a.title)}</option>`).join('')}</optgroup>
+    </select></div>`;
+  const act = acts.find(a=>a.id===dondeFilter);
+  if(act){
+    const [bk,ck] = await Promise.all([
+      run(sb.from('bookings').select('participant:participants(id,full_name,code)').eq('activity_id',act.id)),
+      run(sb.from('checkins').select('participant_id,at').eq('activity_id',act.id))
+    ]);
+    const came = new Map(ck.map(x=>[x.participant_id,x.at]));
+    $('#main').innerHTML = head + `<div class="mut" style="margin:6px 0 12px">${esc(KIND[act.kind])} · ${fdt(act.starts_at)}</div>
+    <div class="stats"><div class="stat"><b>${bk.length}</b>Apuntados</div><div class="stat"><b>${ck.length}</b>Han llegado</div><div class="stat"><b>${bk.filter(b=>!came.has(b.participant.id)).length}</b>Faltan</div></div>
+    <div class="card"><div class="row"><input id="ck" type="number" min="1" placeholder="Código" style="width:130px"><button class="b red" id="ckb">Registrar llegada</button></div>
+    <div class="scroll"><table><thead><tr><th>Código</th><th>Nombre</th><th>Llegada</th></tr></thead><tbody>
+    ${bk.map(b=>`<tr><td>${pad(b.participant.code)}</td><td>${esc(b.participant.full_name)}</td><td>${came.has(b.participant.id)?'<span class="tag aceptado">✓ '+hm(came.get(b.participant.id))+'</span>':'<span class="mut">—</span>'}</td></tr>`).join('')||'<tr><td colspan="3" class="mut">Nadie apuntado todavía</td></tr>'}
+    </tbody></table></div></div>
+    <div class="mut">Vista provisional: la afinaremos cuando esté cerrado el programa del fin de semana.</div>`;
+    $('#bf2').onchange = e => { dondeFilter=e.target.value; vDonde(); };
+    $('#ckb').onclick = async () => { const c=+$('#ck').value; if(!c) return; await run(sb.rpc('admin_checkin',{p_code:c,p_activity:act.id})); toast('Llegada registrada: '+pad(c)); vDonde(); };
+    return;
+  }
   $('#main').innerHTML = `
-  <div class="row"><h2 style="margin:0;flex:1">Seguimiento de barrancos</h2>
-    <select id="bf2"><option value="">Todos los barrancos</option>${barr.map(([id,t])=>`<option value="${id}" ${id===dondeFilter?'selected':''}>${esc(t)}</option>`).join('')}</select></div>
+  ${head}
   <div class="mut" style="margin-bottom:12px">Se actualiza solo cada 30 s. Avisa si un grupo pasa del tiempo previsto (+${VUELTA_MARGEN} min) o si no ha salido ${SALIDA_MARGEN} min después de su hora.</div>
   <div class="stats">
     <div class="stat"><b>${list.filter(x=>x.g.status==='en_ruta').length}</b>En ruta</div>
