@@ -361,7 +361,7 @@ function fillForm(f,a){
     if(el.name==='starts_at'||el.name==='ends_at') el.value=toLocalInput(v); else if(el.name==='visible') el.value=String(a.visible); else el.value=v??''; }
 }
 async function saveAct(f,kindFixed){
-  const {id,o}=readForm(f); if(kindFixed) o.kind=kindFixed;
+  const {id,o}=readForm(f); if(kindFixed) o.kind=kindFixed; if(f.dataset.info) o.info=JSON.parse(f.dataset.info);
   await run(id ? sb.from('activities').update(o).eq('id',id) : sb.from('activities').insert(o));
   toast('Guardado');
 }
@@ -431,6 +431,9 @@ async function vBarr(){
   <div class="row"><h2 style="margin:0;flex:1">Barrancos</h2><button class="b red" id="newb">+ Nuevo barranco</button></div>
   <div class="card hide" id="fc"><h2 id="ft">Nuevo barranco</h2>
     <form id="bf"><input type="hidden" name="id">
+      <h4 class="sh">Importar desde InfoBarrancos</h4>
+      <div class="row"><input id="impurl" type="url" placeholder="Pega el enlace de la página de InfoBarrancos (docuwiki.infobarrancos.es/…)" style="flex:1;min-width:240px"><button type="button" class="b" id="impgo">Importar datos</button></div>
+      <div class="mut" id="impmsg"></div>
       <h4 class="sh">Datos técnicos</h4>
       <div class="grid">
         <label>Nombre<input name="title" required></label>
@@ -452,6 +455,10 @@ async function vBarr(){
       <h4 class="sh">Acceso y reseña</h4>
       <label class="ta">Acceso y aproximación<textarea name="approach" rows="2"></textarea></label>
       <label class="ta">Reseña<textarea name="description" rows="4" placeholder="Descripción, material, riesgos, escapes…"></textarea></label>
+      <h4 class="sh">Parkings (uno por línea: nombre | latitud, longitud)</h4>
+      <label class="ta"><textarea id="parks" rows="3" placeholder="Parking salida | 42.4123, -0.1234"></textarea></label>
+      <input type="hidden" name="source_url">
+      <div class="mut" id="infosum"></div>
       <div class="row" style="margin-top:12px"><button class="b red">Guardar</button><button type="button" class="b ghost" id="cl">Cancelar</button><button type="button" class="b ghost hide" id="dl">Borrar</button></div>
     </form></div>
   ${acts.map(a=>`<div class="card"><div class="row"><b style="font-size:17px">${esc(a.title)}</b> ${a.grade?`<span class="tag">${esc(a.grade)}</span>`:''}${a.visible?'':'<span class="tag">oculto</span>'}<button class="b sm ghost" style="margin-left:auto" data-e="${a.id}">Editar</button></div>
@@ -460,10 +467,27 @@ async function vBarr(){
     <div style="margin-top:6px"><b>${bk[a.id]||0}</b>${a.capacity?' / '+a.capacity:''} personas apuntadas en <b>${gc[a.id]||0}</b> grupos</div>
     ${a.description?`<p style="white-space:pre-wrap;margin:8px 0 0">${esc(a.description)}</p>`:''}</div>`).join('')||'<div class="card mut">Aún no hay barrancos. Añade el primero.</div>'}`;
   const f=$('#bf'); let cur=null;
-  const open=a=>{ cur=a; $('#fc').classList.remove('hide'); f.reset(); f.id.value=''; $('#dl').classList.toggle('hide',!a); $('#ft').textContent=a?'Editar barranco':'Nuevo barranco'; if(a) fillForm(f,a); $('#fc').scrollIntoView({behavior:'smooth'}); };
+  let INFO={};
+  const parkTxt=i=>(i.parkings||[]).map(p=>p.nombre+' | '+p.lat+', '+p.lng).join('\n');
+  const parkParse=t=>t.split('\n').map(l=>l.split('|')).filter(x=>x.length>1).map(([n,c])=>{const [la,ln]=c.split(',').map(v=>parseFloat(v)); return {nombre:n.trim(),lat:la,lng:ln};}).filter(p=>!isNaN(p.lat)&&!isNaN(p.lng));
+  const sum=()=>{ $('#infosum').textContent = (INFO.descenso||INFO.acceso||INFO.rapeles) ? 'Datos de InfoBarrancos cargados'+(INFO.rapeles?.length?' · '+INFO.rapeles.length+' rápeles':'')+'.' : ''; };
+  $('#impgo').onclick=async()=>{
+    const url=$('#impurl').value.trim(); if(!url) return; const m=$('#impmsg'); m.textContent='Importando…';
+    const {data,error}=await sb.functions.invoke('import-barranco',{body:{url}});
+    if(error||data?.error){ m.textContent='No se pudo importar: '+(data?.error||error.message); return; }
+    const set=(n,v)=>{ if(v!==null&&v!==undefined&&v!=='') f.elements[n].value=v; };
+    const nm=data.title.replace(/^Barranco (del |de la |de los |de |el )?/i,'').replace(/^./,c=>c.toUpperCase());
+    set('title',nm); set('grade',data.grade); set('length',data.length?data.length+' m':''); set('max_rappel',data.max_rappel?data.max_rappel+' m':'');
+    const x=(data.t_recorrido||'').match(/(\d+)\s*h(?:\s*(\d+))?[^-]*$/); if(x) set('duration_min',+x[1]*60+(+x[2]||0));
+    set('place',data.poblacion?nm+' ('+data.poblacion+')':'');
+    set('approach',[data.acceso,data.aproximacion].filter(Boolean).join('\n\n')); set('description',[data.intro,data.descenso].filter(Boolean).join('\n\n'));
+    f.elements.source_url.value=data.source_url;
+    INFO={...INFO,...data}; delete INFO.title; sum(); m.textContent='Datos importados. Revisa, añade parkings y guarda.';
+  };
+  const open=a=>{ cur=a; INFO=(a&&a.info)||{}; $('#parks').value=parkTxt(INFO); sum(); $('#impmsg').textContent='Rellena el formulario con los datos de la web (CC BY-SA 4.0). Revísalos antes de guardar.'; $('#fc').classList.remove('hide'); f.reset(); f.id.value=''; $('#dl').classList.toggle('hide',!a); $('#ft').textContent=a?'Editar barranco':'Nuevo barranco'; if(a) fillForm(f,a); $('#fc').scrollIntoView({behavior:'smooth'}); };
   $('#newb').onclick=()=>open(null); $('#cl').onclick=()=>$('#fc').classList.add('hide');
   $('#dl').onclick=async()=>{ if(await delAct(cur.id)) vBarr(); };
-  f.onsubmit=async e=>{ e.preventDefault(); await saveAct(f,'barranco'); vBarr(); };
+  f.onsubmit=async e=>{ e.preventDefault(); INFO.parkings=parkParse($('#parks').value); f.dataset.info=JSON.stringify(INFO); await saveAct(f,'barranco'); vBarr(); };
   $('#main').onclick=e=>{ const b=e.target.closest('[data-e]'); if(b) open(acts.find(x=>x.id===b.dataset.e)); };
 }
 
@@ -471,9 +495,9 @@ async function vBarr(){
 async function vCena(){
   const acts = await run(sb.from('activities').select('*').eq('kind','cena').order('starts_at'));
   const ids = acts.map(a=>a.id);
-  const bks = ids.length ? await run(sb.from('bookings').select('activity_id,participant:participants(full_name,code,diet,allergies)').in('activity_id',ids)) : [];
+  const bks = ids.length ? await run(sb.from('bookings').select('activity_id,participant:participants(full_name,code,diet,allergies,menu)').in('activity_id',ids)) : [];
   $('#main').innerHTML = `
-  <div class="row"><h2 style="margin:0;flex:1">Cena</h2><button class="b red" id="newc">+ Nueva cena</button></div>
+  <div class="row"><h2 style="margin:0;flex:1">Cena · Comensales</h2><button class="b red" id="newc">+ Nueva cena</button></div>
   <div class="card hide" id="fc"><h2 id="ft">Nueva cena</h2>
     <form id="cf"><input type="hidden" name="id">
       <div class="grid">
@@ -488,11 +512,11 @@ async function vCena(){
       <div class="row" style="margin-top:12px"><button class="b red">Guardar</button><button type="button" class="b ghost" id="cl">Cancelar</button><button type="button" class="b ghost hide" id="dl">Borrar</button></div>
     </form></div>
   ${acts.map(a=>{
-    const m = bks.filter(b=>b.activity_id===a.id), con = m.filter(x=>x.participant.diet||x.participant.allergies);
+    const m = bks.filter(b=>b.activity_id===a.id), con = m.filter(x=>x.participant.allergies);
     return `<div class="card"><div class="row"><h2 style="margin:0">${esc(a.title)}</h2><span class="mut">${fdt(a.starts_at)} · ${placeLink(a)}</span><button class="b sm ghost" style="margin-left:auto" data-e="${a.id}">Editar</button></div>
-    <div class="stats"><div class="stat"><b>${m.length}${a.capacity?' / '+a.capacity:''}</b>Comensales</div><div class="stat"><b>${con.length}</b>Con preferencias o alergias</div></div>
-    <div class="scroll"><table><thead><tr><th>Cód.</th><th>Nombre</th><th>Preferencia</th><th>Alergias / intolerancias</th></tr></thead><tbody>
-    ${con.map(x=>`<tr><td>${pad(x.participant.code)}</td><td>${esc(x.participant.full_name)}</td><td>${esc(x.participant.diet||'')}</td><td>${esc(x.participant.allergies||'')}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">Sin preferencias registradas</td></tr>'}
+    <div class="stats"><div class="stat"><b>${m.length}${a.capacity?' / '+a.capacity:''}</b>Comensales</div><div class="stat"><b>${m.length-m.filter(x=>x.participant.allergies).length}</b>Sin alergias</div><div class="stat"><b>${m.filter(x=>x.participant.allergies).length}</b>Con alergias o intolerancias</div><div class="stat"><b>${m.filter(x=>x.participant.menu==='vegetariano').length}</b>Menú vegetariano</div><div class="stat"><b>${m.filter(x=>x.participant.menu==='no_vegetariano').length}</b>Menú no vegetariano</div></div>
+    <div class="scroll"><table><thead><tr><th>Cód.</th><th>Nombre</th><th>Menú</th><th>Alergias / intolerancias</th></tr></thead><tbody>
+    ${con.map(x=>`<tr><td>${pad(x.participant.code)}</td><td>${esc(x.participant.full_name)}</td><td>${x.participant.menu==='vegetariano'?'Vegetariano':x.participant.menu==='no_vegetariano'?'No vegetariano':'—'}</td><td>${esc(x.participant.allergies||'')}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">Nadie ha indicado alergias</td></tr>'}
     </tbody></table></div>
     <div class="row" style="margin-top:12px"><button class="b ghost" data-x="${a.id}">Exportar lista completa (CSV)</button></div>
     <div class="mut">Datos de salud: solo para la organización. Borrar tras el evento.</div></div>`;}).join('')||'<div class="card mut">Aún no hay cena creada.</div>'}`;
