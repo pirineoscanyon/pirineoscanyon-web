@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Pirineos Canyon//2027//ES
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:pirineos-canyon-2027@pirineoscanyon.com
+DTSTAMP:20261209T120000Z
+DTSTART;VALUE=DATE:20270612
+DTEND;VALUE=DATE:20270614
+SUMMARY:Pirineos Canyon 2027
+LOCATION:Boltaña\, Huesca\, España
+DESCRIPTION:Encuentro de barranquismo en el Pirineo aragonés.\nhttps://pirineoscanyon.com
+URL:https://pirineoscanyon.com
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Pirineos Canyon 2027 es en una semana
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR
