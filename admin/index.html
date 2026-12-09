@@ -130,6 +130,27 @@ select.kind{font-size:13px;padding:4px 6px;border-radius:8px}
 .sizes{font-size:14px;padding:12px 16px}
 .hide{display:none!important}
 .scroll{overflow-x:auto}
+
+.fb{border-radius:18px;overflow:hidden;background:#fff;border:1px solid #e6e6e6;margin:12px 0}
+.fb-h{padding:20px 22px;color:#fff;background:linear-gradient(135deg,var(--gc,#AA132E),#111)}
+.fb-h h3{margin:0;font-size:24px;letter-spacing:-.4px}
+.fb-h .sub{opacity:.85;font-size:13px;margin-top:4px}
+.fb-g{display:inline-block;background:rgba(255,255,255,.18);border-radius:999px;padding:3px 11px;font-weight:600;font-size:13px;margin:10px 6px 0 0}
+.fb-st{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:1px;background:#eee}
+.fb-st div{background:#fff;padding:12px 8px;text-align:center}
+.fb-st b{display:block;font-size:20px;letter-spacing:-.3px}.fb-st span{font-size:11px;color:#777;text-transform:uppercase;letter-spacing:.04em}
+.fb-b{padding:16px 22px}
+.fb-b h4{margin:18px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#777}
+.fb-tl{list-style:none;margin:0;padding:0 0 0 18px;border-left:2px solid #e3e3e3}
+.fb-tl li{position:relative;padding:0 0 14px 14px;font-size:14px}
+.fb-tl li:before{content:"";position:absolute;left:-25px;top:3px;width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--gc,#AA132E)}
+.fb-tl li small{display:block;color:#777}
+.fb-two{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:20px;align-items:start}
+@media(max-width:700px){.fb-two{grid-template-columns:1fr}}
+.fb details{border-top:1px solid #eee;padding:10px 0}.fb summary{cursor:pointer;font-weight:600}
+.fb details p{white-space:pre-wrap;margin:8px 0 0;font-size:14px;line-height:1.5}
+.fb-lk a{display:inline-block;margin:4px 6px 0 0;padding:6px 12px;border-radius:999px;background:#f3f3f3;color:#111;text-decoration:none;font-size:13px}
+.fb a{color:inherit}.fb-tl a{color:var(--gc)}.fb-at{font-size:11px;color:#999;margin-top:14px}
 </style>
 </head>
 <body>
@@ -422,6 +443,49 @@ async function vProg(){
     const a=acts.find(x=>x.id===el.dataset.id); if(a&&a.kind in EDIT) open(a); };
 }
 
+
+/* ---------- ficha visual de barranco ---------- */
+function gradeColor(g){ const m=(g||'').match(/v(\d)/i); const v=m?+m[1]:0; return v>=5?'#AA132E':v>=3?'#d97706':v>=1?'#2f855a':'#555'; }
+function croquis(rs,color){
+  if(!rs||!rs.length) return '';
+  const W=300,X0=36,S=4.6,PAD=44; let y=PAD,d='',lab='';
+  const parts=[`<text x="${X0+12}" y="${y-10}" font-size="11" fill="#777">Entrada</text><circle cx="${X0}" cy="${y-14}" r="5" fill="#fff" stroke="${color}" stroke-width="3"/>`];
+  let x=X0;
+  rs.forEach((r,i)=>{
+    const h=Math.max(22,(r.len||10)*S), side=/der/i.test(r.lado)?1:/izq/i.test(r.lado)?-1:0;
+    // tramo andando/nadando antes del rápel
+    parts.push(`<path d="M${x} ${y} h34" stroke="#4aa3df" stroke-width="5" stroke-linecap="round" fill="none"/>`); x+=34;
+    parts.push(`<path d="M${x} ${y} v${h}" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 7" fill="none"/>`);
+    parts.push(`<rect x="${x-16}" y="${y}" width="16" height="${h}" fill="#f1ede6" opacity=".9"/>`);
+    parts.push(`<circle cx="${x}" cy="${y}" r="5" fill="${color}"/>`);
+    parts.push(`<text x="${x+14}" y="${y+h/2+4}" font-size="13" font-weight="700" fill="#111">R${r.n}</text><text x="${x+44}" y="${y+h/2+4}" font-size="13" fill="#555">${r.len?r.len+' m':'—'}${side?' · '+(side>0?'der.':'izq.'):''}</text>`);
+    y+=h; 
+  });
+  parts.push(`<path d="M${x} ${y} h34" stroke="#4aa3df" stroke-width="5" stroke-linecap="round" fill="none"/><text x="${x+40}" y="${y+4}" font-size="11" fill="#777">Salida</text>`);
+  const H=y+PAD/2;
+  return `<svg viewBox="0 0 ${W+60} ${H}" width="100%" style="max-width:360px;background:linear-gradient(#fafafa,#f1f6fa);border-radius:14px" role="img" aria-label="Croquis de rápeles">${parts.join('')}</svg>`;
+}
+function ficha(a){
+  const i=a.info||{}, col=gradeColor(a.grade), rs=i.rapeles||[];
+  const maxR=a.max_rappel||(rs.length?Math.max(...rs.map(r=>r.len||0))+' m':'');
+  const st=[[a.duration_min?fmtDur(a.duration_min):(i.t_recorrido||''),'Descenso'],[a.length,'Longitud'],[i.desnivel?i.desnivel+' m':'','Desnivel'],[(i.n_rapeles||rs.length)||'','Rápeles'],[maxR,'Rápel máx.'],[a.flow,'Caudal']].filter(x=>x[0]);
+  const tl=[];
+  (i.parkings||[]).forEach(p=>tl.push(`<li><b>${esc(p.nombre)}</b><small><a href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}" target="_blank" rel="noopener">📍 Cómo llegar</a></small></li>`));
+  if(i.t_aproximacion) tl.push(`<li><b>Aproximación</b><small>${esc(i.t_aproximacion)}</small></li>`);
+  if(rs.length) tl.push(`<li><b>Descenso: ${rs.length} rápeles</b><small>${esc(i.t_recorrido||'')}</small></li>`);
+  if(i.t_retorno) tl.push(`<li><b>Retorno</b><small>${esc(i.t_retorno)}${i.retorno&&i.retorno.length<60?' · '+esc(i.retorno):''}</small></li>`);
+  const sec=(t,x)=>x?`<details><summary>${t}</summary><p>${esc(x)}</p></details>`:'';
+  const links=[[i.wikiloc_url,'Track en Wikiloc'],[i.video_url,'Vídeo'],[i.saih_url,'Caudal en directo (SAIH)'],[a.source_url,'Reseña original']].filter(x=>x[0]).map(x=>`<a href="${esc(x[0])}" target="_blank" rel="noopener">${x[1]}</a>`).join('');
+  return `<div class="fb" style="--gc:${col}">
+   <div class="fb-h"><h3>${esc(a.title)}</h3><div class="sub">${esc(i.poblacion||a.place||'')}${i.periodo?' · '+esc(i.periodo):''}</div>${a.grade?`<span class="fb-g">${esc(a.grade)}</span>`:''}${a.flow?`<span class="fb-g">Caudal: ${esc(a.flow)}</span>`:''}</div>
+   ${st.length?`<div class="fb-st">${st.map(x=>`<div><b>${esc(String(x[0]))}</b><span>${x[1]}</span></div>`).join('')}</div>`:''}
+   <div class="fb-b"><div class="fb-two"><div>${croquis(rs,col)||'<div class="mut">Sin rápeles registrados</div>'}</div><div><h4 style="margin-top:0">Recorrido</h4><ul class="fb-tl">${tl.join('')||'<li class="mut">Sin datos</li>'}</ul></div></div>
+   ${a.description&&!i.intro?sec('Reseña',a.description):sec('Reseña',[i.intro,i.descenso].filter(Boolean).join('\n\n')||a.description)}
+   ${sec('Acceso en coche',i.acceso)}${sec('Aproximación',i.aproximacion)}${sec('Escapes',i.escapes)}${sec('Combinaciones',i.combinacion)}${sec('Caudal',i.caudal)}
+   ${links?`<div class="fb-lk" style="margin-top:12px">${links}</div>`:''}
+   ${a.source_url?`<div class="fb-at">Datos y texto adaptados de InfoBarrancos (docuwiki.infobarrancos.es), licencia CC BY-SA 4.0. Croquis propio a partir de esos datos.</div>`:''}</div></div>`;
+}
+
 /* ---------- barrancos ---------- */
 async function vBarr(){
   const [acts,{bk}] = await Promise.all([run(sb.from('activities').select('*').eq('kind','barranco').order('title')),counts()]);
@@ -458,19 +522,14 @@ async function vBarr(){
       <h4 class="sh">Parkings (uno por línea: nombre | latitud, longitud)</h4>
       <label class="ta"><textarea id="parks" rows="3" placeholder="Parking salida | 42.4123, -0.1234"></textarea></label>
       <input type="hidden" name="source_url">
-      <div class="mut" id="infosum"></div>
       <div class="row" style="margin-top:12px"><button class="b red">Guardar</button><button type="button" class="b ghost" id="cl">Cancelar</button><button type="button" class="b ghost hide" id="dl">Borrar</button></div>
     </form></div>
-  ${acts.map(a=>`<div class="card"><div class="row"><b style="font-size:17px">${esc(a.title)}</b> ${a.grade?`<span class="tag">${esc(a.grade)}</span>`:''}${a.visible?'':'<span class="tag">oculto</span>'}<button class="b sm ghost" style="margin-left:auto" data-e="${a.id}">Editar</button></div>
-    <div class="mut">${[a.flow&&'Caudal: '+esc(a.flow),a.length&&'Longitud: '+esc(a.length),a.duration_min&&'Descenso: '+fmtDur(a.duration_min),a.max_rappel&&'Rápel máx.: '+esc(a.max_rappel),placeLink(a)].filter(Boolean).join(' · ')||'Sin datos técnicos todavía'}</div>
-    ${a.starts_at?`<div class="mut">Salida: ${fdt(a.starts_at)}${a.ends_at?' · vuelta antes de '+fdt(a.ends_at):''}</div>`:''}
-    <div style="margin-top:6px"><b>${bk[a.id]||0}</b>${a.capacity?' / '+a.capacity:''} personas apuntadas en <b>${gc[a.id]||0}</b> grupos</div>
-    ${a.description?`<p style="white-space:pre-wrap;margin:8px 0 0">${esc(a.description)}</p>`:''}</div>`).join('')||'<div class="card mut">Aún no hay barrancos. Añade el primero.</div>'}`;
+  ${acts.map(a=>`<div class="row" style="margin:18px 0 -6px"><span class="mut"><b>${bk[a.id]||0}</b>${a.capacity?' / '+a.capacity:''} personas en <b>${gc[a.id]||0}</b> grupos${a.starts_at?' · Salida '+fdt(a.starts_at)+(a.ends_at?' · vuelta antes de '+fdt(a.ends_at):''):''}${a.visible?'':' · <b>oculto</b>'}</span><button class="b sm ghost" style="margin-left:auto" data-e="${a.id}">Editar</button></div>${ficha(a)}`).join('')||'<div class="card mut">Aún no hay barrancos. Añade el primero.</div>'}`;
   const f=$('#bf'); let cur=null;
   let INFO={};
   const parkTxt=i=>(i.parkings||[]).map(p=>p.nombre+' | '+p.lat+', '+p.lng).join('\n');
   const parkParse=t=>t.split('\n').map(l=>l.split('|')).filter(x=>x.length>1).map(([n,c])=>{const [la,ln]=c.split(',').map(v=>parseFloat(v)); return {nombre:n.trim(),lat:la,lng:ln};}).filter(p=>!isNaN(p.lat)&&!isNaN(p.lng));
-  const sum=()=>{ $('#infosum').textContent = (INFO.descenso||INFO.acceso||INFO.rapeles) ? 'Datos de InfoBarrancos cargados'+(INFO.rapeles?.length?' · '+INFO.rapeles.length+' rápeles':'')+'.' : ''; };
+  const sum=()=>{};
   $('#impgo').onclick=async()=>{
     const url=$('#impurl').value.trim(); if(!url) return; const m=$('#impmsg'); m.textContent='Importando…';
     const {data,error}=await sb.functions.invoke('import-barranco',{body:{url}});
