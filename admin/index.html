@@ -132,7 +132,7 @@ select.kind{font-size:13px;padding:4px 6px;border-radius:8px}
 .scroll{overflow-x:auto}
 
 .fb{border-radius:18px;overflow:hidden;background:#fff;border:1px solid #e6e6e6;margin:12px 0}
-.fb-h{padding:20px 22px;color:#fff;background:linear-gradient(135deg,var(--gc,#AA132E),#111)}
+.fb-h{padding:18px 22px;color:#fff;background:var(--gc,#5b6770)}.fb.lt .fb-h{color:#222}.fb.lt .fb-g{background:rgba(0,0,0,.12)}
 .fb-h h3{margin:0;font-size:24px;letter-spacing:-.4px}
 .fb-h .sub{opacity:.85;font-size:13px;margin-top:4px}
 .fb-g{display:inline-block;background:rgba(255,255,255,.18);border-radius:999px;padding:3px 11px;font-weight:600;font-size:13px;margin:10px 6px 0 0}
@@ -151,6 +151,17 @@ select.kind{font-size:13px;padding:4px 6px;border-radius:8px}
 .fb details p{white-space:pre-wrap;margin:8px 0 0;font-size:14px;line-height:1.5}
 .fb-lk a{display:inline-block;margin:4px 6px 0 0;padding:6px 12px;border-radius:999px;background:#f3f3f3;color:#111;text-decoration:none;font-size:13px}
 .fb a{color:inherit}.fb-tl a{color:var(--gc)}.fb-at{font-size:11px;color:#999;margin-top:14px}
+.fb-tabs{display:flex;flex-wrap:wrap;margin-top:14px;border-top:1px solid #eee;padding-top:12px}
+.fb-tabs input{display:none}.fb-tabs label{padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;color:#555;background:#f3f3f3;margin:0 6px 8px 0}
+.fb-pn{display:none;width:100%;order:9}.fb-pn p{white-space:pre-wrap;font-size:14px;line-height:1.5;margin:6px 0 0;max-height:190px;overflow:auto}
+.fb-pin{display:inline-block;margin-bottom:6px;padding:7px 14px;border-radius:999px;background:var(--gc);color:#fff!important;text-decoration:none;font-size:13px;font-weight:600}
+.fb.lt .fb-pin{color:#222!important}
+.fb-tabs input:nth-of-type(1):checked~label:nth-of-type(1){background:var(--gc);color:#fff}.fb.lt .fb-tabs input:nth-of-type(1):checked~label:nth-of-type(1){color:#222}.fb-tabs input:nth-of-type(1):checked~.fb-pn:nth-of-type(1){display:block}
+.fb-tabs input:nth-of-type(2):checked~label:nth-of-type(2){background:var(--gc);color:#fff}.fb.lt .fb-tabs input:nth-of-type(2):checked~label:nth-of-type(2){color:#222}.fb-tabs input:nth-of-type(2):checked~.fb-pn:nth-of-type(2){display:block}
+.fb-tabs input:nth-of-type(3):checked~label:nth-of-type(3){background:var(--gc);color:#fff}.fb.lt .fb-tabs input:nth-of-type(3):checked~label:nth-of-type(3){color:#222}.fb-tabs input:nth-of-type(3):checked~.fb-pn:nth-of-type(3){display:block}
+.fb-tabs input:nth-of-type(4):checked~label:nth-of-type(4){background:var(--gc);color:#fff}.fb.lt .fb-tabs input:nth-of-type(4):checked~label:nth-of-type(4){color:#222}.fb-tabs input:nth-of-type(4):checked~.fb-pn:nth-of-type(4){display:block}
+.fb-tabs input:nth-of-type(5):checked~label:nth-of-type(5){background:var(--gc);color:#fff}.fb.lt .fb-tabs input:nth-of-type(5):checked~label:nth-of-type(5){color:#222}.fb-tabs input:nth-of-type(5):checked~.fb-pn:nth-of-type(5){display:block}
+.fb-tabs input:nth-of-type(6):checked~label:nth-of-type(6){background:var(--gc);color:#fff}.fb.lt .fb-tabs input:nth-of-type(6):checked~label:nth-of-type(6){color:#222}.fb-tabs input:nth-of-type(6):checked~.fb-pn:nth-of-type(6){display:block}
 </style>
 </head>
 <body>
@@ -445,7 +456,8 @@ async function vProg(){
 
 
 /* ---------- ficha visual de barranco ---------- */
-function gradeColor(g){ const m=(g||'').match(/v(\d)/i); const v=m?+m[1]:0; return v>=5?'#AA132E':v>=3?'#d97706':v>=1?'#2f855a':'#555'; }
+const ROMAN={I:'#F5C400',II:'#F28C1B',III:'#E5473B',IV:'#0E9AA7',V:'#6FAE3E',VI:'#8E3FA8'};
+function gradeColor(g){ const m=(g||'').trim().match(/\b(VI|IV|V|III|II|I)\b\s*$/i); return m?ROMAN[m[1].toUpperCase()]:'#5b6770'; }
 function croquis(rs,color){
   if(!rs||!rs.length) return '';
   const W=300,X0=36,S=4.6,PAD=44; let y=PAD,d='',lab='';
@@ -474,14 +486,16 @@ function ficha(a){
   if(i.t_aproximacion) tl.push(`<li><b>Aproximación</b><small>${esc(i.t_aproximacion)}</small></li>`);
   if(rs.length) tl.push(`<li><b>Descenso: ${rs.length} rápeles</b><small>${esc(i.t_recorrido||'')}</small></li>`);
   if(i.t_retorno) tl.push(`<li><b>Retorno</b><small>${esc(i.t_retorno)}${i.retorno&&i.retorno.length<60?' · '+esc(i.retorno):''}</small></li>`);
-  const sec=(t,x)=>x?`<details><summary>${t}</summary><p>${esc(x)}</p></details>`:'';
-  const links=[[i.wikiloc_url,'Track en Wikiloc'],[i.video_url,'Vídeo'],[i.saih_url,'Caudal en directo (SAIH)'],[a.source_url,'Reseña original']].filter(x=>x[0]).map(x=>`<a href="${esc(x[0])}" target="_blank" rel="noopener">${x[1]}</a>`).join('');
-  return `<div class="fb" style="--gc:${col}">
+  
+  const links=[[i.wikiloc_url,'Track en Wikiloc'],[i.video_url,'Vídeo'],[a.source_url,'Reseña original']].filter(x=>x[0]).map(x=>`<a href="${esc(x[0])}" target="_blank" rel="noopener">${x[1]}</a>`).join('');
+  return `<div class="fb${col===ROMAN.I?' lt':''}" style="--gc:${col}">
    <div class="fb-h"><h3>${esc(a.title)}</h3><div class="sub">${esc(i.poblacion||a.place||'')}${i.periodo?' · '+esc(i.periodo):''}</div>${a.grade?`<span class="fb-g">${esc(a.grade)}</span>`:''}${a.flow?`<span class="fb-g">Caudal: ${esc(a.flow)}</span>`:''}</div>
    ${st.length?`<div class="fb-st">${st.map(x=>`<div><b>${esc(String(x[0]))}</b><span>${x[1]}</span></div>`).join('')}</div>`:''}
    <div class="fb-b"><div class="fb-two"><div>${croquis(rs,col)||'<div class="mut">Sin rápeles registrados</div>'}</div><div><h4 style="margin-top:0">Recorrido</h4><ul class="fb-tl">${tl.join('')||'<li class="mut">Sin datos</li>'}</ul></div></div>
-   ${a.description&&!i.intro?sec('Reseña',a.description):sec('Reseña',[i.intro,i.descenso].filter(Boolean).join('\n\n')||a.description)}
-   ${sec('Acceso en coche',i.acceso)}${sec('Aproximación',i.aproximacion)}${sec('Escapes',i.escapes)}${sec('Combinaciones',i.combinacion)}${sec('Caudal',i.caudal)}
+   ${(()=>{ const maps=(i.parkings&&i.parkings[0])?`https://www.google.com/maps/search/?api=1&query=${i.parkings[0].lat},${i.parkings[0].lng}`:mapUrl(a);
+      const T=[['Reseña',[i.intro,i.descenso].filter(Boolean).join('\n\n')||a.description],['Acceso en coche',i.acceso,maps],['Aproximación',i.aproximacion],['Escapes',i.escapes]].filter(t=>t[1]);
+      if(!T.length) return ''; const g='t'+a.id;
+      return `<div class="fb-tabs">${T.map((t,k)=>`<input type="radio" name="${g}" id="${g}${k}" ${k?'':'checked'}><label for="${g}${k}">${t[0]}</label>`).join('')}${T.map((t,k)=>`<div class="fb-pn">${t[2]?`<a class="fb-pin" href="${esc(t[2])}" target="_blank" rel="noopener">📍 Abrir en Google Maps</a>`:''}<p>${esc(t[1])}</p></div>`).join('')}</div>`; })()}
    ${links?`<div class="fb-lk" style="margin-top:12px">${links}</div>`:''}
    ${a.source_url?`<div class="fb-at">Datos y texto adaptados de InfoBarrancos (docuwiki.infobarrancos.es), licencia CC BY-SA 4.0. Croquis propio a partir de esos datos.</div>`:''}</div></div>`;
 }
