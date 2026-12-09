@@ -469,7 +469,7 @@ function parseSeq(txt,rs){
   const out=[];
   if(txt&&txt.trim()){ txt.split(/[,\n;]+/).map(t=>t.trim()).filter(Boolean).forEach(t=>{
     const m=t.match(/^([RrTtSsPpAa])\s*(\d+)?\s*(iz|izq|dr|der)?\.?$/);
-    if(m){ const k=m[1], len=m[2]?+m[2]:null, side=m[3]?(/^i/i.test(m[3])?'izq':'der'):''; out.push({k:k==='r'?'d':k.toUpperCase(),len,side}); }
+    if(m){ const k=m[1], len=m[2]?+m[2]:null, side=m[3]?(/^i/i.test(m[3])?'izq':'der'):''; out.push({k:k==='r'?'d':k.toUpperCase(),len:k.toUpperCase()==='P'?null:len,side}); }
     else out.push({k:'N',txt:t}); });
   } else (rs||[]).forEach(r=>out.push({k:'R',len:r.len,side:/der/i.test(r.lado)?'der':/izq/i.test(r.lado)?'izq':''}));
   return out;
@@ -477,35 +477,40 @@ function parseSeq(txt,rs){
 function croquis(info,color){
   const seq=parseSeq(info.secuencia,info.rapeles); if(!seq.length) return '';
   const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
-  const WD={R:34,T:54,S:36,d:26,P:60,A:66,N:34};
-  const nat=seq.reduce((t,o)=>t+WD[o.k],0), TW=820, kx=cl((TW-120)/nat,1,2.6), V=1.25;
-  let x=64,y=100,pts=[[x,y]],el=[],i=0;
-  const C={R:'#111',T:'#1f78c8',S:color,d:'#6b6b6b',P:'#1f78c8',A:'#8a8a8a',N:'#555'};
-  for(const o of seq){ const x0=x,y0=y,len=o.len||0,w=WD[o.k]*kx; let lab='',cx=x0+4;
-    if(o.k==='R'){ const h=cl(len*2.6*V,34,118), wx=w*.28; pts.push([x+wx,y],[x+wx,y+h],[x+w,y+h]); el.push(`<path d="M${x+wx} ${y} V${y+h}" stroke="#111" stroke-width="2.6" stroke-dasharray="3 4" fill="none"/><rect x="${x+wx-5}" y="${y-4}" width="10" height="8" rx="2" fill="#111"/><rect x="${x+wx+1}" y="${y+h-4}" width="${w-wx-1}" height="7" rx="3.5" fill="#4aa3df"/>`); lab=`R${len||''}`; cx=x+wx+6; }
-    else if(o.k==='T'){ const h=cl(len*2.8*V,14,48); pts.push([x+w,y+h]); el.push(`<path d="M${x} ${y} L${x+w} ${y+h}" stroke="#4aa3df" stroke-width="6" stroke-linecap="round"/>`); lab=`T${len||''}`; }
-    else if(o.k==='S'){ const h=cl(len*2.8*V,18,70), wx=w*.25; pts.push([x+wx,y],[x+wx,y+h],[x+w,y+h]); el.push(`<path d="M${x+wx-4} ${y-4} q${wx+10} -16 ${wx*.9} ${h*.55}" stroke="${color}" stroke-width="2.6" fill="none" stroke-linecap="round" marker-end="url(#ah)"/><rect x="${x+wx+1}" y="${y+h-4}" width="${w-wx-1}" height="7" rx="3.5" fill="#4aa3df"/>`); lab=`S${len||''}`; cx=x+wx+4; }
-    else if(o.k==='d'){ const h=cl(len*3.2,7,18), wx=w*.25; pts.push([x+wx,y],[x+wx,y+h],[x+w,y+h]); lab=`r${len||''}`; cx=x+wx; }
-    else if(o.k==='P'){ pts.push([x+w,y]); el.push(`<rect x="${x}" y="${y-4}" width="${w}" height="8" rx="4" fill="#4aa3df"/><path d="M${x+8} ${y+1} q8 -4 16 0 t16 0 t16 0" stroke="#fff" stroke-width="1.4" fill="none" opacity=".7"/>`); lab=len?`agua ${len} m`:'agua'; }
-    else if(o.k==='A'){ pts.push([x+w,y]); el.push(`<path d="M${x+4} ${y-6} h${w-8}" stroke="#aaa" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round"/>`); lab=len?`andar ${len} m`:'andar'; }
-    else { pts.push([x+w,y]); lab=o.txt; }
-    x+=w; if(o.k==='R'){ y+=cl(len*2.6*V,34,118); } else if(o.k==='T'){ y+=cl(len*2.8*V,14,48); } else if(o.k==='S'){ y+=cl(len*2.8*V,18,70); } else if(o.k==='d'){ y+=cl(len*3.2,7,18); }
-    const ly=y0-14-(i%2)*16, side=o.side?` ${o.side==='izq'?'iz.':'dr.'}`:'';
-    el.push(`<text x="${cx}" y="${ly}" font-size="15" font-weight="700" fill="${C[o.k]}">${esc(lab)}<tspan font-weight="500" fill="#888" font-size="12">${side}</tspan></text>`); i++;
+  const WD={R:30,T:56,S:34,d:24,P:56,A:70,N:44};
+  const nat=seq.reduce((t,o)=>t+WD[o.k],0), TW=1000, kx=cl((TW-140)/nat,1,3);
+  const INK='#2b2b2b',WATER='#4aa3df',BL='#1f78c8';
+  const col={R:INK,T:BL,S:color,d:'#7a7a7a',P:'#7a5bb5',A:'#9a9a9a'};
+  let x=70,y=128,pts=[[x,y]],segs=[],pills=[],notes=[],i=0;
+  for(const o of seq){ const w=WD[o.k]*kx,x0=x,y0=y,len=o.len||0; let lab='',px=x0+10;
+    if(o.k==='R'){ const h=cl(len*2.4,36,110),wx=w*.3; pts.push([x+wx,y],[x+wx,y+h],[x+w,y+h]); segs.push(['drop',x+wx,y,y+h],['water',x+wx,x+w,y+h]); lab='R'+(len||''); px=x+wx; y+=h; }
+    else if(o.k==='T'){ const h=cl(len*3,14,44); pts.push([x+w,y+h]); segs.push(['slide',x,y,x+w,y+h]); lab='T'+(len||''); px=x+w*.3; y+=h; }
+    else if(o.k==='S'){ const h=cl(len*2.6,22,68),wx=w*.3; pts.push([x+wx,y],[x+wx,y+h],[x+w,y+h]); segs.push(['jump',x+wx,y,y+h],['water',x+wx,x+w,y+h]); lab='S'+(len||''); px=x+wx; y+=h; }
+    else if(o.k==='d'){ const h=cl(len*3.2,8,20),wx=w*.3; pts.push([x+wx,y],[x+wx,y+h],[x+w,y+h]); segs.push(['water',x+wx,x+w,y+h]); lab='r'+(len||''); px=x+wx; y+=h; }
+    else if(o.k==='P'){ pts.push([x+w,y]); segs.push(['water',x,x+w,y],['rope',x+6,x+w-6,y-8]); lab='pasamanos'; }
+    else if(o.k==='A'){ pts.push([x+w,y]); segs.push(['water',x,x+w,y]); lab=len?len+' m andando':'andar'; }
+    else { pts.push([x+w,y]); segs.push(['water',x,x+w,y]); notes.push([x0+w/2,y,o.txt]); }
+    if(o.k!=='N'){ const side=o.side?' · '+(o.side==='izq'?'iz.':'dr.'):''; pills.push([px,y0,lab+side,col[o.k],i%2]); }
+    x+=w; i++;
   }
-  pts.push([x+36,y]); x+=36;
-  const W=x+40,H=y+60;
-  const L=pts.map(p=>`L${p[0]} ${p[1]}`).join(' ').slice(1);
-  const line='M'+pts[0][0]+' '+pts[0][1]+' '+pts.slice(1).map(p=>`L${p[0]} ${p[1]}`).join(' ');
+  pts.push([x+40,y]); segs.push(['water',x,x+40,y]); x+=40;
+  const W=x+30,H=y+70;
+  const line='M'+pts.map(p=>p.join(' ')).join(' L');
   const rock=line+` L${x} ${H} L${pts[0][0]} ${H} Z`;
-  const wall=`M${pts[0][0]} ${pts[0][1]-46} `+pts.slice(1).map(p=>`L${p[0]} ${p[1]-46}`).join(' ')+` L${x} ${H} L${pts[0][0]} ${H} Z`;
-  const tree=(tx,ty)=>`<circle cx="${tx}" cy="${ty-14}" r="9" fill="#5d9a49"/><circle cx="${tx+9}" cy="${ty-8}" r="7" fill="#74b05b"/><rect x="${tx-1}" y="${ty-6}" width="3" height="8" fill="#6b4e2e"/>`;
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block" role="img" aria-label="Topografía del barranco"><defs><marker id="ah" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7z" fill="${color}"/></marker><linearGradient id="rk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9e2d3"/><stop offset="1" stop-color="#d3caba"/></linearGradient><linearGradient id="wl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4ccb9"/><stop offset="1" stop-color="#c3b9a3"/></linearGradient></defs>
-  <path d="${wall}" fill="url(#wl)"/><path d="${rock}" fill="url(#rk)"/><path d="${line}" stroke="#4b4538" stroke-width="2.4" fill="none" stroke-linejoin="round"/>${el.join('')}
-  ${tree(pts[0][0]-22,pts[0][1]-52)}${tree(pts[0][0]-6,pts[0][1]-60)}
-  <circle cx="${pts[0][0]}" cy="${pts[0][1]}" r="6" fill="#fff" stroke="${color}" stroke-width="3.5"/><text x="${pts[0][0]-12}" y="${pts[0][1]+4}" font-size="12" fill="#6b6454" text-anchor="end">Entrada</text>
-  <text x="${W-40}" y="${y-14}" font-size="12" fill="#6b6454" text-anchor="end">Salida</text></svg>
-  <div class="fb-lg"><b>R</b> rápel · <b style="color:#1f78c8">T</b> tobogán · <b style="color:${color}">S</b> salto · <b>r</b> destrepe · <b style="color:#1f78c8">agua</b> tramo con agua (nado o andando) · cifras en metros</div>`;
+  let g='';
+  for(const s of segs){
+    if(s[0]==='water') g+=`<path d="M${s[1]} ${s[3]} H${s[2]}" stroke="${WATER}" stroke-width="6" stroke-linecap="round"/>`;
+    else if(s[0]==='slide') g+=`<path d="M${s[1]} ${s[2]} L${s[3]} ${s[4]}" stroke="${WATER}" stroke-width="6" stroke-linecap="round"/>`;
+    else if(s[0]==='drop') g+=`<path d="M${s[1]} ${s[2]} V${s[3]}" stroke="${INK}" stroke-width="2.2" stroke-dasharray="1 5" stroke-linecap="round"/><circle cx="${s[1]}" cy="${s[2]}" r="4.5" fill="${INK}"/>`;
+    else if(s[0]==='jump') g+=`<path d="M${s[1]-6} ${s[2]-2} Q${s[1]+16} ${s[2]-16} ${s[1]+16} ${s[3]}" stroke="${color}" stroke-width="2.4" fill="none" stroke-linecap="round" marker-end="url(#ah)"/>`;
+    else if(s[0]==='rope') g+=`<path d="M${s[1]} ${s[3]} H${s[2]}" stroke="#7a5bb5" stroke-width="2.4" stroke-dasharray="2 4" stroke-linecap="round"/><circle cx="${s[1]}" cy="${s[3]}" r="3.5" fill="#7a5bb5"/><circle cx="${s[2]}" cy="${s[3]}" r="3.5" fill="#7a5bb5"/>`;
+  }
+  const tier=[-1e9,-1e9,-1e9,-1e9]; const P=pills.map(q=>{ const tw=q[2].length*7.6+20; let t=0; while(t<3&&q[0]-tw/2<tier[t]+6) t++; tier[t]=q[0]+tw/2; const ty=q[1]-30-t*30; return `<path d="M${q[0]} ${ty+13} V${q[1]-6}" stroke="${q[3]}" stroke-width="1" opacity=".35"/><rect x="${q[0]-tw/2}" y="${ty-13}" width="${tw}" height="26" rx="13" fill="${q[3]}"/><text x="${q[0]}" y="${ty+5}" font-size="14" font-weight="700" fill="${q[3]===INK||true?'#fff':'#fff'}" text-anchor="middle">${esc(q[2])}</text>`; }).join('');
+  const N=notes.map(n=>`<text x="${n[0]}" y="${n[1]+26}" font-size="12.5" fill="#6b6454" text-anchor="middle" font-style="italic">${esc(n[2])}</text>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block" role="img" aria-label="Topografía del barranco"><defs><marker id="ah" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7z" fill="${color}"/></marker><linearGradient id="rk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ebe5d8"/><stop offset="1" stop-color="#f6f3ec"/></linearGradient></defs>
+  <path d="${rock}" fill="url(#rk)"/><path d="${line}" stroke="#a79e8a" stroke-width="2" fill="none" stroke-linejoin="round"/>${g}${N}${P}
+  <circle cx="${pts[0][0]}" cy="${pts[0][1]}" r="6" fill="#fff" stroke="${color}" stroke-width="3.5"/><text x="${pts[0][0]-12}" y="${pts[0][1]+4}" font-size="12.5" fill="#6b6454" text-anchor="end">Entrada</text></svg>
+  <div class="fb-lg"><b>R</b> rápel · <b style="color:${BL}">T</b> tobogán · <b style="color:${color}">S</b> salto · <b>r</b> destrepe · línea azul: se avanza por el río · cifras en metros</div>`;
 }
 function ficha(a){
   const i=a.info||{}, col=gradeColor(a.grade), rs=i.rapeles||[];
@@ -566,7 +571,7 @@ async function vBarr(){
       <label class="ta">Reseña<textarea name="description" rows="4" placeholder="Descripción, material, riesgos, escapes…"></textarea></label>
       <h4 class="sh">Topografía: secuencia de obstáculos</h4>
       <label class="ta"><textarea id="seq" rows="2" placeholder="R22 iz, R9 iz, r2, T4, S7, R13, P6, R20 dr, T5"></textarea></label>
-      <div class="mut">R rápel · T tobogán · S salto · r destrepe · P tramo de agua · A andar · cifra = metros · iz/dr = lado. Se dibuja siguiendo el topo original.</div>
+      <div class="mut">R rápel · T tobogán · S salto · r destrepe · P pasamanos · A andar · cifra = metros; cualquier otro texto (Canal, Bloque, Puente…) sale como nota · iz/dr = lado. Se dibuja siguiendo el topo original.</div>
       <h4 class="sh">Parkings (uno por línea: nombre | latitud, longitud)</h4>
       <label class="ta"><textarea id="parks" rows="3" placeholder="Parking salida | 42.4123, -0.1234"></textarea></label>
       <input type="hidden" name="source_url">
