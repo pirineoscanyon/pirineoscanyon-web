@@ -165,7 +165,7 @@ select.kind{font-size:13px;padding:4px 6px;border-radius:8px}
 .fb-h{padding:12px 20px!important}.fb-t{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.fb-t h3{font-size:22px!important}.fb-t .fb-g{margin:0!important}.fb-h .sub{margin-top:2px!important}
 .fb-st i{display:block;font-style:normal;font-size:15px;opacity:.55;margin-bottom:2px}
 .fb-topo{border-radius:14px;background:linear-gradient(#fbfbf9,#f1f5f8);border:1px solid #eee;padding:10px 8px 6px;overflow-x:auto}.fb-sc{min-width:0}
-.fb-lg{font-size:11px;color:#777;padding:4px 10px 2px}
+.fb-img{width:100%;height:auto;display:block;border-radius:8px;background:#fff}.fb-lg a{color:inherit;text-decoration:underline}.fb-lg{font-size:11px;color:#777;padding:4px 10px 2px}
 .fb-mid{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:12px}
 .fb-tl2{display:flex;gap:8px;flex-wrap:wrap}.fb-tl2 div{background:#f6f6f6;border-radius:12px;padding:8px 14px}.fb-tl2 span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#888}.fb-tl2 b{font-size:14px}
 .fb-mid .fb-lk{margin:0}
@@ -531,7 +531,7 @@ function ficha(a){
    <div class="fb-h"><div class="fb-t"><h3>${esc(a.title)}</h3>${a.grade?`<span class="fb-g">${esc(a.grade)}</span>`:''}</div><div class="sub">${esc(i.poblacion||a.place||'')}</div></div>
    ${st.length?`<div class="fb-st">${st.map(x=>`<div><i>${x[0]}</i><b>${esc(String(x[1]))}</b><span>${x[2]}</span></div>`).join('')}</div>`:''}
    <div class="fb-b">
-    <div class="fb-topo"><div class="fb-sc">${croquis(i,col)||'<div class="mut">Sin topografía todavía</div>'}</div></div>
+    <div class="fb-topo">${i.topo_url?`<a href="${esc(a.source_url||i.topo_url)}" target="_blank" rel="noopener"><img class="fb-img" src="${esc(i.topo_url)}" alt="Topografía de ${esc(a.title)}" loading="lazy"></a><div class="fb-lg">Topografía: Barranquismo.net, vía <a href="${esc(a.source_url||'https://www.docuwiki.infobarrancos.es')}" target="_blank" rel="noopener">InfoBarrancos</a> (CC BY-SA 4.0)</div>`:`<div class="fb-sc">${croquis(i,col)||'<div class="mut">Sin topografía todavía</div>'}</div>`}</div>
     <div class="fb-mid"><div class="fb-tl2">${tl.map(t=>`<div><span>${t[0]}</span><b>${esc(t[1])}</b></div>`).join('')}</div>${links?`<div class="fb-lk">${links}</div>`:''}</div>
     ${tabs}
     ${a.source_url?`<div class="fb-at">Datos y texto adaptados de InfoBarrancos (docuwiki.infobarrancos.es), CC BY-SA 4.0. Topografía redibujada a partir de la original de Barranquismo.net.</div>`:''}</div></div>`;
