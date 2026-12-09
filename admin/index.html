@@ -7,7 +7,7 @@
 <title>Panel · Pirineos Canyon 2027</title>
 <link rel="icon" type="image/png" href="../favicon.png">
 <style>
-:root{--red:#AA132E;--ink:#111;--paper:#F4F2EE;--blue:#5BAFD6;--line:#d9d5cd;--card:#fff;--mut:#666}
+:root{--red:#AA132E;--ink:#111;--paper:#fff;--blue:#5BAFD6;--line:#e5e5ea;--card:#fff;--mut:#666}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--paper);color:var(--ink)}
 header{background:var(--ink);color:#fff;display:flex;align-items:center;gap:16px;padding:10px 20px;flex-wrap:wrap}
@@ -44,16 +44,23 @@ button.b:disabled{opacity:.5}
 #login{max-width:420px;margin:12vh auto;padding:0 20px}
 #msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;display:none;max-width:90vw;z-index:9}
 #msg.err{background:var(--red)}
-.cal{display:grid;grid-template-columns:repeat(3,minmax(240px,1fr));gap:10px;overflow-x:auto}
-.dcol{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:240px}
-.dh{padding:8px 12px;font-weight:600;border-bottom:1px solid var(--line);background:#faf9f6;position:sticky;top:0}
-.dbody{position:relative}
-.hr{position:absolute;left:0;right:0;border-top:1px solid #eee;height:46px}
-.hr span{font-size:11px;color:#aaa;padding-left:4px}
-.ev{position:absolute;border-radius:6px;padding:3px 6px;font-size:12px;line-height:1.25;overflow:hidden;cursor:pointer;color:#fff;background:var(--ink);border:1px solid rgba(255,255,255,.4)}
+.cal2{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:auto}
+.chead,.cbody{display:grid;grid-template-columns:56px repeat(3,minmax(200px,1fr))}
+.chead{border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:2}
+.dh{text-align:center;padding:8px 0 6px;border-left:1px solid var(--line)}
+.dh small{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#8e8e93}
+.dh span{font-size:28px;font-weight:300;line-height:1.1}
+.gut{position:relative}
+.gut div{position:absolute;right:8px;font-size:11px;color:#8e8e93;transform:translateY(-7px)}
+.dcol{border-left:1px solid var(--line)}
+.dbody{position:relative;background:repeating-linear-gradient(to bottom,transparent 0,transparent 45px,#ececf0 45px,#ececf0 46px)}
+.ev{position:absolute;border-radius:6px;padding:3px 7px;font-size:12px;line-height:1.3;overflow:hidden;cursor:pointer;border-left:3px solid;box-shadow:0 0 0 1px #fff}
+.ev b{font-weight:600}
 .ev small{display:block;opacity:.85}
-.ev.k-acreditacion{background:#2b7ea6}.ev.k-charla{background:var(--ink)}.ev.k-actividad{background:var(--red)}
-.ev.ro{background:#e4e1da;color:#555;border:1px dashed #aaa}
+.ev.k-acreditacion{background:#dcedf7;border-color:#2b7ea6;color:#14506f}
+.ev.k-charla{background:#e8e8ed;border-color:#3a3a3c;color:#1c1c1e}
+.ev.k-actividad{background:#fbe1e6;border-color:var(--red);color:#7d0d21}
+.ev.ro{background:#f5f5f7;border-color:#c7c7cc;color:#6e6e73}
 label.ta{display:flex;flex-direction:column;font-size:12px;color:var(--mut);margin-top:10px;gap:3px}
 label.ta textarea{width:100%}
 .ml{color:inherit;text-decoration:underline}
@@ -237,13 +244,12 @@ async function vProg(){
     let cluster=[],end=0; const out=[];
     const flush=()=>{ const lanes=[]; cluster.forEach(it=>{ let l=lanes.findIndex(le=>le<=it.s); if(l<0){l=lanes.length;lanes.push(0);} lanes[l]=it.e; it.l=l; }); cluster.forEach(it=>{it.n=lanes.length; out.push(it);}); cluster=[]; };
     items.forEach(it=>{ if(cluster.length && it.s>=end) flush(); cluster.push(it); end=Math.max(end,it.e); }); if(cluster.length) flush();
-    const hours=Array.from({length:H1-H0},(_,i)=>`<div class="hr" style="top:${i*PX}px"><span>${String(H0+i).padStart(2,'0')}:00</span></div>`).join('');
     const blocks=out.map(({a,s,e,l,n})=>{
       const top=Math.max(0,(s-H0*60))*PX/60, h=Math.max(26,(e-s)*PX/60-2);
       const ro=!(a.kind in EDIT), cap=a.kind==='acreditacion'?(ck[a.id]?ck[a.id]+' llegadas':''):(bk[a.id]?bk[a.id]+(a.capacity?'/'+a.capacity:'')+' apuntados':(a.capacity?'aforo '+a.capacity:''));
       return `<div class="ev k-${a.kind}${ro?' ro':''}" data-id="${a.id}" data-ro="${ro?a.kind:''}" style="top:${top}px;height:${h}px;left:calc(${l*100/n}% + 2px);width:calc(${100/n}% - 4px)">
         <b>${hm(a.starts_at)}${a.ends_at&&dkey(a.ends_at)===d?'–'+hm(a.ends_at):''}</b> ${esc(a.title)}<small>${placeLink(a)}${cap?' · '+cap:''}</small></div>`;}).join('');
-    return `<div class="dcol"><div class="dh">${DAYS.find(x=>x[0]===d)[1]}</div><div class="dbody" style="height:${(H1-H0)*PX}px">${hours}${blocks}</div></div>`;
+    return `<div class="dcol"><div class="dbody" style="height:${(H1-H0)*PX}px">${blocks}</div></div>`;
   };
   const other=dated.filter(a=>!DAYS.some(d=>d[0]===dkey(a.starts_at))).concat(undated);
   $('#main').innerHTML = `
@@ -264,7 +270,8 @@ async function vProg(){
       <label class="ta">Descripción<textarea name="description" rows="2"></textarea></label>
       <div class="row" style="margin-top:12px"><button class="b red">Guardar</button><button type="button" class="b ghost" id="cl">Cancelar</button><button type="button" class="b ghost hide" id="dl">Borrar</button></div>
     </form></div>
-  <div class="cal">${DAYS.map(d=>col(d[0])).join('')}</div>
+  <div class="cal2"><div class="chead"><div></div>${DAYS.map(d=>{const [n,num]=d[1].split(' ');return `<div class="dh"><small>${n.slice(0,3)}</small><span>${num}</span></div>`;}).join('')}</div>
+  <div class="cbody"><div class="gut">${Array.from({length:H1-H0},(_,i)=>`<div style="top:${i*PX}px">${String(H0+i).padStart(2,'0')}:00</div>`).join('')}</div>${DAYS.map(d=>col(d[0])).join('')}</div></div>
   ${other.length?`<div class="card" style="margin-top:16px"><h3 style="margin-top:0">Otras fechas o sin fecha</h3>${other.map(a=>`<div><a href="#" data-id="${a.id}" class="olink">${esc(a.title)}</a> <span class="mut">${label[a.kind]} · ${fdt(a.starts_at)}</span></div>`).join('')}</div>`:''}`;
   const f=$('#af'); let cur=null;
   const open=a=>{ cur=a; $('#fc').classList.remove('hide'); f.reset(); f.id.value=''; $('#dl').classList.toggle('hide',!a); $('#ft').textContent=a?'Editar actividad':'Nueva actividad'; if(a) fillForm(f,a); $('#fc').scrollIntoView({behavior:'smooth'}); };
