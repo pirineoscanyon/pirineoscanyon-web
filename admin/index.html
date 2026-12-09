@@ -182,6 +182,10 @@ select.kind{font-size:13px;padding:4px 6px;border-radius:8px}
 .bc-p{margin-top:10px;font-size:14px}.bc-p b{font-size:22px;letter-spacing:-.4px}.bc-p span{color:#777;font-size:12.5px}
 .bar{height:6px;border-radius:3px;background:#eee;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gc);border-radius:3px}.bar.full i{background:#AA132E}
 .bc-f{margin-top:8px;font-size:12px;color:#888;min-height:15px}
+.tday{border-top:1px solid #eee;padding:12px 0}.tl{display:flex;flex-direction:column;font-size:11px;color:#777;gap:2px}.tl input{width:auto}
+.tchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tchip{background:#f3f3f3;border-radius:999px;padding:4px 6px 4px 12px;font-size:13px;font-weight:600;display:inline-flex;gap:4px;align-items:center}
+.tchip button{border:0;background:#ddd;border-radius:50%;width:18px;height:18px;line-height:16px;cursor:pointer;font-size:13px;padding:0}
+.tocc{border:1px solid #e3e3e3;border-radius:12px;padding:6px 12px;font-size:13px}.tocc b{margin-right:8px}.tocc.some{background:#eef6ee;border-color:#b9d8b9}.tocc.full{background:#fbe9ec;border-color:#e5a3ae}
 </style>
 </head>
 <body>
@@ -553,7 +557,10 @@ function ficha(a){
 let barrSel=null,barrQ='',barrDay='all';
 const DAYLAB={'2027-06-11':'Vie 11','2027-06-12':'Sáb 12','2027-06-13':'Dom 13'};
 async function vBarr(){
-  const [acts,{bk}] = await Promise.all([run(sb.from('activities').select('*').eq('kind','barranco').order('title')),counts()]);
+  const [acts,{bk},tur,bks] = await Promise.all([run(sb.from('activities').select('*').eq('kind','barranco').order('title')),counts(),run(sb.from('turnos').select('starts_at').order('starts_at')),run(sb.from('bookings').select('activity_id,slot_at'))]);
+  const TD=['2027-06-12','2027-06-13'];
+  const tw={}; TD.forEach(d=>tw[d]=tur.filter(t=>dkey(t.starts_at)===d).map(t=>hm(t.starts_at)));
+  const occ={}; bks.forEach(b=>{ if(b.slot_at){ const k=b.activity_id+'|'+hm(b.slot_at)+'|'+dkey(b.slot_at); occ[k]=(occ[k]||0)+1; } });
   const grs = await run(sb.from('groups').select('activity_id'));
   const gc={}; grs.forEach(g=>gc[g.activity_id]=(gc[g.activity_id]||0)+1);
   $('#main').innerHTML = `
@@ -574,11 +581,9 @@ async function vBarr(){
         <label>Punto de inicio<input name="place"></label>
         <label>Google Maps del parking (acceso en coche)<input name="maps_url" type="url" placeholder="https://maps.app.goo.gl/…"></label>
       </div>
-      <h4 class="sh">Salida y plazas</h4>
+      <h4 class="sh">Plazas</h4>
       <div class="grid">
-        <label>Salida prevista<input name="starts_at" type="datetime-local"></label>
-        <label>Hora límite de vuelta<input name="ends_at" type="datetime-local"></label>
-        <label>Plazas totales (personas)<input name="capacity" type="number" min="1"></label>
+        <label>Plazas por turno (personas)<input name="capacity" type="number" min="1" placeholder="ej. 12"></label>
         ${vis}
       </div>
       <h4 class="sh">Acceso y reseña</h4>
@@ -592,6 +597,7 @@ async function vBarr(){
       <input type="hidden" name="source_url">
       <div class="row" style="margin-top:12px"><button class="b red">Guardar</button><button type="button" class="b ghost" id="cl">Cancelar</button><button type="button" class="b ghost hide" id="dl">Borrar</button></div>
     </form></div>
+  <div class="card" id="tcard"></div>
   <div id="blist"></div>`;
   const f=$('#bf'); let cur=null;
   let INFO={};
@@ -612,22 +618,41 @@ async function vBarr(){
     INFO={...INFO,...data}; delete INFO.title; sum(); m.textContent='Datos importados. Revisa, añade parkings y guarda.';
   };
   const open=a=>{ cur=a; INFO=(a&&a.info)||{}; $('#parks').value=parkTxt(INFO); $('#seq').value=INFO.secuencia||''; sum(); $('#impmsg').textContent='Rellena el formulario con los datos de la web (CC BY-SA 4.0). Revísalos antes de guardar.'; $('#fc').classList.remove('hide'); f.reset(); f.id.value=''; $('#dl').classList.toggle('hide',!a); $('#ft').textContent=a?'Editar barranco':'Nuevo barranco'; if(a) fillForm(f,a); $('#fc').scrollIntoView({behavior:'smooth'}); };
+  const slotsAll=()=>TD.flatMap(d=>tw[d]);
+  const rangeTxt=a=>TD.map(d=>tw[d].length?`${DAYLAB[d].slice(0,3)} ${tw[d][0]}–${tw[d][tw[d].length-1]}`:'').filter(Boolean).join(' · ');
+  const addMin=(h,m)=>{ const [H,M]=h.split(':').map(Number); const t=H*60+M+m; return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0'); };
+  const gen=(f,l,i)=>{ const toM=x=>{const [H,M]=x.split(':').map(Number);return H*60+M;}; const out=[]; for(let t=toM(f);t<=toM(l)&&i>0;t+=i) out.push(String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')); return out; };
+  const drawTurnos=()=>{
+    $('#tcard').innerHTML=`<details${slotsAll().length?'':' open'}><summary style="cursor:pointer;font-weight:700;font-size:16px">Turnos de entrada <span class="mut" style="font-weight:400">${slotsAll().length?rangeTxt()+' · '+tur.length+' turnos':'sin definir'}</span></summary>
+    <div class="mut" style="margin:8px 0">Los mismos turnos valen para todos los barrancos. Cada barranco tiene su cupo de personas por turno.</div>
+    ${TD.map(d=>`<div class="tday"><div class="row"><b style="min-width:90px">${DAYLAB[d].replace('Sáb','Sábado').replace('Dom','Domingo')}</b>
+      <label class="tl">Primera<input type="time" id="tf_${d}" value="09:00"></label><label class="tl">Última<input type="time" id="tl_${d}" value="15:45"></label><label class="tl">Cada (min)<input type="number" id="ti_${d}" value="45" min="5" step="5" style="width:80px"></label>
+      <button class="b sm" data-tg="${d}">Generar</button>
+      <label class="tl">Añadir turno<input type="time" id="ta_${d}"></label><button class="b sm ghost" data-ta="${d}">+</button></div>
+      <div class="tchips">${tw[d].map(h=>`<span class="tchip">${h}<button data-tx="${d}|${h}" title="Quitar">×</button></span>`).join('')||'<span class="mut">Sin turnos</span>'}</div>
+      <div class="row" style="margin-top:8px"><button class="b sm red" data-ts="${d}">Guardar turnos del ${d==='2027-06-12'?'sábado':'domingo'}</button>${d==='2027-06-13'&&tw['2027-06-12'].length?'<button class="b sm ghost" data-tc="1">Copiar los del sábado</button>':''}</div></div>`).join('')}
+    </details>`;
+  };
+  drawTurnos();
   const stOf=a=>({n:bk[a.id]||0,g:gc[a.id]||0});
+  const tot=a=>a.capacity&&slotsAll().length?a.capacity*slotsAll().length:0;
   const drawList=()=>{
     const L=$('#blist'); const sel=barrSel&&acts.find(x=>x.id===barrSel);
     if(sel){ const t=stOf(sel);
       L.innerHTML=`<div class="row" style="margin:6px 0 10px"><button class="b sm ghost" data-back="1">← Todos los barrancos</button><button class="b sm ghost" style="margin-left:auto" data-e="${sel.id}">Editar</button></div>
-      <div class="stats"><div class="stat"><b>${t.n}${sel.capacity?' / '+sel.capacity:''}</b>Personas apuntadas</div><div class="stat"><b>${t.g}</b>Grupos</div><div class="stat"><b>${sel.starts_at?DAYLAB[dkey(sel.starts_at)]+' · '+hm(sel.starts_at):'—'}</b>Entrada</div><div class="stat"><b>${sel.ends_at?hm(sel.ends_at):'—'}</b>Vuelta antes de</div></div>${ficha(sel)}`; return; }
+      <div class="stats"><div class="stat"><b>${t.n}${sel.capacity?' / '+sel.capacity:''}</b>Personas apuntadas</div><div class="stat"><b>${t.g}</b>Grupos</div><div class="stat"><b>${sel.capacity||'—'}</b>Plazas por turno</div></div>
+      ${slotsAll().length?`<div class="card">${TD.map(d=>tw[d].length?`<div class="tday"><b>${DAYLAB[d].replace('Sáb','Sábado').replace('Dom','Domingo')}</b><div class="tchips">${tw[d].map(h=>{const n=occ[sel.id+'|'+h+'|'+d]||0,full=sel.capacity&&n>=sel.capacity;return `<span class="tocc${full?' full':n?' some':''}"><b>${h}</b>${n}${sel.capacity?' / '+sel.capacity:''}</span>`;}).join('')}</div></div>`:'').join('')}</div>`:'<div class="card mut">Define primero los turnos de entrada (arriba).</div>'}
+      ${ficha(sel)}`; return; }
     const q=barrQ.trim().toLowerCase();
-    let list=acts.filter(a=>(!q||(a.title+' '+(a.place||'')).toLowerCase().includes(q))&&(barrDay==='all'||(barrDay==='none'?!a.starts_at:a.starts_at&&dkey(a.starts_at)===barrDay)));
-    list.sort((x,y)=>(x.starts_at?new Date(x.starts_at):1e15)-(y.starts_at?new Date(y.starts_at):1e15)||x.title.localeCompare(y.title,'es'));
-    const D=[['all','Todos'],['2027-06-12','Sábado 12'],['2027-06-13','Domingo 13'],['none','Sin horario']];
+    let list=acts.filter(a=>(!q||(a.title+' '+(a.place||'')).toLowerCase().includes(q))&&(barrDay==='all'||(barrDay==='none'?!a.capacity:true)));
+    list.sort((x,y)=>x.title.localeCompare(y.title,'es'));
+    const D=[['all','Todos'],['none','Sin cupo definido']];
     L.innerHTML=`<div class="row" style="margin:12px 0"><input id="bq" placeholder="Buscar barranco…" value="${esc(barrQ)}" style="max-width:240px"><div class="chips" style="margin:0">${D.map(d=>`<button class="chip${barrDay===d[0]?' on':''}" data-bd="${d[0]}">${d[1]}</button>`).join('')}</div><span class="mut" style="margin-left:auto">${list.length} de ${acts.length}</span></div>
     <div class="bgrid">${list.map(a=>{ const i=a.info||{}, col=gradeColor(a.grade), t=stOf(a), pct=a.capacity?Math.min(100,Math.round(t.n*100/a.capacity)):0, full=a.capacity&&t.n>=a.capacity;
       return `<div class="bc${col===ROMAN.I?' lt':''}" data-s="${a.id}" style="--gc:${col}"><div class="bc-h"><b>${esc(a.title)}</b>${a.grade?`<span>${esc(a.grade)}</span>`:''}</div>
       <div class="bc-sub">${esc(i.poblacion||a.place||'')}${a.visible?'':' · oculto'}</div>
-      <div class="bc-time">${a.starts_at?`<b>${DAYLAB[dkey(a.starts_at)]||''} · ${hm(a.starts_at)}</b> entrada${a.ends_at?`<small>Vuelta antes de ${hm(a.ends_at)}</small>`:''}`:'<span class="mut">Sin horario todavía</span>'}</div>
-      <div class="bc-p"><div><b>${t.n}</b>${a.capacity?' / '+a.capacity:''} <span>personas</span></div>${a.capacity?`<div class="bar${full?' full':''}"><i style="width:${pct}%"></i></div>`:''}</div>
+      <div class="bc-time">${slotsAll().length?`<b>${rangeTxt()}</b>entradas<small>${a.capacity?a.capacity+' plazas por turno':'Sin cupo definido'}</small>`:'<span class="mut">Sin turnos todavía</span>'}</div>
+      <div class="bc-p"><div><b>${t.n}</b>${tot(a)?' / '+tot(a):''} <span>personas</span></div>${tot(a)?`<div class="bar${t.n>=tot(a)?' full':''}"><i style="width:${Math.min(100,Math.round(t.n*100/tot(a)))}%"></i></div>`:''}</div>
       <div class="bc-f">${[a.duration_min&&fmtDur(a.duration_min),(i.rapeles&&i.rapeles.length)&&i.rapeles.length+' rápeles',t.g&&t.g+' grupos'].filter(Boolean).join(' · ')}</div></div>`; }).join('')||'<div class="card mut">Ningún barranco con ese filtro.</div>'}</div>`;
     const qi=$('#bq'); qi.oninput=()=>{ barrQ=qi.value; const pos=qi.selectionStart; drawList(); const n=$('#bq'); n.focus(); n.setSelectionRange(pos,pos); };
   };
@@ -639,6 +664,11 @@ async function vBarr(){
     const b=t.closest('[data-e]'); if(b) return open(acts.find(x=>x.id===b.dataset.e));
     if(t.closest('[data-back]')){ barrSel=null; return drawList(); }
     const d=t.closest('[data-bd]'); if(d){ barrDay=d.dataset.bd; return drawList(); }
+    const tg=t.closest('[data-tg]'); if(tg){ const k=tg.dataset.tg; tw[k]=gen($('#tf_'+k).value||'09:00',$('#tl_'+k).value||'15:45',+$('#ti_'+k).value||45); return drawTurnos(); }
+    const ta=t.closest('[data-ta]'); if(ta){ const k=ta.dataset.ta, v=$('#ta_'+k).value; if(v&&!tw[k].includes(v)){ tw[k]=[...tw[k],v].sort(); } return drawTurnos(); }
+    const tx=t.closest('[data-tx]'); if(tx){ const [k,h]=tx.dataset.tx.split('|'); tw[k]=tw[k].filter(x=>x!==h); return drawTurnos(); }
+    if(t.closest('[data-tc]')){ tw['2027-06-13']=[...tw['2027-06-12']]; return drawTurnos(); }
+    const ts=t.closest('[data-ts]'); if(ts){ const k=ts.dataset.ts; run(sb.rpc('admin_set_turnos',{p_day:k,p_times:tw[k]})).then(()=>{ toast('Turnos guardados'); vBarr(); }).catch(e=>toast(e.message||'Error')); return; }
     const c=t.closest('[data-s]'); if(c){ barrSel=c.dataset.s; drawList(); window.scrollTo({top:0}); } };
 }
 
@@ -701,11 +731,12 @@ const fmtDur = m => { m=Math.max(0,Math.round(m)); const h=Math.floor(m/60), r=m
 let live=null, dondeFilter='', segView='barr';
 async function vDonde(){
   const [grs,mem,acts,bAll] = await Promise.all([
-    run(sb.from('groups').select('id,size,status,started_at,finished_at,activity:activities(id,title,starts_at,ends_at,duration_min),leader:participants!leader_id(full_name,code,phone)')),
+    run(sb.from('groups').select('id,size,status,slot_at,started_at,finished_at,activity:activities(id,title,starts_at,ends_at,duration_min),leader:participants!leader_id(full_name,code,phone)')),
     run(sb.from('bookings').select('group_id,participant:participants(full_name,code)').not('group_id','is',null)),
     run(sb.from('activities').select('id,kind,title,starts_at').neq('kind','barranco').neq('kind','cena').neq('kind','acreditacion').order('starts_at')),
     run(sb.from('activities').select('id,title').eq('kind','barranco').order('title'))
   ]);
+  grs.forEach(g=>{ if(g.slot_at&&g.activity) g.activity={...g.activity,starts_at:g.slot_at}; });
   const now=Date.now();
   const info = g => {
     const a=g.activity, st=g.started_at?new Date(g.started_at).getTime():null;
