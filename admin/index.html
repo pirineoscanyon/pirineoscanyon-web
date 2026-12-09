@@ -44,6 +44,19 @@ button.b:disabled{opacity:.5}
 #login{max-width:420px;margin:12vh auto;padding:0 20px}
 #msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;display:none;max-width:90vw;z-index:9}
 #msg.err{background:var(--red)}
+.cal{display:grid;grid-template-columns:repeat(3,minmax(240px,1fr));gap:10px;overflow-x:auto}
+.dcol{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:240px}
+.dh{padding:8px 12px;font-weight:600;border-bottom:1px solid var(--line);background:#faf9f6;position:sticky;top:0}
+.dbody{position:relative}
+.hr{position:absolute;left:0;right:0;border-top:1px solid #eee;height:46px}
+.hr span{font-size:11px;color:#aaa;padding-left:4px}
+.ev{position:absolute;border-radius:6px;padding:3px 6px;font-size:12px;line-height:1.25;overflow:hidden;cursor:pointer;color:#fff;background:var(--ink);border:1px solid rgba(255,255,255,.4)}
+.ev small{display:block;opacity:.85}
+.ev.k-acreditacion{background:#2b7ea6}.ev.k-charla{background:var(--ink)}.ev.k-actividad{background:var(--red)}
+.ev.ro{background:#e4e1da;color:#555;border:1px dashed #aaa}
+label.ta{display:flex;flex-direction:column;font-size:12px;color:var(--mut);margin-top:10px;gap:3px}
+label.ta textarea{width:100%}
+.ml{color:inherit;text-decoration:underline}
 .hide{display:none!important}
 .scroll{overflow-x:auto}
 </style>
@@ -62,9 +75,10 @@ button.b:disabled{opacity:.5}
   <header><img src="../logo-dark.svg" alt="Pirineos Canyon" height="38" style="display:block"><span class="hl">Panel de la organización</span><span class="who" id="who"></span><button class="b ghost sm" id="out">Salir</button></header>
   <nav id="nav">
     <button data-t="part" class="on">Participantes</button>
-    <button data-t="prog">Programa y aforos</button>
-    <button data-t="donde">Quién está dónde</button>
+    <button data-t="prog">Programa</button>
+    <button data-t="barr">Barrancos</button>
     <button data-t="cena">Cena</button>
+    <button data-t="donde">Quién está dónde</button>
     <button data-t="log">Historial de cambios</button>
   </nav>
   <main id="main"></main>
@@ -76,7 +90,7 @@ button.b:disabled{opacity:.5}
 const sb = supabase.createClient('https://ckbxfcnmcbplngawqlnr.supabase.co','sb_publishable_32IfkuMvhWYIlxnhf_fyxA_pxWaMjFs');
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const KIND = {charla:'Charla',actividad:'Actividad',barranco:'Barranco',cena:'Cena'};
+const KIND = {acreditacion:'Check-in',charla:'Charla',actividad:'Actividad',barranco:'Barranco',cena:'Cena'};
 const pad = n => String(n).padStart(3,'0');
 const fdt = d => d ? new Date(d).toLocaleString('es-ES',{weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}) : '—';
 const toLocalInput = d => { if(!d) return ''; const t=new Date(d); t.setMinutes(t.getMinutes()-t.getTimezoneOffset()); return t.toISOString().slice(0,16); };
@@ -116,7 +130,7 @@ async function init(){
 $('#nav').onclick = e => { const b=e.target.closest('button'); if(b) show(b.dataset.t); };
 function show(t){
   tab=t; document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
-  ({part:vPart,prog:vProg,donde:vDonde,cena:vCena,log:vLog})[t]();
+  ({part:vPart,prog:vProg,barr:vBarr,donde:vDonde,cena:vCena,log:vLog})[t]();
 }
 
 /* ---------- participantes ---------- */
@@ -175,51 +189,171 @@ async function vPart(){
   $('#exp').onclick = () => csv([['Código','Nombre','Correo','Teléfono','Estado'],...rows.map(r=>[r.code?pad(r.code):'',r.full_name,r.email,r.phone,r.status])],'participantes.csv');
 }
 
-/* ---------- programa ---------- */
+/* ---------- utilidades de actividades ---------- */
+const TZ='Europe/Madrid';
+const mapUrl = a => a.maps_url || (a.place ? 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(a.place+', Boltaña, Huesca') : '');
+const placeLink = a => a.place ? `<a href="${esc(mapUrl(a))}" target="_blank" rel="noopener" class="ml">📍 ${esc(a.place)}</a>` : '';
+const dkey = d => new Date(d).toLocaleDateString('sv-SE',{timeZone:TZ});
+const hm = d => new Date(d).toLocaleTimeString('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit'});
+const mins = d => { const [h,m]=hm(d).split(':').map(Number); return h*60+m; };
+const DAYS=[['2027-06-11','Viernes 11'],['2027-06-12','Sábado 12'],['2027-06-13','Domingo 13']];
+const H0=8,H1=24,PX=46;
+async function counts(){
+  const [b,c]=await Promise.all([run(sb.from('bookings').select('activity_id')),run(sb.from('checkins').select('activity_id'))]);
+  const bk={},ck={}; b.forEach(x=>bk[x.activity_id]=(bk[x.activity_id]||0)+1); c.forEach(x=>ck[x.activity_id]=(ck[x.activity_id]||0)+1);
+  return {bk,ck};
+}
+function readForm(f){
+  const d=new FormData(f), o={};
+  for(const [k,v] of d.entries()){ if(k==='id') continue; o[k]=(typeof v==='string'?v.trim():v)||null; }
+  ['starts_at','ends_at'].forEach(k=>{ if(o[k]) o[k]=new Date(o[k]).toISOString(); });
+  if(o.capacity) o.capacity=+o.capacity;
+  if('visible' in o) o.visible = o.visible==='true';
+  return {id:d.get('id'),o};
+}
+function fillForm(f,a){
+  for(const el of f.elements){ if(!el.name) continue; const v=a[el.name];
+    if(el.name==='starts_at'||el.name==='ends_at') el.value=toLocalInput(v); else if(el.name==='visible') el.value=String(a.visible); else el.value=v??''; }
+}
+async function saveAct(f,kindFixed){
+  const {id,o}=readForm(f); if(kindFixed) o.kind=kindFixed;
+  await run(id ? sb.from('activities').update(o).eq('id',id) : sb.from('activities').insert(o));
+  toast('Guardado');
+}
+async function delAct(id){
+  if(!confirm('¿Borrar y eliminar también todas sus inscripciones? No se puede deshacer.')) return false;
+  await run(sb.from('activities').delete().eq('id',id)); toast('Borrado'); return true;
+}
+const vis = '<label>Visible para participantes<select name="visible"><option value="true">Sí</option><option value="false">No</option></select></label>';
+
+/* ---------- programa (calendario) ---------- */
 async function vProg(){
-  const [acts, bks] = await Promise.all([
-    run(sb.from('activities').select('*').order('starts_at',{ascending:true,nullsFirst:false})),
-    run(sb.from('bookings').select('activity_id'))
-  ]);
-  const cnt = {}; bks.forEach(b=>cnt[b.activity_id]=(cnt[b.activity_id]||0)+1);
-  cache.acts = acts;
+  const [acts,{bk,ck}] = await Promise.all([run(sb.from('activities').select('*').order('starts_at',{ascending:true,nullsFirst:false})),counts()]);
+  const EDIT={acreditacion:'Check-in',charla:'Charla',actividad:'Actividad'};
+  const label={...EDIT,cena:'Cena',barranco:'Barranco'};
+  const dated=acts.filter(a=>a.starts_at), undated=acts.filter(a=>!a.starts_at);
+  const col = d => {
+    const items=dated.filter(a=>dkey(a.starts_at)===d).map(a=>{const s=mins(a.starts_at); let e=a.ends_at&&dkey(a.ends_at)===d?mins(a.ends_at):s+(a.kind==='cena'?120:60); return {a,s,e:Math.max(e,s+30)};}).sort((x,y)=>x.s-y.s);
+    let cluster=[],end=0; const out=[];
+    const flush=()=>{ const lanes=[]; cluster.forEach(it=>{ let l=lanes.findIndex(le=>le<=it.s); if(l<0){l=lanes.length;lanes.push(0);} lanes[l]=it.e; it.l=l; }); cluster.forEach(it=>{it.n=lanes.length; out.push(it);}); cluster=[]; };
+    items.forEach(it=>{ if(cluster.length && it.s>=end) flush(); cluster.push(it); end=Math.max(end,it.e); }); if(cluster.length) flush();
+    const hours=Array.from({length:H1-H0},(_,i)=>`<div class="hr" style="top:${i*PX}px"><span>${String(H0+i).padStart(2,'0')}:00</span></div>`).join('');
+    const blocks=out.map(({a,s,e,l,n})=>{
+      const top=Math.max(0,(s-H0*60))*PX/60, h=Math.max(26,(e-s)*PX/60-2);
+      const ro=!(a.kind in EDIT), cap=a.kind==='acreditacion'?(ck[a.id]?ck[a.id]+' llegadas':''):(bk[a.id]?bk[a.id]+(a.capacity?'/'+a.capacity:'')+' apuntados':(a.capacity?'aforo '+a.capacity:''));
+      return `<div class="ev k-${a.kind}${ro?' ro':''}" data-id="${a.id}" data-ro="${ro?a.kind:''}" style="top:${top}px;height:${h}px;left:calc(${l*100/n}% + 2px);width:calc(${100/n}% - 4px)">
+        <b>${hm(a.starts_at)}${a.ends_at&&dkey(a.ends_at)===d?'–'+hm(a.ends_at):''}</b> ${esc(a.title)}<small>${placeLink(a)}${cap?' · '+cap:''}</small></div>`;}).join('');
+    return `<div class="dcol"><div class="dh">${DAYS.find(x=>x[0]===d)[1]}</div><div class="dbody" style="height:${(H1-H0)*PX}px">${hours}${blocks}</div></div>`;
+  };
+  const other=dated.filter(a=>!DAYS.some(d=>d[0]===dkey(a.starts_at))).concat(undated);
   $('#main').innerHTML = `
-  <div class="card"><h2 id="ft">Nueva actividad</h2>
+  <div class="row"><h2 style="margin:0;flex:1">Programa</h2><button class="b red" id="newa">+ Nueva actividad</button></div>
+  <div class="mut" style="margin-bottom:10px">Los barrancos y la cena salen en gris: se gestionan en sus pestañas. Haz clic en un bloque para editarlo.</div>
+  <div class="card hide" id="fc"><h2 id="ft">Nueva actividad</h2>
     <form id="af"><input type="hidden" name="id">
       <div class="grid">
-        <label>Tipo<select name="kind" required>${Object.entries(KIND).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
+        <label>Tipo<select name="kind" required>${Object.entries(EDIT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
         <label>Título<input name="title" required></label>
         <label>Lugar<input name="place"></label>
-        <label>Dificultad (barrancos)<input name="grade" placeholder="v3 a2 II"></label>
-        <label>Inicio<input name="starts_at" type="datetime-local"></label>
+        <label>Enlace de Google Maps<input name="maps_url" type="url" placeholder="https://maps.app.goo.gl/…"></label>
+        <label>Inicio<input name="starts_at" type="datetime-local" required></label>
         <label>Fin<input name="ends_at" type="datetime-local"></label>
-        <label>Aforo (personas)<input name="capacity" type="number" min="1"></label>
-        <label>Visible para participantes<select name="visible"><option value="true">Sí</option><option value="false">No</option></select></label>
+        <label>Aforo (vacío = sin límite)<input name="capacity" type="number" min="1"></label>
+        ${vis}
       </div>
-      <label style="display:flex;flex-direction:column;font-size:12px;color:var(--mut);margin-top:10px;gap:3px">Descripción<textarea name="description" rows="2"></textarea></label>
-      <div class="row" style="margin-top:12px"><button class="b red">Guardar</button><button type="button" class="b ghost" id="cl">Limpiar</button></div>
+      <label class="ta">Descripción<textarea name="description" rows="2"></textarea></label>
+      <div class="row" style="margin-top:12px"><button class="b red">Guardar</button><button type="button" class="b ghost" id="cl">Cancelar</button><button type="button" class="b ghost hide" id="dl">Borrar</button></div>
     </form></div>
-  <div class="card"><h2>Programa</h2><div class="scroll"><table><thead><tr><th>Tipo</th><th>Título</th><th>Cuándo</th><th>Apuntados / aforo</th><th></th></tr></thead><tbody>
-  ${acts.map(a=>`<tr><td>${KIND[a.kind]}</td><td>${esc(a.title)}<div class="mut">${esc(a.place||'')} ${esc(a.grade||'')} ${a.visible?'':'· oculta'}</div></td><td>${fdt(a.starts_at)}${a.ends_at?' → '+fdt(a.ends_at):''}</td>
-  <td>${cnt[a.id]||0}${a.capacity?' / '+a.capacity:''}</td>
-  <td><button class="b sm ghost" data-e="${a.id}">Editar</button> <button class="b sm ghost" data-d="${a.id}">Borrar</button></td></tr>`).join('')||'<tr><td colspan="5" class="mut">Aún no hay actividades</td></tr>'}
-  </tbody></table></div></div>`;
-  const f = $('#af');
-  $('#cl').onclick = () => { f.reset(); f.id.value=''; $('#ft').textContent='Nueva actividad'; };
-  f.onsubmit = async e => {
-    e.preventDefault(); const d=new FormData(f), id=d.get('id');
-    const o = {kind:d.get('kind'),title:d.get('title').trim(),place:d.get('place')||null,grade:d.get('grade')||null,description:d.get('description')||null,
-      starts_at:d.get('starts_at')?new Date(d.get('starts_at')).toISOString():null, ends_at:d.get('ends_at')?new Date(d.get('ends_at')).toISOString():null,
-      capacity:d.get('capacity')?+d.get('capacity'):null, visible:d.get('visible')==='true'};
-    await run(id ? sb.from('activities').update(o).eq('id',id) : sb.from('activities').insert(o));
-    toast('Guardado'); vProg();
-  };
-  document.querySelector('#main').onclick = async e => {
-    const ed=e.target.closest('[data-e]'), dl=e.target.closest('[data-d]');
-    if(ed){ const a=acts.find(x=>x.id===ed.dataset.e); for(const k of ['kind','title','place','grade','description','capacity']) f[k].value=a[k]??'';
-      f.starts_at.value=toLocalInput(a.starts_at); f.ends_at.value=toLocalInput(a.ends_at); f.visible.value=String(a.visible); f.id.value=a.id; $('#ft').textContent='Editar actividad'; scrollTo({top:0,behavior:'smooth'}); }
-    if(dl && confirm('¿Borrar esta actividad y todas sus inscripciones? No se puede deshacer.')){ await run(sb.from('activities').delete().eq('id',dl.dataset.d)); toast('Borrada'); vProg(); }
-  };
+  <div class="cal">${DAYS.map(d=>col(d[0])).join('')}</div>
+  ${other.length?`<div class="card" style="margin-top:16px"><h3 style="margin-top:0">Otras fechas o sin fecha</h3>${other.map(a=>`<div><a href="#" data-id="${a.id}" class="olink">${esc(a.title)}</a> <span class="mut">${label[a.kind]} · ${fdt(a.starts_at)}</span></div>`).join('')}</div>`:''}`;
+  const f=$('#af'); let cur=null;
+  const open=a=>{ cur=a; $('#fc').classList.remove('hide'); f.reset(); f.id.value=''; $('#dl').classList.toggle('hide',!a); $('#ft').textContent=a?'Editar actividad':'Nueva actividad'; if(a) fillForm(f,a); $('#fc').scrollIntoView({behavior:'smooth'}); };
+  $('#newa').onclick=()=>open(null);
+  $('#cl').onclick=()=>$('#fc').classList.add('hide');
+  $('#dl').onclick=async()=>{ if(await delAct(cur.id)) vProg(); };
+  f.onsubmit=async e=>{ e.preventDefault(); await saveAct(f); vProg(); };
+  $('#main').onclick=e=>{ if(e.target.closest('a.ml')) return; const el=e.target.closest('[data-id]'); if(!el) return; e.preventDefault();
+    if(el.dataset.ro) return show(el.dataset.ro==='cena'?'cena':'barr');
+    const a=acts.find(x=>x.id===el.dataset.id); if(a&&a.kind in EDIT) open(a); };
+}
+
+/* ---------- barrancos ---------- */
+async function vBarr(){
+  const [acts,{bk}] = await Promise.all([run(sb.from('activities').select('*').eq('kind','barranco').order('title')),counts()]);
+  const grs = await run(sb.from('groups').select('activity_id'));
+  const gc={}; grs.forEach(g=>gc[g.activity_id]=(gc[g.activity_id]||0)+1);
+  $('#main').innerHTML = `
+  <div class="row"><h2 style="margin:0;flex:1">Barrancos</h2><button class="b red" id="newb">+ Nuevo barranco</button></div>
+  <div class="card hide" id="fc"><h2 id="ft">Nuevo barranco</h2>
+    <form id="bf"><input type="hidden" name="id">
+      <div class="grid">
+        <label>Nombre<input name="title" required></label>
+        <label>Dificultad<input name="grade" placeholder="v3 a2 II"></label>
+        <label>Caudal<input name="flow" placeholder="ej. bajo / medio / l/s"></label>
+        <label>Longitud<input name="length" placeholder="ej. 1,2 km"></label>
+        <label>Duración del descenso<input name="duration" placeholder="ej. 3 h"></label>
+        <label>Rápel máximo<input name="max_rappel" placeholder="ej. 30 m"></label>
+        <label>Punto de inicio<input name="place"></label>
+        <label>Enlace de Google Maps<input name="maps_url" type="url" placeholder="https://maps.app.goo.gl/…"></label>
+        <label>Salida prevista<input name="starts_at" type="datetime-local"></label>
+        <label>Hora límite de vuelta<input name="ends_at" type="datetime-local"></label>
+        <label>Plazas totales (personas)<input name="capacity" type="number" min="1"></label>
+        ${vis}
+      </div>
+      <label class="ta">Acceso y aproximación<textarea name="approach" rows="2"></textarea></label>
+      <label class="ta">Reseña<textarea name="description" rows="4" placeholder="Descripción, material, riesgos, escapes…"></textarea></label>
+      <div class="row" style="margin-top:12px"><button class="b red">Guardar</button><button type="button" class="b ghost" id="cl">Cancelar</button><button type="button" class="b ghost hide" id="dl">Borrar</button></div>
+    </form></div>
+  ${acts.map(a=>`<div class="card"><div class="row"><b style="font-size:17px">${esc(a.title)}</b> ${a.grade?`<span class="tag">${esc(a.grade)}</span>`:''}${a.visible?'':'<span class="tag">oculto</span>'}<button class="b sm ghost" style="margin-left:auto" data-e="${a.id}">Editar</button></div>
+    <div class="mut">${[a.flow&&'Caudal: '+esc(a.flow),a.length&&'Longitud: '+esc(a.length),a.duration&&'Descenso: '+esc(a.duration),a.max_rappel&&'Rápel máx.: '+esc(a.max_rappel),placeLink(a)].filter(Boolean).join(' · ')||'Sin datos técnicos todavía'}</div>
+    ${a.starts_at?`<div class="mut">Salida: ${fdt(a.starts_at)}${a.ends_at?' · vuelta antes de '+fdt(a.ends_at):''}</div>`:''}
+    <div style="margin-top:6px"><b>${bk[a.id]||0}</b>${a.capacity?' / '+a.capacity:''} personas apuntadas en <b>${gc[a.id]||0}</b> grupos</div>
+    ${a.description?`<p style="white-space:pre-wrap;margin:8px 0 0">${esc(a.description)}</p>`:''}</div>`).join('')||'<div class="card mut">Aún no hay barrancos. Añade el primero.</div>'}`;
+  const f=$('#bf'); let cur=null;
+  const open=a=>{ cur=a; $('#fc').classList.remove('hide'); f.reset(); f.id.value=''; $('#dl').classList.toggle('hide',!a); $('#ft').textContent=a?'Editar barranco':'Nuevo barranco'; if(a) fillForm(f,a); $('#fc').scrollIntoView({behavior:'smooth'}); };
+  $('#newb').onclick=()=>open(null); $('#cl').onclick=()=>$('#fc').classList.add('hide');
+  $('#dl').onclick=async()=>{ if(await delAct(cur.id)) vBarr(); };
+  f.onsubmit=async e=>{ e.preventDefault(); await saveAct(f,'barranco'); vBarr(); };
+  $('#main').onclick=e=>{ const b=e.target.closest('[data-e]'); if(b) open(acts.find(x=>x.id===b.dataset.e)); };
+}
+
+/* ---------- cena ---------- */
+async function vCena(){
+  const acts = await run(sb.from('activities').select('*').eq('kind','cena').order('starts_at'));
+  const ids = acts.map(a=>a.id);
+  const bks = ids.length ? await run(sb.from('bookings').select('activity_id,participant:participants(full_name,code,diet,allergies)').in('activity_id',ids)) : [];
+  $('#main').innerHTML = `
+  <div class="row"><h2 style="margin:0;flex:1">Cena</h2><button class="b red" id="newc">+ Nueva cena</button></div>
+  <div class="card hide" id="fc"><h2 id="ft">Nueva cena</h2>
+    <form id="cf"><input type="hidden" name="id">
+      <div class="grid">
+        <label>Título<input name="title" required></label>
+        <label>Lugar<input name="place"></label>
+        <label>Enlace de Google Maps<input name="maps_url" type="url" placeholder="https://maps.app.goo.gl/…"></label>
+        <label>Inicio<input name="starts_at" type="datetime-local" required></label>
+        <label>Plazas (vacío = sin límite)<input name="capacity" type="number" min="1"></label>
+        ${vis}
+      </div>
+      <label class="ta">Menú / notas<textarea name="description" rows="2"></textarea></label>
+      <div class="row" style="margin-top:12px"><button class="b red">Guardar</button><button type="button" class="b ghost" id="cl">Cancelar</button><button type="button" class="b ghost hide" id="dl">Borrar</button></div>
+    </form></div>
+  ${acts.map(a=>{
+    const m = bks.filter(b=>b.activity_id===a.id), con = m.filter(x=>x.participant.diet||x.participant.allergies);
+    return `<div class="card"><div class="row"><h2 style="margin:0">${esc(a.title)}</h2><span class="mut">${fdt(a.starts_at)} · ${placeLink(a)}</span><button class="b sm ghost" style="margin-left:auto" data-e="${a.id}">Editar</button></div>
+    <div class="stats"><div class="stat"><b>${m.length}${a.capacity?' / '+a.capacity:''}</b>Comensales</div><div class="stat"><b>${con.length}</b>Con preferencias o alergias</div></div>
+    <div class="scroll"><table><thead><tr><th>Cód.</th><th>Nombre</th><th>Preferencia</th><th>Alergias / intolerancias</th></tr></thead><tbody>
+    ${con.map(x=>`<tr><td>${pad(x.participant.code)}</td><td>${esc(x.participant.full_name)}</td><td>${esc(x.participant.diet||'')}</td><td>${esc(x.participant.allergies||'')}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">Sin preferencias registradas</td></tr>'}
+    </tbody></table></div>
+    <div class="row" style="margin-top:12px"><button class="b ghost" data-x="${a.id}">Exportar lista completa (CSV)</button></div>
+    <div class="mut">Datos de salud: solo para la organización. Borrar tras el evento.</div></div>`;}).join('')||'<div class="card mut">Aún no hay cena creada.</div>'}`;
+  const f=$('#cf'); let cur=null;
+  const open=a=>{ cur=a; $('#fc').classList.remove('hide'); f.reset(); f.id.value=''; $('#dl').classList.toggle('hide',!a); $('#ft').textContent=a?'Editar cena':'Nueva cena'; if(a) fillForm(f,a); $('#fc').scrollIntoView({behavior:'smooth'}); };
+  $('#newc').onclick=()=>open(null); $('#cl').onclick=()=>$('#fc').classList.add('hide');
+  $('#dl').onclick=async()=>{ if(await delAct(cur.id)) vCena(); };
+  f.onsubmit=async e=>{ e.preventDefault(); await saveAct(f,'cena'); vCena(); };
+  $('#main').onclick=e=>{ const b=e.target.closest('[data-e]'), x=e.target.closest('[data-x]');
+    if(b) open(acts.find(a=>a.id===b.dataset.e));
+    if(x){ const m=bks.filter(k=>k.activity_id===x.dataset.x); csv([['Código','Nombre','Preferencia','Alergias'],...m.map(k=>[pad(k.participant.code),k.participant.full_name,k.participant.diet,k.participant.allergies])],'cena.csv'); } };
 }
 
 /* ---------- quién está dónde ---------- */
@@ -253,28 +387,6 @@ async function vDonde(){
     await run(sb.rpc('group_set_status',{p_group:b.dataset.g,p_status:b.dataset.s})); toast('Grupo actualizado'); draw(); };
   $('#ckb').onclick = async () => { const c=+$('#ck').value; if(!c) return;
     await run(sb.rpc('admin_checkin',{p_code:c,p_activity:$('#as').value||null})); toast('Llegada registrada: '+pad(c)); $('#ck').value=''; draw(); };
-}
-
-/* ---------- cena ---------- */
-async function vCena(){
-  const acts = await run(sb.from('activities').select('id,title,starts_at,capacity').eq('kind','cena'));
-  if(!acts.length){ $('#main').innerHTML='<div class="card"><h2>Cena</h2><p class="mut">Crea primero una actividad de tipo «Cena» en Programa y aforos.</p></div>'; return; }
-  const ids = acts.map(a=>a.id);
-  const bks = await run(sb.from('bookings').select('activity_id,participant:participants(full_name,code,diet,allergies,allergies_consent)').in('activity_id',ids));
-  $('#main').innerHTML = acts.map(a=>{
-    const m = bks.filter(b=>b.activity_id===a.id);
-    const con = m.filter(x=>x.participant.diet||x.participant.allergies);
-    return `<div class="card"><h2>${esc(a.title)} · ${fdt(a.starts_at)}</h2>
-    <div class="stats"><div class="stat"><b>${m.length}${a.capacity?' / '+a.capacity:''}</b>Comensales</div><div class="stat"><b>${con.length}</b>Con preferencias o alergias</div></div>
-    <div class="scroll"><table><thead><tr><th>Cód.</th><th>Nombre</th><th>Preferencia</th><th>Alergias / intolerancias</th></tr></thead><tbody>
-    ${con.map(x=>`<tr><td>${pad(x.participant.code)}</td><td>${esc(x.participant.full_name)}</td><td>${esc(x.participant.diet||'')}</td><td>${esc(x.participant.allergies||'')}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">Sin preferencias registradas</td></tr>'}
-    </tbody></table></div>
-    <div class="row" style="margin-top:12px"><button class="b ghost" data-x="${a.id}">Exportar lista completa (CSV)</button></div>
-    <div class="mut">Datos de salud: solo para organización. Borrar tras el evento.</div></div>`;
-  }).join('');
-  $('#main').onclick = e => { const b=e.target.closest('[data-x]'); if(!b) return;
-    const m=bks.filter(x=>x.activity_id===b.dataset.x);
-    csv([['Código','Nombre','Preferencia','Alergias'],...m.map(x=>[pad(x.participant.code),x.participant.full_name,x.participant.diet,x.participant.allergies])],'cena.csv'); };
 }
 
 /* ---------- registro ---------- */
