@@ -24,13 +24,34 @@ nav button.on{background:#26262a;color:#fff;font-weight:600;border-left-color:va
 main{flex:1;min-width:0;max-width:1120px;margin:0 auto;padding:26px 28px}
 @media(max-width:820px){
  #app{flex-direction:column}
- .side{width:auto;height:auto;position:static;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 14px}
- .slogo{width:110px;margin:0}.hl{display:none}
- nav{flex-direction:row;overflow-x:auto;order:3;width:100%}
- nav button{white-space:nowrap;padding:8px 12px}
- .sfoot{margin:0 0 0 auto;flex-direction:row;align-items:center;border:0;padding:0}
- main{padding:16px}
+ .side{width:auto;height:auto;position:sticky;top:0;z-index:20;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px}
+ .slogo{width:104px;margin:0}.hl,#nav{display:none}
+ .sfoot{margin:0;flex-direction:row;align-items:center;border:0;padding:0;gap:10px}
+ .who{font-size:12px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ main{padding:14px 12px 90px;width:100%;margin:0}
+ #tabbar{display:flex}
+ input,select,textarea{font-size:16px!important}
+ .b{min-height:40px}
+ .grid{grid-template-columns:1fr 1fr}
+ .row{flex-wrap:wrap}
+ .kan{grid-template-columns:1fr}
+ .chead,.cbody{grid-template-columns:48px repeat(3,minmax(150px,1fr))}
+ .stat{min-width:0;flex:1 1 40%}
+ .card{padding:12px}
+ table{font-size:13px}
+ .bgrid{grid-template-columns:1fr 1fr;gap:8px}
 }
+@media(max-width:380px){.bgrid{grid-template-columns:1fr}}
+#tabbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:30;background:#111;border-top:1px solid #2c2c30;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+#tabbar button{flex:1;background:none;border:0;color:#a1a1a6;font:inherit;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:8px;cursor:pointer}
+#tabbar button span{font-size:20px;line-height:1}
+#tabbar button.on{color:#fff;background:#26262a}
+#tabbar button.on span{filter:none}
+#more{display:none;position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45)}
+#more.open{display:block}
+#more .sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:16px 16px 0 0;padding:10px 12px calc(14px + env(safe-area-inset-bottom))}
+#more .sheet button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:15px 8px;font:inherit;font-size:16px;cursor:pointer}
+#more .sheet button.on{color:var(--red);font-weight:700}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
 h2{margin:0 0 12px;font-size:18px}
 h3{margin:16px 0 8px;font-size:15px}
@@ -215,6 +236,19 @@ select.kind{font-size:13px;padding:4px 6px;border-radius:8px}
   </aside>
   <main id="main"></main>
 </div>
+<nav id="tabbar">
+  <button data-t="part"><span>👥</span>Inscritos</button>
+  <button data-t="ci"><span>✅</span>Check-in</button>
+  <button data-t="barr"><span>🧗</span>Barrancos</button>
+  <button data-t="donde"><span>📍</span>Seguim.</button>
+  <button id="moreb"><span>⋯</span>Más</button>
+</nav>
+<div id="more"><div class="sheet">
+  <button data-t="prog">📅 Programa</button>
+  <button data-t="cena">🍽️ Cena / comensales</button>
+  <button data-t="log">🕘 Historial</button>
+  <button id="out2">↩︎ Salir</button>
+</div></div>
 <div id="msg"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -260,8 +294,10 @@ async function init(){
   show('part');
 }
 $('#nav').onclick = e => { const b=e.target.closest('button'); if(b) show(b.dataset.t); };
+$('#tabbar').onclick = e => { const b=e.target.closest('button'); if(!b) return; if(b.id==='moreb'){ $('#more').classList.add('open'); return; } show(b.dataset.t); };
+$('#more').onclick = e => { const b=e.target.closest('button'); $('#more').classList.remove('open'); if(b&&b.id==='out2'){ $('#out').click(); } else if(b&&b.dataset.t) show(b.dataset.t); };
 function show(t){
-  clearInterval(live); tab=t; document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  clearInterval(live); tab=t; document.querySelectorAll('#nav button,#tabbar button[data-t],#more button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); { const mb=$('#moreb'); if(mb) mb.classList.toggle('on',['prog','cena','log'].includes(t)); window.scrollTo(0,0); }
   ({part:vPart,ci:vPart,prog:vProg,barr:vBarr,donde:vDonde,cena:vCena,log:vLog})[t]();
   if(t==='donde') live=setInterval(()=>{ if(tab==='donde' && !document.hidden) vDonde(); },30000);
 }
