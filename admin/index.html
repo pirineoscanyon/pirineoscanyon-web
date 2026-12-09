@@ -29,7 +29,7 @@ main{flex:1;min-width:0;max-width:1120px;margin:0 auto;padding:26px 28px}
  .sfoot{margin:0;flex-direction:row;align-items:center;border:0;padding:0;gap:10px}
  .who{font-size:12px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  main{padding:14px 12px 90px;width:100%;margin:0}
- #tabbar{display:flex}
+ #tabbar{display:flex!important}
  input,select,textarea{font-size:16px!important}
  .b{min-height:40px}
  .grid{grid-template-columns:1fr 1fr}
@@ -42,7 +42,7 @@ main{flex:1;min-width:0;max-width:1120px;margin:0 auto;padding:26px 28px}
  .bgrid{grid-template-columns:1fr 1fr;gap:8px}
 }
 @media(max-width:380px){.bgrid{grid-template-columns:1fr}}
-#tabbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:30;background:#111;border-top:1px solid #2c2c30;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+#tabbar{display:none;flex-direction:row;gap:0;position:fixed;left:0;right:0;bottom:0;z-index:30;background:#111;border-top:1px solid #2c2c30;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
 #tabbar button{flex:1;background:none;border:0;color:#a1a1a6;font:inherit;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:8px;cursor:pointer}
 #tabbar button span{font-size:20px;line-height:1}
 #tabbar button.on{color:#fff;background:#26262a}
