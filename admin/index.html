@@ -162,6 +162,13 @@ select.kind{font-size:13px;padding:4px 6px;border-radius:8px}
 .fb-tabs input:nth-of-type(4):checked~label:nth-of-type(4){background:var(--gc);color:#fff}.fb.lt .fb-tabs input:nth-of-type(4):checked~label:nth-of-type(4){color:#222}.fb-tabs input:nth-of-type(4):checked~.fb-pn:nth-of-type(4){display:block}
 .fb-tabs input:nth-of-type(5):checked~label:nth-of-type(5){background:var(--gc);color:#fff}.fb.lt .fb-tabs input:nth-of-type(5):checked~label:nth-of-type(5){color:#222}.fb-tabs input:nth-of-type(5):checked~.fb-pn:nth-of-type(5){display:block}
 .fb-tabs input:nth-of-type(6):checked~label:nth-of-type(6){background:var(--gc);color:#fff}.fb.lt .fb-tabs input:nth-of-type(6):checked~label:nth-of-type(6){color:#222}.fb-tabs input:nth-of-type(6):checked~.fb-pn:nth-of-type(6){display:block}
+.fb-h{padding:12px 20px!important}.fb-t{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.fb-t h3{font-size:22px!important}.fb-t .fb-g{margin:0!important}.fb-h .sub{margin-top:2px!important}
+.fb-st i{display:block;font-style:normal;font-size:15px;opacity:.55;margin-bottom:2px}
+.fb-topo{border-radius:14px;background:linear-gradient(#fbfbf9,#f1f5f8);border:1px solid #eee;padding:10px 8px 6px;overflow-x:auto}.fb-sc{min-width:0}
+.fb-lg{font-size:11px;color:#777;padding:4px 10px 2px}
+.fb-mid{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:12px}
+.fb-tl2{display:flex;gap:8px;flex-wrap:wrap}.fb-tl2 div{background:#f6f6f6;border-radius:12px;padding:8px 14px}.fb-tl2 span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#888}.fb-tl2 b{font-size:14px}
+.fb-mid .fb-lk{margin:0}
 </style>
 </head>
 <body>
@@ -458,48 +465,64 @@ async function vProg(){
 /* ---------- ficha visual de barranco ---------- */
 const ROMAN={I:'#F5C400',II:'#F28C1B',III:'#E5473B',IV:'#0E9AA7',V:'#6FAE3E',VI:'#8E3FA8'};
 function gradeColor(g){ const m=(g||'').trim().match(/\b(VI|IV|V|III|II|I)\b\s*$/i); return m?ROMAN[m[1].toUpperCase()]:'#5b6770'; }
-function croquis(rs,color){
-  if(!rs||!rs.length) return '';
-  const W=300,X0=36,S=4.6,PAD=44; let y=PAD,d='',lab='';
-  const parts=[`<text x="${X0+12}" y="${y-10}" font-size="11" fill="#777">Entrada</text><circle cx="${X0}" cy="${y-14}" r="5" fill="#fff" stroke="${color}" stroke-width="3"/>`];
-  let x=X0;
-  rs.forEach((r,i)=>{
-    const h=Math.max(22,(r.len||10)*S), side=/der/i.test(r.lado)?1:/izq/i.test(r.lado)?-1:0;
-    // tramo andando/nadando antes del rápel
-    parts.push(`<path d="M${x} ${y} h34" stroke="#4aa3df" stroke-width="5" stroke-linecap="round" fill="none"/>`); x+=34;
-    parts.push(`<path d="M${x} ${y} v${h}" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 7" fill="none"/>`);
-    parts.push(`<rect x="${x-16}" y="${y}" width="16" height="${h}" fill="#f1ede6" opacity=".9"/>`);
-    parts.push(`<circle cx="${x}" cy="${y}" r="5" fill="${color}"/>`);
-    parts.push(`<text x="${x+14}" y="${y+h/2+4}" font-size="13" font-weight="700" fill="#111">R${r.n}</text><text x="${x+44}" y="${y+h/2+4}" font-size="13" fill="#555">${r.len?r.len+' m':'—'}${side?' · '+(side>0?'der.':'izq.'):''}</text>`);
-    y+=h; 
-  });
-  parts.push(`<path d="M${x} ${y} h34" stroke="#4aa3df" stroke-width="5" stroke-linecap="round" fill="none"/><text x="${x+40}" y="${y+4}" font-size="11" fill="#777">Salida</text>`);
-  const H=y+PAD/2;
-  return `<svg viewBox="0 0 ${W+60} ${H}" width="100%" style="max-width:360px;background:linear-gradient(#fafafa,#f1f6fa);border-radius:14px" role="img" aria-label="Croquis de rápeles">${parts.join('')}</svg>`;
+function parseSeq(txt,rs){
+  const out=[];
+  if(txt&&txt.trim()){ txt.split(/[,\n;]+/).map(t=>t.trim()).filter(Boolean).forEach(t=>{
+    const m=t.match(/^([RrTtSsPpAa])\s*(\d+)?\s*(iz|izq|dr|der)?\.?$/);
+    if(m){ const k=m[1], len=m[2]?+m[2]:null, side=m[3]?(/^i/i.test(m[3])?'izq':'der'):''; out.push({k:k==='r'?'d':k.toUpperCase(),len,side}); }
+    else out.push({k:'N',txt:t}); });
+  } else (rs||[]).forEach(r=>out.push({k:'R',len:r.len,side:/der/i.test(r.lado)?'der':/izq/i.test(r.lado)?'izq':''}));
+  return out;
+}
+function croquis(info,color){
+  const seq=parseSeq(info.secuencia,info.rapeles); if(!seq.length) return '';
+  const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+  let x=34,y=46,pts=[[x,y]],el=[],i=0;
+  const C={R:'#111',T:'#1f78c8',S:color,d:'#777',P:'#1f78c8',A:'#999',N:'#555'};
+  for(const o of seq){ const x0=x,y0=y,len=o.len||0; let lab='';
+    if(o.k==='R'){ const h=cl(len*2.4,30,104); pts.push([x+8,y],[x+8,y+h],[x+34,y+h]); el.push(`<path d="M${x+8} ${y} V${y+h}" stroke="#111" stroke-width="2.4" stroke-dasharray="2 4" fill="none"/><circle cx="${x+8}" cy="${y}" r="4.5" fill="#111"/><rect x="${x+9}" y="${y+h-3}" width="25" height="5" rx="2.5" fill="#4aa3df"/>`); lab=`R${len||''}`; x+=34; y+=h; }
+    else if(o.k==='T'){ const h=cl(len*2.6,12,44); pts.push([x+54,y+h]); el.push(`<path d="M${x} ${y} L${x+54} ${y+h}" stroke="#4aa3df" stroke-width="5" stroke-linecap="round"/>`); lab=`T${len||''}`; x+=54; y+=h; }
+    else if(o.k==='S'){ const h=cl(len*2.6,16,64); pts.push([x+8,y],[x+8,y+h],[x+36,y+h]); el.push(`<path d="M${x-2} ${y-3} q16 -10 ${12} ${h/2}" stroke="${color}" stroke-width="2.4" fill="none" stroke-linecap="round" marker-end="url(#ah)"/><rect x="${x+9}" y="${y+h-3}" width="27" height="5" rx="2.5" fill="#4aa3df"/>`); lab=`S${len||''}`; x+=36; y+=h; }
+    else if(o.k==='d'){ const h=cl(len*3,6,16); pts.push([x+6,y],[x+6,y+h],[x+26,y+h]); lab=`r${len||''}`; x+=26; y+=h; }
+    else if(o.k==='P'){ pts.push([x+60,y]); el.push(`<rect x="${x}" y="${y-3}" width="60" height="7" rx="3.5" fill="#4aa3df"/>`); lab=len?`nado ${len}`:'nado'; x+=60; }
+    else if(o.k==='A'){ pts.push([x+66,y]); lab=len?`${len} m`:'andar'; x+=66; }
+    else { pts.push([x+34,y]); lab=o.txt; x+=34; }
+    const ly=y0-9-(i%2)*13, side=o.side?` · ${o.side==='izq'?'iz.':'dr.'}`:'';
+    el.push(`<text x="${x0+(o.k==='R'||o.k==='S'||o.k==='d'?8:4)}" y="${ly}" font-size="12.5" font-weight="700" fill="${C[o.k]}">${esc(lab)}<tspan font-weight="400" fill="#888" font-size="10.5">${side}</tspan></text>`); i++;
+  }
+  pts.push([x+30,y]); x+=30;
+  const W=x+30,H=y+54;
+  const rock=`M${pts[0][0]} ${pts[0][1]} `+pts.slice(1).map(p=>`L${p[0]} ${p[1]}`).join(' ')+` L${x} ${H} L${pts[0][0]} ${H} Z`;
+  const line=`M${pts[0][0]} ${pts[0][1]} `+pts.slice(1).map(p=>`L${p[0]} ${p[1]}`).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-height:290px;display:block" role="img" aria-label="Topografía del barranco"><defs><marker id="ah" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0 0L6 3L0 6z" fill="${color}"/></marker><linearGradient id="rk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ece6da"/><stop offset="1" stop-color="#d9d1c1"/></linearGradient></defs>
+  <path d="${rock}" fill="url(#rk)"/><path d="${line}" stroke="#4b4538" stroke-width="2.2" fill="none" stroke-linejoin="round"/>${el.join('')}
+  <circle cx="34" cy="46" r="5" fill="#fff" stroke="${color}" stroke-width="3"/><text x="${W-30}" y="${y-10}" font-size="11" fill="#777" text-anchor="end">Salida</text></svg>
+  <div class="fb-lg"><b>R</b> rápel · <b style="color:#1f78c8">T</b> tobogán · <b style="color:${color}">S</b> salto · <b>r</b> destrepe · <b style="color:#1f78c8">nado</b> · la cifra son metros</div>`;
 }
 function ficha(a){
   const i=a.info||{}, col=gradeColor(a.grade), rs=i.rapeles||[];
+  const nR=parseSeq(i.secuencia,rs).filter(o=>o.k==='R').length||i.n_rapeles||rs.length;
   const maxR=a.max_rappel||(rs.length?Math.max(...rs.map(r=>r.len||0))+' m':'');
-  const st=[[a.duration_min?fmtDur(a.duration_min):(i.t_recorrido||''),'Descenso'],[a.length,'Longitud'],[i.desnivel?i.desnivel+' m':'','Desnivel'],[(i.n_rapeles||rs.length)||'','Rápeles'],[maxR,'Rápel máx.'],[a.flow,'Caudal']].filter(x=>x[0]);
+  const st=[['⏱',a.duration_min?fmtDur(a.duration_min):(i.t_recorrido||''),'Descenso'],['↔',a.length,'Longitud'],['↧',i.desnivel?i.desnivel+' m':'','Desnivel'],['⛓',nR||'','Rápeles'],['⤓',maxR,'Rápel máx.'],['〰',a.flow,'Caudal']].filter(x=>x[1]);
   const tl=[];
-  (i.parkings||[]).forEach(p=>tl.push(`<li><b>${esc(p.nombre)}</b><small><a href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}" target="_blank" rel="noopener">📍 Cómo llegar</a></small></li>`));
-  if(i.t_aproximacion) tl.push(`<li><b>Aproximación</b><small>${esc(i.t_aproximacion)}</small></li>`);
-  if(rs.length) tl.push(`<li><b>Descenso: ${rs.length} rápeles</b><small>${esc(i.t_recorrido||'')}</small></li>`);
-  if(i.t_retorno) tl.push(`<li><b>Retorno</b><small>${esc(i.t_retorno)}${i.retorno&&i.retorno.length<60?' · '+esc(i.retorno):''}</small></li>`);
-  
+  if(i.t_aproximacion) tl.push(['Aproximación',i.t_aproximacion]);
+  tl.push(['Descenso',(i.t_recorrido||'')+(nR?` · ${nR} rápeles`:'')]);
+  if(i.t_retorno) tl.push(['Retorno',i.t_retorno+(i.retorno&&i.retorno.length<40?' · '+i.retorno:'')]);
+  const pk=(i.parkings&&i.parkings[0])?`https://www.google.com/maps/search/?api=1&query=${i.parkings[0].lat},${i.parkings[0].lng}`:'';
+  const maps=a.maps_url||pk||mapUrl(a);
   const links=[[i.wikiloc_url,'Track en Wikiloc'],[i.video_url,'Vídeo'],[a.source_url,'Reseña original']].filter(x=>x[0]).map(x=>`<a href="${esc(x[0])}" target="_blank" rel="noopener">${x[1]}</a>`).join('');
+  const T=[['Reseña',[i.intro,i.descenso].filter(Boolean).join('\n\n')||a.description],['Acceso en coche',i.acceso,maps],['Aproximación y retorno',[i.aproximacion,i.retorno&&i.retorno.length>=40?'Retorno: '+i.retorno:''].filter(Boolean).join('\n\n')],['Escapes',i.escapes]].filter(t=>t[1]);
+  const g='t'+a.id;
+  const tabs=T.length?`<div class="fb-tabs">${T.map((t,k)=>`<input type="radio" name="${g}" id="${g}${k}" ${k?'':'checked'}><label for="${g}${k}">${t[0]}</label>`).join('')}${T.map(t=>`<div class="fb-pn">${t[2]?`<a class="fb-pin" href="${esc(t[2])}" target="_blank" rel="noopener">📍 Abrir parking en Google Maps</a>`:''}<p>${esc(t[1])}</p></div>`).join('')}</div>`:'';
   return `<div class="fb${col===ROMAN.I?' lt':''}" style="--gc:${col}">
-   <div class="fb-h"><h3>${esc(a.title)}</h3><div class="sub">${esc(i.poblacion||a.place||'')}${i.periodo?' · '+esc(i.periodo):''}</div>${a.grade?`<span class="fb-g">${esc(a.grade)}</span>`:''}${a.flow?`<span class="fb-g">Caudal: ${esc(a.flow)}</span>`:''}</div>
-   ${st.length?`<div class="fb-st">${st.map(x=>`<div><b>${esc(String(x[0]))}</b><span>${x[1]}</span></div>`).join('')}</div>`:''}
-   <div class="fb-b"><div class="fb-two"><div>${croquis(rs,col)||'<div class="mut">Sin rápeles registrados</div>'}</div><div><h4 style="margin-top:0">Recorrido</h4><ul class="fb-tl">${tl.join('')||'<li class="mut">Sin datos</li>'}</ul></div></div>
-   ${(()=>{ const maps=(i.parkings&&i.parkings[0])?`https://www.google.com/maps/search/?api=1&query=${i.parkings[0].lat},${i.parkings[0].lng}`:mapUrl(a);
-      const T=[['Reseña',[i.intro,i.descenso].filter(Boolean).join('\n\n')||a.description],['Acceso en coche',i.acceso,maps],['Aproximación',i.aproximacion],['Escapes',i.escapes]].filter(t=>t[1]);
-      if(!T.length) return ''; const g='t'+a.id;
-      return `<div class="fb-tabs">${T.map((t,k)=>`<input type="radio" name="${g}" id="${g}${k}" ${k?'':'checked'}><label for="${g}${k}">${t[0]}</label>`).join('')}${T.map((t,k)=>`<div class="fb-pn">${t[2]?`<a class="fb-pin" href="${esc(t[2])}" target="_blank" rel="noopener">📍 Abrir en Google Maps</a>`:''}<p>${esc(t[1])}</p></div>`).join('')}</div>`; })()}
-   ${links?`<div class="fb-lk" style="margin-top:12px">${links}</div>`:''}
-   ${a.source_url?`<div class="fb-at">Datos y texto adaptados de InfoBarrancos (docuwiki.infobarrancos.es), licencia CC BY-SA 4.0. Croquis propio a partir de esos datos.</div>`:''}</div></div>`;
+   <div class="fb-h"><div class="fb-t"><h3>${esc(a.title)}</h3>${a.grade?`<span class="fb-g">${esc(a.grade)}</span>`:''}</div><div class="sub">${esc(i.poblacion||a.place||'')}</div></div>
+   ${st.length?`<div class="fb-st">${st.map(x=>`<div><i>${x[0]}</i><b>${esc(String(x[1]))}</b><span>${x[2]}</span></div>`).join('')}</div>`:''}
+   <div class="fb-b">
+    <div class="fb-topo"><div class="fb-sc">${croquis(i,col)||'<div class="mut">Sin topografía todavía</div>'}</div></div>
+    <div class="fb-mid"><div class="fb-tl2">${tl.map(t=>`<div><span>${t[0]}</span><b>${esc(t[1])}</b></div>`).join('')}</div>${links?`<div class="fb-lk">${links}</div>`:''}</div>
+    ${tabs}
+    ${a.source_url?`<div class="fb-at">Datos y texto adaptados de InfoBarrancos (docuwiki.infobarrancos.es), CC BY-SA 4.0. Topografía redibujada a partir de la original de Barranquismo.net.</div>`:''}</div></div>`;
 }
-
 /* ---------- barrancos ---------- */
 async function vBarr(){
   const [acts,{bk}] = await Promise.all([run(sb.from('activities').select('*').eq('kind','barranco').order('title')),counts()]);
@@ -521,7 +544,7 @@ async function vBarr(){
         <label>Duración estimada (minutos)<input name="duration_min" type="number" min="15" step="15" placeholder="ej. 180"></label>
         <label>Rápel máximo<input name="max_rappel" placeholder="ej. 30 m"></label>
         <label>Punto de inicio<input name="place"></label>
-        <label>Enlace de Google Maps<input name="maps_url" type="url" placeholder="https://maps.app.goo.gl/…"></label>
+        <label>Google Maps del parking (acceso en coche)<input name="maps_url" type="url" placeholder="https://maps.app.goo.gl/…"></label>
       </div>
       <h4 class="sh">Salida y plazas</h4>
       <div class="grid">
@@ -533,6 +556,9 @@ async function vBarr(){
       <h4 class="sh">Acceso y reseña</h4>
       <label class="ta">Acceso y aproximación<textarea name="approach" rows="2"></textarea></label>
       <label class="ta">Reseña<textarea name="description" rows="4" placeholder="Descripción, material, riesgos, escapes…"></textarea></label>
+      <h4 class="sh">Topografía: secuencia de obstáculos</h4>
+      <label class="ta"><textarea id="seq" rows="2" placeholder="R22 iz, R9 iz, r2, T4, S7, R13, P6, R20 dr, T5"></textarea></label>
+      <div class="mut">R rápel · T tobogán · S salto · r destrepe · P nado · A andar · cifra = metros · iz/dr = lado. Se dibuja siguiendo el topo original.</div>
       <h4 class="sh">Parkings (uno por línea: nombre | latitud, longitud)</h4>
       <label class="ta"><textarea id="parks" rows="3" placeholder="Parking salida | 42.4123, -0.1234"></textarea></label>
       <input type="hidden" name="source_url">
@@ -557,10 +583,10 @@ async function vBarr(){
     f.elements.source_url.value=data.source_url;
     INFO={...INFO,...data}; delete INFO.title; sum(); m.textContent='Datos importados. Revisa, añade parkings y guarda.';
   };
-  const open=a=>{ cur=a; INFO=(a&&a.info)||{}; $('#parks').value=parkTxt(INFO); sum(); $('#impmsg').textContent='Rellena el formulario con los datos de la web (CC BY-SA 4.0). Revísalos antes de guardar.'; $('#fc').classList.remove('hide'); f.reset(); f.id.value=''; $('#dl').classList.toggle('hide',!a); $('#ft').textContent=a?'Editar barranco':'Nuevo barranco'; if(a) fillForm(f,a); $('#fc').scrollIntoView({behavior:'smooth'}); };
+  const open=a=>{ cur=a; INFO=(a&&a.info)||{}; $('#parks').value=parkTxt(INFO); $('#seq').value=INFO.secuencia||''; sum(); $('#impmsg').textContent='Rellena el formulario con los datos de la web (CC BY-SA 4.0). Revísalos antes de guardar.'; $('#fc').classList.remove('hide'); f.reset(); f.id.value=''; $('#dl').classList.toggle('hide',!a); $('#ft').textContent=a?'Editar barranco':'Nuevo barranco'; if(a) fillForm(f,a); $('#fc').scrollIntoView({behavior:'smooth'}); };
   $('#newb').onclick=()=>open(null); $('#cl').onclick=()=>$('#fc').classList.add('hide');
   $('#dl').onclick=async()=>{ if(await delAct(cur.id)) vBarr(); };
-  f.onsubmit=async e=>{ e.preventDefault(); INFO.parkings=parkParse($('#parks').value); f.dataset.info=JSON.stringify(INFO); await saveAct(f,'barranco'); vBarr(); };
+  f.onsubmit=async e=>{ e.preventDefault(); INFO.parkings=parkParse($('#parks').value); INFO.secuencia=$('#seq').value.trim(); f.dataset.info=JSON.stringify(INFO); await saveAct(f,'barranco'); vBarr(); };
   $('#main').onclick=e=>{ const b=e.target.closest('[data-e]'); if(b) open(acts.find(x=>x.id===b.dataset.e)); };
 }
 
