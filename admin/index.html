@@ -44,7 +44,8 @@ main{flex:1;min-width:0;max-width:1120px;margin:0 auto;padding:26px 28px}
 @media(max-width:380px){.bgrid{grid-template-columns:1fr}}
 #tabbar{display:none;flex-direction:row;gap:0;position:fixed;left:0;right:0;bottom:0;z-index:30;background:#111;border-top:1px solid #2c2c30;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
 #tabbar button{flex:1;background:none;border:0;color:#a1a1a6;font:inherit;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:8px;cursor:pointer}
-#tabbar button span{font-size:20px;line-height:1}
+#tabbar .ic{width:24px;height:24px}
+#more .ic{width:22px;height:22px;flex:none}
 #tabbar button.on{color:#fff;background:#26262a}
 #tabbar button.on span{filter:none}
 #more{display:none;position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45)}
@@ -237,17 +238,17 @@ select.kind{font-size:13px;padding:4px 6px;border-radius:8px}
   <main id="main"></main>
 </div>
 <nav id="tabbar">
-  <button data-t="part"><span>👥</span>Inscritos</button>
-  <button data-t="ci"><span>✅</span>Check-in</button>
-  <button data-t="barr"><span>🧗</span>Barrancos</button>
-  <button data-t="donde"><span>📍</span>Seguim.</button>
-  <button id="moreb"><span>⋯</span>Más</button>
+  <button data-t="part"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18 14.3c1.9.8 3 2.6 3 5.7"/></svg>Inscritos</button>
+  <button data-t="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12.3 2.4 2.4 4.6-5"/></svg>Check-in</button>
+  <button data-t="barr"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 19 6.5-11 4 6.5 2.5-4L21 19z"/></svg>Barrancos</button>
+  <button data-t="donde"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6.5-5.6 6.5-11A6.5 6.5 0 0 0 5.5 10C5.5 15.4 12 21 12 21z"/><circle cx="12" cy="10" r="2.3"/></svg>Seguim.</button>
+  <button id="moreb"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/></svg>Más</button>
 </nav>
 <div id="more"><div class="sheet">
-  <button data-t="prog">📅 Programa</button>
-  <button data-t="cena">🍽️ Cena / comensales</button>
-  <button data-t="log">🕘 Historial</button>
-  <button id="out2">↩︎ Salir</button>
+  <button data-t="prog"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg> Programa</button>
+  <button data-t="cena"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2.2 1.5-3 4-3 7h3"/></svg> Cena / comensales</button>
+  <button data-t="log"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg> Historial</button>
+  <button id="out2"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"/></svg> Salir</button>
 </div></div>
 <div id="msg"></div>
 
