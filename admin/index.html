@@ -239,7 +239,7 @@ async function vPart(){
       <select id="sf"><option value="">Todos</option><option value="falta">Faltan por llegar</option><option value="hecho">Con check-in hecho</option></select>
       <button class="b ghost" id="exp">Exportar CSV</button>
     </div>
-    <div class="scroll"><table><thead><tr><th>Código</th><th>Nombre</th><th>Tipo</th><th>Talla</th><th>Check-in</th></tr></thead><tbody id="pt"></tbody></table></div>
+    <div class="scroll"><table><thead><tr><th>Código</th><th>Nombre</th><th>Tipo</th><th>Camiseta</th><th>Check-in</th></tr></thead><tbody id="pt"></tbody></table></div>
   </div>` : `
   <h2 style="margin:0 0 4px">Inscripciones</h2>
   <div class="mut" style="margin-bottom:10px">Solicitudes recibidas y su paso hasta quedar aceptadas. Las plazas totales se fijarán más adelante.</div>
@@ -252,13 +252,16 @@ async function vPart(){
     <div class="stat soft"><b>${all.filter(r=>r.kind==='colaborador').length}</b>Colaboradores</div>
     <div class="stat soft"><b>${all.filter(r=>r.kind==='invitado').length}</b>Invitados</div>
   </div>
-  <div class="card sizes"><b>Camisetas (aceptados):</b> ${SIZES.map(z=>`${z} <b>${all.filter(r=>r.status==='aceptado'&&r.shirt_size===z).length}</b>`).join(' · ')} · sin talla <b>${all.filter(r=>r.status==='aceptado'&&!r.shirt_size).length}</b></div>
+  <div class="card sizes"><b>Camisetas (aceptados)</b>
+    ${[['hombre','Hombre'],['mujer','Mujer']].map(([c,l])=>`<div>${l}: ${SIZES.map(z=>`${z} <b>${all.filter(r=>r.status==='aceptado'&&r.shirt_cut===c&&r.shirt_size===z).length}</b>`).join(' · ')}</div>`).join('')}
+    <div class="mut">Sin corte o sin talla: ${all.filter(r=>r.status==='aceptado'&&(!r.shirt_cut||!r.shirt_size)).length}</div></div>
   <details class="card manual"><summary>Añadir a mano (invitaciones, colaboradores o plazas extra)</summary>
     <form id="np" class="row" style="margin-top:12px">
       <input name="full_name" required placeholder="Nombre y apellidos" style="flex:2;min-width:200px">
       <input name="email" type="email" required placeholder="Correo de inscripción" style="flex:2;min-width:200px">
       <input name="phone" placeholder="Teléfono" style="flex:1;min-width:120px">
       <select name="kind"><option value="participante">Participante (paga)</option><option value="colaborador">Colaborador (no paga)</option><option value="invitado">Invitado (no paga)</option></select>
+      <select name="shirt_cut"><option value="">Corte</option><option value="hombre">Hombre</option><option value="mujer">Mujer</option></select>
       <select name="shirt_size"><option value="">Talla camiseta</option>${SIZES.map(z=>`<option>${z}</option>`).join('')}</select>
       <button class="b red">Añadir</button>
     </form>
@@ -278,7 +281,7 @@ async function vPart(){
     const q = $('#q').value.toLowerCase(), s = $('#sf').value, kf = $('#kf')?$('#kf').value:'';
     const list = rows.filter(r => (!kf||r.kind===kf) && (!s || (CI ? (s==='falta'?!r.checked_in_at:!!r.checked_in_at) : r.status===s)) && (!q || (r.full_name+' '+r.email+' '+(r.code?pad(r.code):'')).toLowerCase().includes(q)));
     $('#pt').innerHTML = (CI ? list.map(r=>`
-      <tr><td>${pad(r.code)}</td><td>${who(r)}</td><td><span class="tag">${PK[r.kind]}</span></td><td><select class="kind" data-sid="${r.id}"><option value="">—</option>${SIZES.map(z=>`<option ${z===r.shirt_size?'selected':''}>${z}</option>`).join('')}</select></td>
+      <tr><td>${pad(r.code)}</td><td>${who(r)}</td><td><span class="tag">${PK[r.kind]}</span></td><td><select class="kind" data-cid="${r.id}"><option value="">Corte</option><option value="hombre" ${r.shirt_cut==='hombre'?'selected':''}>Hombre</option><option value="mujer" ${r.shirt_cut==='mujer'?'selected':''}>Mujer</option></select> <select class="kind" data-sid="${r.id}"><option value="">Talla</option>${SIZES.map(z=>`<option ${z===r.shirt_size?'selected':''}>${z}</option>`).join('')}</select></td>
       <td>${r.checked_in_at?`<span class="tag aceptado">✓ ${hm(r.checked_in_at)}</span>${r.bag_given?' <span class="mut">bolsa entregada</span>':''} <button class="b sm ghost" data-ci="undo" data-id="${r.id}">Deshacer</button>`:`<button class="b sm red" data-ci="do" data-id="${r.id}">Check-in</button>`}</td></tr>`)
     : list.map(r=>`
       <tr><td>${r.code?pad(r.code):'—'}</td><td>${who(r)}</td><td>${esc(r.email)}</td>
@@ -293,6 +296,8 @@ async function vPart(){
   };
   draw(); $('#q').oninput=draw; $('#sf').onchange=draw;
   $('#pt').onchange = async e => {
+    const cu=e.target.closest('select[data-cid]');
+    if(cu){ try{ await run(sb.from('participants').update({shirt_cut:cu.value||null}).eq('id',cu.dataset.cid)); toast('Corte guardado'); }catch{} return; }
     const z=e.target.closest('select[data-sid]');
     if(z){ try{ await run(sb.from('participants').update({shirt_size:z.value||null}).eq('id',z.dataset.sid)); toast('Talla guardada'); }catch{} return; }
     const k=e.target.closest('select[data-kid]'); if(!k) return;
@@ -321,11 +326,11 @@ async function vPart(){
   } else {
     $('#np').onsubmit = async e => {
       e.preventDefault(); const f=new FormData(e.target);
-      await run(sb.from('participants').insert({full_name:f.get('full_name').trim(),email:f.get('email').trim(),phone:f.get('phone').trim()||null,kind:f.get('kind'),shirt_size:f.get('shirt_size')||null}));
+      await run(sb.from('participants').insert({full_name:f.get('full_name').trim(),email:f.get('email').trim(),phone:f.get('phone').trim()||null,kind:f.get('kind'),shirt_size:f.get('shirt_size')||null,shirt_cut:f.get('shirt_cut')||null}));
       toast('Participante añadido'); show(tab);
     };
   }
-  $('#exp').onclick = () => csv([['Código','Nombre','Correo','Teléfono','Tipo','Talla','Estado','Check-in','Bolsa entregada'],...rows.map(r=>[r.code?pad(r.code):'',r.full_name,r.email,r.phone,PK[r.kind],r.shirt_size,r.status,r.checked_in_at?new Date(r.checked_in_at).toLocaleString('es-ES'):'',r.bag_given?'Sí':'No'])],CI?'checkin.csv':'inscripciones.csv');
+  $('#exp').onclick = () => csv([['Código','Nombre','Correo','Teléfono','Tipo','Corte','Talla','Estado','Check-in','Bolsa entregada'],...rows.map(r=>[r.code?pad(r.code):'',r.full_name,r.email,r.phone,PK[r.kind],r.shirt_cut,r.shirt_size,r.status,r.checked_in_at?new Date(r.checked_in_at).toLocaleString('es-ES'):'',r.bag_given?'Sí':'No'])],CI?'checkin.csv':'inscripciones.csv');
 }
 
 /* ---------- utilidades de actividades ---------- */
