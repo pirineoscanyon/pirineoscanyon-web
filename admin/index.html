@@ -120,6 +120,13 @@ a.b.sm{padding:3px 9px;font-size:13px;border-radius:8px}
 details.manual{box-shadow:none;background:#fafafa}
 details.manual summary{cursor:pointer;font-weight:600;color:#444}
 select.kind{font-size:13px;padding:4px 6px;border-radius:8px}
+.seg{display:inline-flex;background:#eeeef1;border-radius:10px;padding:3px;margin:10px 0 16px}
+.seg button{border:0;background:none;padding:7px 18px;border-radius:8px;font:inherit;cursor:pointer;color:#555}
+.seg button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 14px;text-align:left;cursor:pointer;font:inherit;font-size:14px}
+.chip small{display:block;color:var(--mut);font-size:12px}
+.chip.on{border-color:var(--red);background:#fdf3f5}
 .hide{display:none!important}
 .scroll{overflow-x:auto}
 </style>
@@ -492,7 +499,7 @@ const SALIDA_MARGEN=30, VUELTA_MARGEN=60; // minutos de cortesía antes de avisa
 const waNum = p => { let d=String(p||'').replace(/\D/g,''); if(d.length===9) d='34'+d; return d; };
 const waLink = (p,t) => { const n=waNum(p); return n ? `https://wa.me/${n}?text=${encodeURIComponent(t)}` : ''; };
 const fmtDur = m => { m=Math.max(0,Math.round(m)); const h=Math.floor(m/60), r=m%60; return h ? h+' h'+(r?' '+r+' min':'') : r+' min'; };
-let live=null, dondeFilter='';
+let live=null, dondeFilter='', segView='barr';
 async function vDonde(){
   const [grs,mem,acts,bAll] = await Promise.all([
     run(sb.from('groups').select('id,size,status,started_at,finished_at,activity:activities(id,title,starts_at,ends_at,duration_min),leader:participants!leader_id(full_name,code,phone)')),
@@ -510,7 +517,7 @@ async function vDonde(){
     return {late,noshow,st,deadline};
   };
   const all = grs.map(g=>({g,...info(g),m:mem.filter(x=>x.group_id===g.id)}));
-  const list = dondeFilter ? all.filter(x=>x.g.activity.id===dondeFilter) : all;
+  const list = all;
   const first = n => (n||'').split(' ')[0];
   const wa = x => {
     const a=x.g.activity, p=x.g.leader.phone, nm=first(x.g.leader.full_name);
@@ -530,26 +537,27 @@ async function vDonde(){
     <div class="row" style="margin:8px 0 0">${btns(x)}${(x.late||x.noshow)?wa(x):''}</div></div>`;
   const late=list.filter(x=>x.late), noshow=list.filter(x=>x.noshow);
   const col = (st,title) => { const it=list.filter(x=>x.g.status===st&&!x.late&&!x.noshow); return `<div class="kcol"><h3>${title} <span class="mut">${list.filter(x=>x.g.status===st).length}</span></h3>${it.map(x=>gcard(x)).join('')||'<div class="mut">—</div>'}</div>`; };
-  const head = `<div class="row"><h2 style="margin:0;flex:1">Seguimiento</h2>
-    <select id="bf2"><option value="">Todos los barrancos</option>
-      <optgroup label="Barrancos">${bAll.map(a=>`<option value="${a.id}" ${a.id===dondeFilter?'selected':''}>${esc(a.title)}</option>`).join('')}</optgroup>
-      <optgroup label="Charlas y actividades">${acts.map(a=>`<option value="${a.id}" ${a.id===dondeFilter?'selected':''}>${esc(a.title)}</option>`).join('')}</optgroup>
-    </select></div>`;
-  const act = acts.find(a=>a.id===dondeFilter);
-  if(act){
+  const head = `<h2 style="margin:0">Seguimiento</h2>
+    <div class="seg"><button data-v="barr" class="${segView==='barr'?'on':''}">Barrancos</button><button data-v="act" class="${segView==='act'?'on':''}">Charlas y actividades</button></div>`;
+  const bindSeg = () => document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{ segView=b.dataset.v; vDonde(); });
+  if(segView==='act'){
+    const act = acts.find(a=>a.id===dondeFilter) || acts[0];
+    if(!act){ $('#main').innerHTML = head + '<div class="card mut">Todavía no hay charlas ni actividades en el Programa.</div>'; bindSeg(); return; }
+    dondeFilter = act.id;
     const [bk,ck] = await Promise.all([
       run(sb.from('bookings').select('participant:participants(id,full_name,code)').eq('activity_id',act.id)),
       run(sb.from('checkins').select('participant_id,at').eq('activity_id',act.id))
     ]);
     const came = new Map(ck.map(x=>[x.participant_id,x.at]));
-    $('#main').innerHTML = head + `<div class="mut" style="margin:6px 0 12px">${esc(KIND[act.kind])} · ${fdt(act.starts_at)}</div>
+    $('#main').innerHTML = head + `<div class="chips">${acts.map(a=>`<button class="chip ${a.id===act.id?'on':''}" data-act="${a.id}"><small>${fdt(a.starts_at)}</small><b>${esc(a.title)}</b></button>`).join('')}</div>
     <div class="stats"><div class="stat"><b>${bk.length}</b>Apuntados</div><div class="stat"><b>${ck.length}</b>Han llegado</div><div class="stat"><b>${bk.filter(b=>!came.has(b.participant.id)).length}</b>Faltan</div></div>
     <div class="card"><div class="row"><input id="ck" type="number" min="1" placeholder="Código" style="width:130px"><button class="b red" id="ckb">Registrar llegada</button></div>
     <div class="scroll"><table><thead><tr><th>Código</th><th>Nombre</th><th>Llegada</th></tr></thead><tbody>
     ${bk.map(b=>`<tr><td>${pad(b.participant.code)}</td><td>${esc(b.participant.full_name)}</td><td>${came.has(b.participant.id)?'<span class="tag aceptado">✓ '+hm(came.get(b.participant.id))+'</span>':'<span class="mut">—</span>'}</td></tr>`).join('')||'<tr><td colspan="3" class="mut">Nadie apuntado todavía</td></tr>'}
     </tbody></table></div></div>
     <div class="mut">Vista provisional: la afinaremos cuando esté cerrado el programa del fin de semana.</div>`;
-    $('#bf2').onchange = e => { dondeFilter=e.target.value; vDonde(); };
+    bindSeg();
+    document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ dondeFilter=c.dataset.act; vDonde(); });
     $('#ckb').onclick = async () => { const c=+$('#ck').value; if(!c) return; await run(sb.rpc('admin_checkin',{p_code:c,p_activity:act.id})); toast('Llegada registrada: '+pad(c)); vDonde(); };
     return;
   }
@@ -570,7 +578,7 @@ async function vDonde(){
     <div class="row"><select id="as" style="flex:1;min-width:220px">${acts.map(a=>`<option value="${a.id}">${KIND[a.kind]} · ${esc(a.title)} · ${fdt(a.starts_at)}</option>`).join('')||'<option value="">Sin actividades</option>'}</select>
     <input id="ck" type="number" min="1" placeholder="Código" style="width:110px"><button class="b red" id="ckb">Registrar llegada</button></div>
     <div class="mut">Por ahora, con el código del participante. El escáner de QR llegará aquí.</div></div>`;
-  $('#bf2').onchange = e => { dondeFilter=e.target.value; vDonde(); };
+  bindSeg();
   $('#main').onclick = async e => { const b=e.target.closest('[data-g]'); if(!b) return;
     await run(sb.rpc('group_set_status',{p_group:b.dataset.g,p_status:b.dataset.s})); toast('Grupo actualizado'); vDonde(); };
   $('#ckb').onclick = async () => { const c=+$('#ck').value; if(!c) return;
