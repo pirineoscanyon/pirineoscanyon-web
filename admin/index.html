@@ -44,16 +44,17 @@ button.b:disabled{opacity:.5}
 #login{max-width:420px;margin:12vh auto;padding:0 20px}
 #msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;display:none;max-width:90vw;z-index:9}
 #msg.err{background:var(--red)}
-.cal2{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:auto}
-.chead,.cbody{display:grid;grid-template-columns:56px repeat(3,minmax(200px,1fr))}
-.chead{border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:2}
-.dh{text-align:center;padding:8px 0 6px;border-left:1px solid var(--line)}
-.dh small{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#8e8e93}
-.dh span{font-size:28px;font-weight:300;line-height:1.1}
-.gut{position:relative}
-.gut div{position:absolute;right:8px;font-size:11px;color:#8e8e93;transform:translateY(-7px)}
+.cal2{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:auto}
+.chead,.cbody{display:grid;grid-template-columns:64px repeat(3,minmax(200px,1fr))}
+.chead{border-bottom:1px solid #d1d1d6;position:sticky;top:0;background:#fff;z-index:2}
+.dh{text-align:center;padding:10px 0 10px;border-left:1px solid var(--line)}
+.dh small{display:block;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--red);margin-bottom:4px}
+.dh span{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;font-size:24px;font-weight:600;line-height:1}
+.gut{position:relative;background:#fafafa;border-right:1px solid var(--line)}
+.gut div{position:absolute;right:10px;font-size:12.5px;font-weight:700;color:#3a3a3c;transform:translateY(-8px);font-variant-numeric:tabular-nums;background:#fafafa;padding:0 2px}
 .dcol{border-left:1px solid var(--line)}
-.dbody{position:relative;background:repeating-linear-gradient(to bottom,transparent 0,transparent 45px,#ececf0 45px,#ececf0 46px)}
+.dbody{position:relative;background:
+ repeating-linear-gradient(to bottom,transparent 0,transparent 22px,#f3f3f6 22px,#f3f3f6 23px,transparent 23px,transparent 45px,#d9d9de 45px,#d9d9de 46px)}
 .ev{position:absolute;border-radius:6px;padding:3px 7px;font-size:12px;line-height:1.3;overflow:hidden;cursor:pointer;border-left:3px solid;box-shadow:0 0 0 1px #fff}
 .ev b{font-weight:600}
 .ev small{display:block;opacity:.85}
