@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Panel · Pirineos Canyon 2027</title>
+<link rel="icon" type="image/png" href="../favicon.png">
+<style>
+:root{--red:#AA132E;--ink:#111;--paper:#F4F2EE;--blue:#5BAFD6;--line:#d9d5cd;--card:#fff;--mut:#666}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--paper);color:var(--ink)}
+header{background:var(--ink);color:#fff;display:flex;align-items:center;gap:16px;padding:10px 20px;flex-wrap:wrap}
+header h1{font-size:17px;margin:0;letter-spacing:.04em;text-transform:uppercase}
+header h1 b{color:var(--red);background:#fff;padding:1px 6px;border-radius:4px;margin-right:6px}
+header .who{margin-left:auto;font-size:13px;opacity:.8}
+nav{display:flex;gap:4px;padding:10px 20px 0;flex-wrap:wrap;border-bottom:1px solid var(--line);background:#fff}
+nav button{border:0;background:none;padding:10px 14px;font:inherit;cursor:pointer;border-bottom:3px solid transparent;color:var(--mut)}
+nav button.on{color:var(--ink);border-color:var(--red);font-weight:600}
+main{max-width:1100px;margin:0 auto;padding:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 12px;font-size:18px}
+h3{margin:16px 0 8px;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+input,select,textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;max-width:100%}
+button.b{font:inherit;padding:7px 12px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
+button.b.red{background:var(--red);border-color:var(--red)}
+button.b.ghost{background:#fff;color:var(--ink)}
+button.b.sm{padding:3px 9px;font-size:13px}
+button.b:disabled{opacity:.5}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.grid label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;background:#eee}
+.tag.pendiente{background:#eee}.tag.pagado{background:#fff1c9}.tag.aceptado{background:#d5efd9}.tag.rechazado{background:#f6d3d8}
+.tag.en_ruta{background:#cfe8f5}.tag.finalizado{background:#d5efd9}.tag.apuntado{background:#eee}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 16px;min-width:110px}
+.stat b{display:block;font-size:24px}
+.mut{color:var(--mut);font-size:13px}
+#login{max-width:420px;margin:12vh auto;padding:0 20px}
+#msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;display:none;max-width:90vw;z-index:9}
+#msg.err{background:var(--red)}
+.hide{display:none!important}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<div id="login" class="hide">
+  <div class="card">
+    <h2>Panel de la organización</h2>
+    <p class="mut">Pirineos Canyon 2027. Escribe tu correo y te enviaremos un enlace para entrar. Solo funciona con correos autorizados.</p>
+    <form id="lf" class="row"><input id="lemail" type="email" required placeholder="tu@correo.com" style="flex:1;min-width:200px"><button class="b red">Enviar enlace</button></form>
+    <div id="lmsg" class="mut"></div>
+  </div>
+</div>
+
+<div id="app" class="hide">
+  <header><h1><b>PC</b>Panel 2027</h1><span class="who" id="who"></span><button class="b ghost sm" id="out">Salir</button></header>
+  <nav id="nav">
+    <button data-t="part" class="on">Participantes</button>
+    <button data-t="prog">Programa y aforos</button>
+    <button data-t="donde">Quién está dónde</button>
+    <button data-t="cena">Cena</button>
+    <button data-t="log">Registro</button>
+  </nav>
+  <main id="main"></main>
+</div>
+<div id="msg"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const sb = supabase.createClient('https://ckbxfcnmcbplngawqlnr.supabase.co','sb_publishable_32IfkuMvhWYIlxnhf_fyxA_pxWaMjFs');
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KIND = {charla:'Charla',actividad:'Actividad',barranco:'Barranco',cena:'Cena'};
+const pad = n => String(n).padStart(3,'0');
+const fdt = d => d ? new Date(d).toLocaleString('es-ES',{weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}) : '—';
+const toLocalInput = d => { if(!d) return ''; const t=new Date(d); t.setMinutes(t.getMinutes()-t.getTimezoneOffset()); return t.toISOString().slice(0,16); };
+let tab = 'part', cache = {};
+
+function toast(t, err){ const m=$('#msg'); m.textContent=t; m.className=err?'err':''; m.style.display='block'; clearTimeout(toast.t); toast.t=setTimeout(()=>m.style.display='none',3500); }
+function csv(rows, name){
+  const body = rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+body],{type:'text/csv;charset=utf-8'})); a.download=name; a.click();
+}
+async function run(p){ const r = await p; if(r.error){ toast(r.error.message,true); throw r.error; } return r.data; }
+
+/* ---------- acceso ---------- */
+$('#lf').onsubmit = async e => {
+  e.preventDefault();
+  const email = $('#lemail').value.trim();
+  const { error } = await sb.auth.signInWithOtp({ email, options:{ emailRedirectTo: location.origin + '/admin/' } });
+  $('#lmsg').textContent = error ? 'No se pudo enviar: ' + error.message : 'Enlace enviado. Revisa tu correo (y la carpeta de spam).';
+};
+$('#out').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+
+async function init(){
+  const { data:{ session } } = await sb.auth.getSession();
+  if(!session){ $('#login').classList.remove('hide'); return; }
+  const { data:ok } = await sb.rpc('is_admin');
+  if(!ok){
+    $('#login').classList.remove('hide');
+    $('#lmsg').innerHTML = 'La cuenta <b>'+esc(session.user.email)+'</b> no tiene acceso al panel. <a href="#" id="so">Salir</a>';
+    $('#so').onclick = async ev => { ev.preventDefault(); await sb.auth.signOut(); location.reload(); };
+    return;
+  }
+  $('#login').classList.add('hide'); $('#app').classList.remove('hide');
+  $('#who').textContent = session.user.email;
+  show('part');
+}
+$('#nav').onclick = e => { const b=e.target.closest('button'); if(b) show(b.dataset.t); };
+function show(t){
+  tab=t; document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  ({part:vPart,prog:vProg,donde:vDonde,cena:vCena,log:vLog})[t]();
+}
+
+/* ---------- participantes ---------- */
+async function vPart(){
+  const rows = await run(sb.from('participants').select('*').order('created_at',{ascending:false}));
+  cache.parts = rows;
+  const c = s => rows.filter(r=>r.status===s).length;
+  $('#main').innerHTML = `
+  <div class="stats">
+    <div class="stat"><b>${rows.length}</b>Total</div>
+    <div class="stat"><b>${c('pendiente')}</b>Pendientes</div>
+    <div class="stat"><b>${c('pagado')}</b>Pagados</div>
+    <div class="stat"><b>${c('aceptado')}</b>Aceptados</div>
+    <div class="stat"><b>${c('rechazado')}</b>Rechazados</div>
+  </div>
+  <div class="card">
+    <h2>Añadir participante</h2>
+    <form id="np" class="row">
+      <input name="full_name" required placeholder="Nombre y apellidos" style="flex:2;min-width:200px">
+      <input name="email" type="email" required placeholder="Correo de inscripción" style="flex:2;min-width:200px">
+      <input name="phone" placeholder="Teléfono" style="flex:1;min-width:120px">
+      <button class="b red">Añadir</button>
+    </form>
+    <div class="mut">El correo es el que usará para entrar. Al aceptarlo se le asigna su código.</div>
+  </div>
+  <div class="card">
+    <div class="row">
+      <input id="q" placeholder="Buscar nombre, correo o código" style="flex:1;min-width:200px">
+      <select id="sf"><option value="">Todos los estados</option><option>pendiente</option><option>pagado</option><option>aceptado</option><option>rechazado</option></select>
+      <button class="b ghost" id="exp">Exportar CSV</button>
+    </div>
+    <div class="scroll"><table><thead><tr><th>Código</th><th>Nombre</th><th>Correo</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="pt"></tbody></table></div>
+  </div>`;
+  const draw = () => {
+    const q = $('#q').value.toLowerCase(), s = $('#sf').value;
+    $('#pt').innerHTML = rows.filter(r => (!s||r.status===s) && (!q || (r.full_name+' '+r.email+' '+(r.code?pad(r.code):'')).toLowerCase().includes(q))).map(r=>`
+      <tr><td>${r.code?pad(r.code):'—'}</td><td>${esc(r.full_name)}<div class="mut">${esc(r.phone||'')}</div></td><td>${esc(r.email)}</td>
+      <td><span class="tag ${r.status}">${r.status}</span></td>
+      <td>
+        ${r.status==='pendiente'?`<button class="b sm" data-a="pagado" data-id="${r.id}">Marcar pagado</button>`:''}
+        ${r.status==='pagado'?`<button class="b sm red" data-a="aceptado" data-id="${r.id}">Aceptar</button>`:''}
+        ${r.status!=='rechazado'&&r.status!=='aceptado'?`<button class="b sm ghost" data-a="rechazado" data-id="${r.id}">Rechazar</button>`:''}
+        ${r.status==='aceptado'||r.status==='rechazado'?`<button class="b sm ghost" data-a="pendiente" data-id="${r.id}">Volver a pendiente</button>`:''}
+      </td></tr>`).join('') || '<tr><td colspan="5" class="mut">Sin resultados</td></tr>';
+  };
+  draw(); $('#q').oninput=draw; $('#sf').onchange=draw;
+  $('#pt').onclick = async e => {
+    const b=e.target.closest('button[data-a]'); if(!b) return; b.disabled=true;
+    try{ await run(sb.rpc('admin_set_status',{p_id:b.dataset.id,p_status:b.dataset.a})); toast('Estado actualizado'); vPart(); }catch{ b.disabled=false; }
+  };
+  $('#np').onsubmit = async e => {
+    e.preventDefault(); const f=new FormData(e.target);
+    await run(sb.from('participants').insert({full_name:f.get('full_name').trim(),email:f.get('email').trim(),phone:f.get('phone').trim()||null}));
+    toast('Participante añadido'); vPart();
+  };
+  $('#exp').onclick = () => csv([['Código','Nombre','Correo','Teléfono','Estado'],...rows.map(r=>[r.code?pad(r.code):'',r.full_name,r.email,r.phone,r.status])],'participantes.csv');
+}
+
+/* ---------- programa ---------- */
+async function vProg(){
+  const [acts, bks] = await Promise.all([
+    run(sb.from('activities').select('*').order('starts_at',{ascending:true,nullsFirst:false})),
+    run(sb.from('bookings').select('activity_id'))
+  ]);
+  const cnt = {}; bks.forEach(b=>cnt[b.activity_id]=(cnt[b.activity_id]||0)+1);
+  cache.acts = acts;
+  $('#main').innerHTML = `
+  <div class="card"><h2 id="ft">Nueva actividad</h2>
+    <form id="af"><input type="hidden" name="id">
+      <div class="grid">
+        <label>Tipo<select name="kind" required>${Object.entries(KIND).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
+        <label>Título<input name="title" required></label>
+        <label>Lugar<input name="place"></label>
+        <label>Dificultad (barrancos)<input name="grade" placeholder="v3 a2 II"></label>
+        <label>Inicio<input name="starts_at" type="datetime-local"></label>
+        <label>Fin<input name="ends_at" type="datetime-local"></label>
+        <label>Aforo (personas)<input name="capacity" type="number" min="1"></label>
+        <label>Visible para participantes<select name="visible"><option value="true">Sí</option><option value="false">No</option></select></label>
+      </div>
+      <label style="display:flex;flex-direction:column;font-size:12px;color:var(--mut);margin-top:10px;gap:3px">Descripción<textarea name="description" rows="2"></textarea></label>
+      <div class="row" style="margin-top:12px"><button class="b red">Guardar</button><button type="button" class="b ghost" id="cl">Limpiar</button></div>
+    </form></div>
+  <div class="card"><h2>Programa</h2><div class="scroll"><table><thead><tr><th>Tipo</th><th>Título</th><th>Cuándo</th><th>Apuntados / aforo</th><th></th></tr></thead><tbody>
+  ${acts.map(a=>`<tr><td>${KIND[a.kind]}</td><td>${esc(a.title)}<div class="mut">${esc(a.place||'')} ${esc(a.grade||'')} ${a.visible?'':'· oculta'}</div></td><td>${fdt(a.starts_at)}${a.ends_at?' → '+fdt(a.ends_at):''}</td>
+  <td>${cnt[a.id]||0}${a.capacity?' / '+a.capacity:''}</td>
+  <td><button class="b sm ghost" data-e="${a.id}">Editar</button> <button class="b sm ghost" data-d="${a.id}">Borrar</button></td></tr>`).join('')||'<tr><td colspan="5" class="mut">Aún no hay actividades</td></tr>'}
+  </tbody></table></div></div>`;
+  const f = $('#af');
+  $('#cl').onclick = () => { f.reset(); f.id.value=''; $('#ft').textContent='Nueva actividad'; };
+  f.onsubmit = async e => {
+    e.preventDefault(); const d=new FormData(f), id=d.get('id');
+    const o = {kind:d.get('kind'),title:d.get('title').trim(),place:d.get('place')||null,grade:d.get('grade')||null,description:d.get('description')||null,
+      starts_at:d.get('starts_at')?new Date(d.get('starts_at')).toISOString():null, ends_at:d.get('ends_at')?new Date(d.get('ends_at')).toISOString():null,
+      capacity:d.get('capacity')?+d.get('capacity'):null, visible:d.get('visible')==='true'};
+    await run(id ? sb.from('activities').update(o).eq('id',id) : sb.from('activities').insert(o));
+    toast('Guardado'); vProg();
+  };
+  document.querySelector('#main').onclick = async e => {
+    const ed=e.target.closest('[data-e]'), dl=e.target.closest('[data-d]');
+    if(ed){ const a=acts.find(x=>x.id===ed.dataset.e); for(const k of ['kind','title','place','grade','description','capacity']) f[k].value=a[k]??'';
+      f.starts_at.value=toLocalInput(a.starts_at); f.ends_at.value=toLocalInput(a.ends_at); f.visible.value=String(a.visible); f.id.value=a.id; $('#ft').textContent='Editar actividad'; scrollTo({top:0,behavior:'smooth'}); }
+    if(dl && confirm('¿Borrar esta actividad y todas sus inscripciones? No se puede deshacer.')){ await run(sb.from('activities').delete().eq('id',dl.dataset.d)); toast('Borrada'); vProg(); }
+  };
+}
+
+/* ---------- quién está dónde ---------- */
+async function vDonde(){
+  const acts = await run(sb.from('activities').select('id,kind,title,starts_at,capacity').order('starts_at',{ascending:true,nullsFirst:false}));
+  $('#main').innerHTML = `
+  <div class="card"><div class="row"><select id="as" style="flex:1;min-width:220px">${acts.map(a=>`<option value="${a.id}">${KIND[a.kind]} · ${esc(a.title)} · ${fdt(a.starts_at)}</option>`).join('')||'<option value="">Sin actividades</option>'}</select>
+  <input id="ck" type="number" min="1" placeholder="Código" style="width:110px"><button class="b red" id="ckb">Registrar llegada</button></div>
+  <div class="mut">El registro de llegada pide el código del participante (el del QR o el de su pulsera).</div></div>
+  <div id="dd"></div>`;
+  async function draw(){
+    const id=$('#as').value; if(!id){ $('#dd').innerHTML=''; return; }
+    const [bks, grs, cks] = await Promise.all([
+      run(sb.from('bookings').select('group_id,participant:participants(full_name,code,phone)').eq('activity_id',id)),
+      run(sb.from('groups').select('id,size,status,started_at,finished_at,leader:participants!leader_id(full_name,code,phone)').eq('activity_id',id)),
+      run(sb.from('checkins').select('participant_id').eq('activity_id',id))
+    ]);
+    const a = acts.find(x=>x.id===id);
+    const solos = bks.filter(b=>!b.group_id);
+    $('#dd').innerHTML = `<div class="stats"><div class="stat"><b>${bks.length}${a.capacity?' / '+a.capacity:''}</b>Apuntados</div><div class="stat"><b>${cks.length}</b>Han llegado</div><div class="stat"><b>${grs.length}</b>Grupos</div></div>
+    ${grs.map(g=>{const m=bks.filter(b=>b.group_id===g.id);return `<div class="card"><div class="row"><b>Grupo de ${g.size}</b> <span class="tag ${g.status}">${g.status.replace('_',' ')}</span>
+      <span class="mut">Responsable: ${esc(g.leader.full_name)} (${pad(g.leader.code)}) ${esc(g.leader.phone||'')}</span>
+      <span style="margin-left:auto"><button class="b sm" data-g="${g.id}" data-s="en_ruta">En ruta</button> <button class="b sm ghost" data-g="${g.id}" data-s="finalizado">Finalizado</button></span></div>
+      <div class="mut">${g.started_at?'Salida: '+fdt(g.started_at)+' · ':''}${g.finished_at?'Llegada: '+fdt(g.finished_at):''}</div>
+      <div>${m.map(x=>`${esc(x.participant.full_name)} (${pad(x.participant.code)})`).join(' · ')}</div></div>`}).join('')}
+    ${solos.length?`<div class="card"><h3 style="margin-top:0">Apuntados sin grupo</h3>${solos.map(x=>`${esc(x.participant.full_name)} (${pad(x.participant.code)})`).join(' · ')}</div>`:''}
+    ${!bks.length?'<div class="card mut">Nadie apuntado todavía.</div>':''}`;
+  }
+  $('#as').onchange=draw; draw();
+  $('#dd').onclick = async e => { const b=e.target.closest('[data-g]'); if(!b) return;
+    await run(sb.rpc('group_set_status',{p_group:b.dataset.g,p_status:b.dataset.s})); toast('Grupo actualizado'); draw(); };
+  $('#ckb').onclick = async () => { const c=+$('#ck').value; if(!c) return;
+    await run(sb.rpc('admin_checkin',{p_code:c,p_activity:$('#as').value||null})); toast('Llegada registrada: '+pad(c)); $('#ck').value=''; draw(); };
+}
+
+/* ---------- cena ---------- */
+async function vCena(){
+  const acts = await run(sb.from('activities').select('id,title,starts_at,capacity').eq('kind','cena'));
+  if(!acts.length){ $('#main').innerHTML='<div class="card"><h2>Cena</h2><p class="mut">Crea primero una actividad de tipo «Cena» en Programa y aforos.</p></div>'; return; }
+  const ids = acts.map(a=>a.id);
+  const bks = await run(sb.from('bookings').select('activity_id,participant:participants(full_name,code,diet,allergies,allergies_consent)').in('activity_id',ids));
+  $('#main').innerHTML = acts.map(a=>{
+    const m = bks.filter(b=>b.activity_id===a.id);
+    const con = m.filter(x=>x.participant.diet||x.participant.allergies);
+    return `<div class="card"><h2>${esc(a.title)} · ${fdt(a.starts_at)}</h2>
+    <div class="stats"><div class="stat"><b>${m.length}${a.capacity?' / '+a.capacity:''}</b>Comensales</div><div class="stat"><b>${con.length}</b>Con preferencias o alergias</div></div>
+    <div class="scroll"><table><thead><tr><th>Cód.</th><th>Nombre</th><th>Preferencia</th><th>Alergias / intolerancias</th></tr></thead><tbody>
+    ${con.map(x=>`<tr><td>${pad(x.participant.code)}</td><td>${esc(x.participant.full_name)}</td><td>${esc(x.participant.diet||'')}</td><td>${esc(x.participant.allergies||'')}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">Sin preferencias registradas</td></tr>'}
+    </tbody></table></div>
+    <div class="row" style="margin-top:12px"><button class="b ghost" data-x="${a.id}">Exportar lista completa (CSV)</button></div>
+    <div class="mut">Datos de salud: solo para organización. Borrar tras el evento.</div></div>`;
+  }).join('');
+  $('#main').onclick = e => { const b=e.target.closest('[data-x]'); if(!b) return;
+    const m=bks.filter(x=>x.activity_id===b.dataset.x);
+    csv([['Código','Nombre','Preferencia','Alergias'],...m.map(x=>[pad(x.participant.code),x.participant.full_name,x.participant.diet,x.participant.allergies])],'cena.csv'); };
+}
+
+/* ---------- registro ---------- */
+async function vLog(){
+  const rows = await run(sb.from('audit_log').select('*').order('at',{ascending:false}).limit(100));
+  $('#main').innerHTML = `<div class="card"><h2>Registro de cambios</h2><div class="scroll"><table><thead><tr><th>Cuándo</th><th>Quién</th><th>Acción</th><th>Detalle</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td>${fdt(r.at)}</td><td>${esc(r.actor_email)}</td><td>${esc(r.action)}</td><td class="mut">${esc(JSON.stringify(r.detail))}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">Sin cambios todavía</td></tr>'}
+  </tbody></table></div></div>`;
+}
+
+sb.auth.onAuthStateChange(ev => { if(ev==='SIGNED_IN' && $('#app').classList.contains('hide')) setTimeout(init,0); });
+init();
+</script>
+</body>
+</html>
