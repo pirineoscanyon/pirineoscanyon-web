@@ -40,6 +40,7 @@ main{flex:1;min-width:0;max-width:1120px;margin:0 auto;padding:26px 28px}
  .card{padding:12px}
  table{font-size:13px}
  .bgrid{grid-template-columns:1fr 1fr;gap:8px}
+ .agenda{display:block!important}.cal2{display:none!important}
 }
 @media(max-width:380px){.bgrid{grid-template-columns:1fr}}
 #tabbar{display:none;flex-direction:row;gap:0;position:fixed;left:0;right:0;bottom:0;z-index:30;background:#111;border-top:1px solid #2c2c30;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
@@ -53,6 +54,17 @@ main{flex:1;min-width:0;max-width:1120px;margin:0 auto;padding:26px 28px}
 #more .sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:16px 16px 0 0;padding:10px 12px calc(14px + env(safe-area-inset-bottom))}
 #more .sheet button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:15px 8px;font:inherit;font-size:16px;cursor:pointer}
 #more .sheet button.on{color:var(--red);font-weight:700}
+.agenda{display:none}
+.dtabs{display:flex;gap:8px;margin-bottom:10px}
+.dtab{flex:1;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 4px;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:0;text-transform:uppercase}
+.dtab small{font-size:11px;color:var(--mut);letter-spacing:.06em}
+.dtab b{font-size:20px}
+.dtab.on{background:var(--ink);border-color:var(--ink);color:#fff}.dtab.on small{color:#c7c7cc}
+.aglist{display:none}.aglist.on{display:block}
+.agi{display:flex;gap:12px;background:#fff;border:1px solid var(--line);border-left:4px solid;border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.agt{min-width:46px;display:flex;flex-direction:column}.agt b{font-size:16px}.agt small{color:var(--mut)}
+.agb{display:flex;flex-direction:column;gap:2px;min-width:0}.agb b{font-size:15px}.agb small{color:var(--mut);font-size:13px}
+.agi.k-acreditacion{border-left-color:#2b7ea6}.agi.k-charla{border-left-color:#3a3a3c}.agi.k-actividad{border-left-color:var(--red)}.agi.ro{border-left-color:#c7c7cc;background:#f5f5f7}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
 h2{margin:0 0 12px;font-size:18px}
 h3{margin:16px 0 8px;font-size:15px}
@@ -465,6 +477,7 @@ async function delAct(id){
 const vis = '<label>Visible para participantes<select name="visible"><option value="true">Sí</option><option value="false">No</option></select></label>';
 
 /* ---------- programa (calendario) ---------- */
+let agDay=0;
 async function vProg(){
   const [acts,{bk,ck}] = await Promise.all([run(sb.from('activities').select('*').order('starts_at',{ascending:true,nullsFirst:false})),counts()]);
   const EDIT={acreditacion:'Check-in',charla:'Charla',actividad:'Actividad'};
@@ -501,6 +514,10 @@ async function vProg(){
       <label class="ta">Descripción<textarea name="description" rows="2"></textarea></label>
       <div class="row" style="margin-top:12px"><button class="b red">Guardar</button><button type="button" class="b ghost" id="cl">Cancelar</button><button type="button" class="b ghost hide" id="dl">Borrar</button></div>
     </form></div>
+  <div class="agenda">
+    <div class="dtabs">${DAYS.map((d,i)=>{const [n,num]=d[1].split(' ');return `<button type="button" class="dtab${i===agDay?' on':''}" data-ag="${i}"><small>${n.slice(0,3)}</small><b>${num}</b></button>`;}).join('')}</div>
+    ${DAYS.map((d,i)=>{ const its=dated.filter(a=>dkey(a.starts_at)===d[0]); return `<div class="aglist${i===agDay?' on':''}" data-agl="${i}">${its.length?its.map(a=>{const ro=!(a.kind in EDIT); const cap=a.kind==='acreditacion'?(ck[a.id]?ck[a.id]+' llegadas':''):(bk[a.id]?bk[a.id]+(a.capacity?'/'+a.capacity:'')+' apuntados':(a.capacity?'aforo '+a.capacity:'')); return `<div class="agi k-${a.kind}${ro?' ro':''}" data-id="${a.id}" data-ro="${ro?a.kind:''}"><div class="agt"><b>${hm(a.starts_at)}</b>${a.ends_at&&dkey(a.ends_at)===d[0]?'<small>'+hm(a.ends_at)+'</small>':''}</div><div class="agb"><b>${esc(a.title)}</b><small>${label[a.kind]}${a.place?' · '+esc(a.place):''}${cap?' · '+cap:''}</small></div></div>`;}).join(''):'<div class="mut" style="padding:16px">Sin actividades este día.</div>'}</div>`;}).join('')}
+  </div>
   <div class="cal2"><div class="chead"><div></div>${DAYS.map(d=>{const [n,num]=d[1].split(' ');return `<div class="dh"><small>${n.slice(0,3)}</small><span>${num}</span></div>`;}).join('')}</div>
   <div class="cbody"><div class="gut">${Array.from({length:H1-H0},(_,i)=>`<div style="top:${i*PX}px">${String(H0+i).padStart(2,'0')}:00</div>`).join('')}</div>${DAYS.map(d=>col(d[0])).join('')}</div></div>
   ${other.length?`<div class="card" style="margin-top:16px"><h3 style="margin-top:0">Otras fechas o sin fecha</h3>${other.map(a=>`<div><a href="#" data-id="${a.id}" class="olink">${esc(a.title)}</a> <span class="mut">${label[a.kind]} · ${fdt(a.starts_at)}</span></div>`).join('')}</div>`:''}`;
@@ -510,7 +527,7 @@ async function vProg(){
   $('#cl').onclick=()=>$('#fc').classList.add('hide');
   $('#dl').onclick=async()=>{ if(await delAct(cur.id)) vProg(); };
   f.onsubmit=async e=>{ e.preventDefault(); await saveAct(f); vProg(); };
-  $('#main').onclick=e=>{ if(e.target.closest('a.ml')) return; const el=e.target.closest('[data-id]'); if(!el) return; e.preventDefault();
+  $('#main').onclick=e=>{ if(e.target.closest('a.ml')) return; const tg=e.target.closest('[data-ag]'); if(tg){ agDay=+tg.dataset.ag; document.querySelectorAll('.dtab').forEach(x=>x.classList.toggle('on',+x.dataset.ag===agDay)); document.querySelectorAll('.aglist').forEach(x=>x.classList.toggle('on',+x.dataset.agl===agDay)); return; } const el=e.target.closest('[data-id]'); if(!el) return; e.preventDefault();
     if(el.dataset.ro) return show(el.dataset.ro==='cena'?'cena':'barr');
     const a=acts.find(x=>x.id===el.dataset.id); if(a&&a.kind in EDIT) open(a); };
 }
