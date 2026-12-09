@@ -14,7 +14,7 @@
 <meta property="og:locale" content="es_ES">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Event","name":"Pirineos Canyon 2027","description":"Encuentro de barranquismo en el Pirineo aragonés.","startDate":"2027-06-11","endDate":"2027-06-13","eventStatus":"https://schema.org/EventScheduled","eventAttendanceMode":"https://schema.org/OfflineEventAttendanceMode","location":{"@type":"Place","name":"Boltaña","address":{"@type":"PostalAddress","addressLocality":"Boltaña","addressRegion":"Huesca","addressCountry":"ES"}},"image":["https://pirineoscanyon.com/logo-dark.png"],"url":"https://pirineoscanyon.com/","organizer":{"@type":"Organization","name":"Pirineos Canyon","url":"https://pirineoscanyon.com/"}}
+{"@context":"https://schema.org","@type":"Event","name":"Pirineos Canyon 2027","description":"Encuentro de barranquismo en el Pirineo aragonés.","startDate":"2027-06-11","endDate":"2027-06-13","eventStatus":"https://schema.org/EventScheduled","eventAttendanceMode":"https://schema.org/OfflineEventAttendanceMode","location":{"@type":"Place","name":"Boltaña","address":{"@type":"PostalAddress","addressLocality":"Boltaña","addressRegion":"Huesca","addressCountry":"ES"}},"image":["https://pirineoscanyon.com/logo-dark.png"],"url":"https://pirineoscanyon.com/","organizer":[{"@type":"Organization","name":"Club Atlético Sobrarbe (CAS)","url":"https://clubcas.com/"},{"@type":"Organization","name":"Club de Montaña Nabaín","url":"https://www.clubnabain.es/"}]}
 </script>
 <meta name="theme-color" content="#111111">
 <link rel="icon" href="logo.png">
@@ -71,6 +71,12 @@ body{font-family:Barlow,system-ui,sans-serif;color:var(--paper);background:var(-
 .datebtn .date{transition:transform .2s}.datebtn:hover .date{transform:translateX(4px)}
 .calmenu{position:absolute;left:0;top:100%;z-index:5;margin-top:6px;display:none;flex-direction:column;background:#0b0b0b;border:1px solid var(--line);border-radius:18px;padding:8px;min-width:260px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
 .calmenu.open{display:flex}
+.orgs{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:26px}
+.orgs-t{width:100%;font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.2em;text-transform:uppercase;font-size:.9rem;color:var(--mute);text-shadow:0 1px 8px #111}
+.org{background:var(--paper);border-radius:18px;padding:10px 16px;display:flex;align-items:center;transition:transform .2s,box-shadow .2s}
+.org img{height:92px;width:auto;display:block}
+.org:hover,.org:focus-visible{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.5);outline:none}
+.org:focus-visible{box-shadow:0 0 0 3px #5BAFD6}
 .calmenu a{color:#fff;text-decoration:none;padding:12px 16px;border-radius:12px;font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.1em;text-transform:uppercase;font-size:1.05rem}
 .calmenu a:hover,.calmenu a:focus-visible{background:var(--red);outline:none}
 </style>
@@ -83,6 +89,11 @@ body{font-family:Barlow,system-ui,sans-serif;color:var(--paper);background:var(-
     <div>
       <div class="loc"><a href="https://www.google.com/maps/search/?api=1&amp;query=Bolta%C3%B1a%2C+Huesca" target="_blank" rel="noopener" aria-label="Ver Boltaña en Google Maps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Boltaña · Huesca</a></div>
       <p>Encuentro de barranquismo en el Pirineo aragonés. Programa, barrancos e inscripciones, muy pronto.</p>
+      <div class="orgs">
+        <span class="orgs-t">Organizan</span>
+        <a class="org" href="https://clubcas.com/" target="_blank" rel="noopener" aria-label="Club Atlético Sobrarbe (CAS)"><img src="logo-cas.png" alt="Club Atlético Sobrarbe CAS" height="92"></a>
+        <a class="org" href="https://www.clubnabain.es/" target="_blank" rel="noopener" aria-label="Club de Montaña Nabaín"><img src="logo-nabain.png" alt="Club de Montaña Nabaín" height="92"></a>
+      </div>
     </div>
   </section>
   <section class="right" role="timer" aria-live="off" aria-label="Cuenta atrás hasta el 11 de junio de 2027">
