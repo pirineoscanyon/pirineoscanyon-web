@@ -62,7 +62,7 @@ main{flex:1;min-width:0;max-width:1120px;margin:0 auto;padding:26px 28px}
 .shirts .st tbody tr:hover{background:#fafafa}
 .plh{display:flex;align-items:center;gap:8px;margin:16px 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.04em}
 .plh:first-child{margin-top:4px}
-.pm{height:340px;border-radius:12px;border:1px solid var(--line);margin:10px 0 14px;z-index:0}
+.pm{margin:10px 0 14px;position:relative;z-index:0}
 .pin span{display:block;width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5);color:#fff;text-align:center;line-height:22px}
 .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;flex:none}
 .pl{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}.pl:first-child{border-top:0}
@@ -696,7 +696,7 @@ async function vDoor(acts,tabs,bindTabs,SHORT){
 
 
 /* ---------- mapa de lugares de interés ---------- */
-const CAT={sede:['Palacio de Congresos (sede)','#AA132E'],alojamiento:['Alojamiento','#8e3fa8'],comer:['Comer y beber','#e07a10'],super:['Supermercados','#3b8a3e'],carniceria:['Carnicería','#b23a3a'],panaderia:['Panaderías','#c28a1b'],gasolinera:['Gasolineras','#0e9aa7'],parking:['Parkings','#555555'],furgo:['Furgos y caravanas','#8a6a2a'],bano:['Baños públicos','#2b7ea6'],otro:['Otros','#6e6e73']};
+const CAT={sede:['Palacio de Congresos (sede)','#AA132E'],alojamiento:['Alojamiento','#8e3fa8'],comer:['Comer y beber','#e07a10'],super:['Supermercados','#3b8a3e'],panaderia:['Panaderías','#c28a1b'],gasolinera:['Gasolineras','#0e9aa7'],parking:['Parkings','#555555'],furgo:['Furgos y caravanas','#8a6a2a'],bano:['Baños públicos','#2b7ea6'],otro:['Otros','#6e6e73']};
 let mapF='all', mapLeaflet=null;
 const loadLeaflet=()=>mapLeaflet||(mapLeaflet=new Promise((ok,ko)=>{ if(window.L) return ok();
   const l=document.createElement('link'); l.rel='stylesheet'; l.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css'; document.head.appendChild(l);
@@ -743,7 +743,7 @@ async function vMapa(){
     const pe=t.closest('[data-pe]'); if(pe) return open(rows.find(x=>x.id===pe.dataset.pe));
     const pv=t.closest('[data-pv]'); if(pv){ const p=rows.find(x=>x.id===pv.dataset.pv); try{ await run(sb.from('places').update({visible:!p.visible}).eq('id',p.id)); vMapa(); }catch{} return; }
     if(t.closest('#pubs')){ if(!confirm('¿Publicar '+hidden+' puntos ocultos?')) return; try{ await run(sb.from('places').update({visible:true}).in('id',shown.filter(p=>!p.visible).map(p=>p.id))); toast('Publicados'); vMapa(); }catch{} } };
-  try{ if(!window.PCMap) await new Promise((ok,ko)=>{ const sc=document.createElement('script'); sc.src='/pcmapa.js?v=3'; sc.onload=ok; sc.onerror=ko; document.head.appendChild(sc); });
+  try{ if(!window.PCMap) await new Promise((ok,ko)=>{ const sc=document.createElement('script'); sc.src='/pcmapa.js?v=4'; sc.onload=ok; sc.onerror=ko; document.head.appendChild(sc); });
     const pm=await PCMap.mount($('#pm'),shown,{admin:true,onPick:p=>open(rows.find(x=>x.id===p.id)),onMapClick:(ll,m)=>{ if($('#fc').classList.contains('hide')) return; f.lat.value=ll.lat.toFixed(6); f.lng.value=ll.lng.toFixed(6); if(tmp) tmp.remove(); tmp=L.circleMarker(ll,{radius:9,color:'#AA132E',weight:3}).addTo(m); map=m; }});
     map=pm.map;
   }catch{ $('#pm').innerHTML='<div class="mut" style="padding:20px">No se ha podido cargar el mapa.</div>'; }
