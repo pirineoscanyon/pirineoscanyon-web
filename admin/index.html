@@ -199,13 +199,15 @@ a.b.wa{background:#25D366;border-color:#25D366;color:#fff;text-decoration:none;d
 a.b.sm{padding:3px 9px;font-size:13px;border-radius:8px}
 .stats.ci .stat{background:#eef6fb;border-color:#bcdcee;border-left:4px solid #2b7ea6}
 .stats.ci .stat b{color:#14506f}
+.stats.ci .stat.bag{background:#fff4dc;border-color:#f0c869;border-left:4px solid #d98a00}
+.stats.ci .stat.bag b{color:#8a5300}
 .stats.insc .stat{border-left:4px solid var(--red)}
 .stats.insc .stat.soft{border-left:4px solid #c7c7cc;background:#fafafa}
 details.manual{box-shadow:none;background:#fafafa}
 details.manual summary{cursor:pointer;font-weight:600;color:#444}
 details.addman{border:1.5px solid var(--red,#c8102e);border-left-width:5px;background:#fff}
 details.addman summary{cursor:pointer;font-weight:700;color:var(--red,#c8102e);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-details.addman .plus{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--red,#c8102e);color:#fff;align-items:center;justify-content:center;font-size:16px;line-height:1}
+details.addman .plus{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--red,#c8102e);color:#fff;align-items:center;justify-content:center;flex:none}
 select.kind{font-size:13px;padding:4px 6px;border-radius:8px}
 .seg{display:inline-flex;background:#eeeef1;border-radius:10px;padding:3px;margin:10px 0 16px}
 .seg button{border:0;background:none;padding:7px 18px;border-radius:8px;font:inherit;cursor:pointer;color:#555}
@@ -388,7 +390,7 @@ async function vPart(){
     <div class="stat"><b>${rows.length}</b>Esperados</div>
     <div class="stat"><b>${done}</b>Han llegado</div>
     <div class="stat"><b>${rows.length-done}</b>Faltan por llegar</div>
-    <div class="stat"><b>${rows.filter(r=>r.bag_given).length}</b>Bolsas entregadas</div>
+    <div class="stat bag"><b>${rows.filter(r=>r.bag_given).length}</b>Bolsas entregadas</div>
   </div>
   <div class="card"><h2>Check-in rápido</h2>
     <div class="row"><input id="qc" inputmode="numeric" autocomplete="off" placeholder="Código del participante (o escanea su QR)" style="flex:1;min-width:220px"><button class="b red" id="qcb">Hacer check-in</button><button class="b ghost" id="qrb" type="button">Escanear QR</button></div>
@@ -414,7 +416,7 @@ async function vPart(){
     <div class="stat soft"><b>${all.filter(r=>r.kind==='invitado').length}</b>Invitados</div>
   </div>
 
-  <details class="card addman"><summary><span class="plus">+</span> Añadir persona a mano <span class="mut">· invitaciones, colaboradores o plazas extra</span></summary>
+  <details class="card addman"><summary><span class="plus"><svg viewBox="0 0 12 12" width="12" height="12"><path d="M6 1v10M1 6h10" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span> Añadir persona a mano <span class="mut">· invitaciones, colaboradores o plazas extra</span></summary>
     <form id="np" class="row" style="margin-top:12px">
       <input name="full_name" required placeholder="Nombre y apellidos" style="flex:2;min-width:200px">
       <input name="email" type="email" required placeholder="Correo de inscripción" style="flex:2;min-width:200px">
