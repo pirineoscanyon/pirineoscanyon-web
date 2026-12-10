@@ -91,7 +91,7 @@ async function mount(root, places, opts){
       sat=L.tileLayer(E+'World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:A});
   claro.addTo(map);
   var ctl=L.control.layers({'Claro':claro,'Calles':calles,'Satélite':sat},null,{position:'topright'}).addTo(map);
-  PCMap._art(map,ctl,claro);
+  try{PCMap._art(map,ctl,claro)}catch(e){console.warn(e)}
   const layers={}, on=new Set(Object.keys(CAT));
   const pop=p=>`<div class="pcm-pp"><div class="h" style="background:${CAT[p.category][1]}">${CAT[p.category][0]}${p.visible===false?' · oculto':''}</div><div class="b"><b class="n">${esc(p.name)}</b>${p.description?`<p>${esc(p.description)}</p>`:''}${p.phone?`<a class="l" href="tel:${esc(String(p.phone).replace(/\s/g,''))}">${esc(p.phone)}</a>`:''}${safe(p.url)?`<a class="l" href="${esc(safe(p.url))}" target="_blank" rel="noopener">Más información</a>`:''}<div class="acts"><a class="go" href="${dir(p)}" target="_blank" rel="noopener">Cómo llegar</a><a class="gv" href="${view(p)}" target="_blank" rel="noopener">Ver en Google Maps</a></div></div></div>`;
   const mk=p=>{ const sz=p.category==='sede'?44:30, off=p.visible===false;
@@ -114,6 +114,7 @@ async function mount(root, places, opts){
 window.PCMap={mount,CAT,dir,view,esc};
   /* ===== Mapa ilustrado (datos OpenStreetMap guardados en Supabase: map_art) ===== */
   (function(){
+    var ArtC=null;function mk(){ if(ArtC) return ArtC;
     var C={land:'#d6e8a8',wood:'#a9d683',wood2:'#c3e08f',woodE:'#7fb85e',water:'#5bb4d8',waterE:'#a7dcee',roadE:'#c9a468',road:'#fff3cf',track:'#f1dca4'};
     var CR=L.CRS.EPSG3857;
     function rnd(a,b,c){var h=(a*374761393+b*668265263+c*2147483647)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296}
@@ -154,8 +155,9 @@ window.PCMap={mount,CAT,dir,view,esc};
         if(z>=14){var w=Math.max(3,3.6*k);P.bl.filter(function(b){return b[0]>ox-M&&b[0]<ox+S+M&&b[1]>oy-M&&b[1]<oy+S+M}).sort(function(a,b){return a[1]-b[1]}).forEach(function(b){var x=b[0]-ox,y=b[1]-oy;g.fillStyle='rgba(80,60,40,.2)';g.fillRect(x-w*.5+w*.2,y-w*.1+w*.2,w,w*.6);g.fillStyle='#fbf0da';g.fillRect(x-w*.5,y-w*.1,w,w*.6);g.strokeStyle='#a98456';g.lineWidth=.7;g.strokeRect(x-w*.5,y-w*.1,w,w*.6);g.fillStyle='#cf5b3c';g.beginPath();g.moveTo(x-w*.62,y-w*.1);g.lineTo(x,y-w*.65);g.lineTo(x+w*.62,y-w*.1);g.closePath();g.fill()})}
         return cv}
     });
+    ArtC=Art;return ArtC}
     PCMap._art=function(map,ctl,fallback){
-      try{var tk=JSON.parse(localStorage.getItem('sb-ckbxfcnmcbplngawqlnr-auth-token')||'null');if(!tk||!tk.access_token)return;
+      try{var Art=mk();var tk=JSON.parse(localStorage.getItem('sb-ckbxfcnmcbplngawqlnr-auth-token')||'null');if(!tk||!tk.access_token)return;
         fetch('https://ckbxfcnmcbplngawqlnr.supabase.co/rest/v1/map_art?id=eq.boltana&select=data',{headers:{apikey:'sb_publishable_32IfkuMvhWYIlxnhf_fyxA_pxWaMjFs',Authorization:'Bearer '+tk.access_token}}).then(function(r){return r.ok?r.json():[]}).then(function(a){
           if(!a||!a[0])return;var art=new Art(a[0].data,{tileSize:256,maxZoom:19,attribution:'Dibujo con datos © OpenStreetMap'});
           ctl.addBaseLayer(art,'Dibujo');if(map.hasLayer(fallback))map.removeLayer(fallback);art.addTo(map)}).catch(function(){})}catch(e){}
