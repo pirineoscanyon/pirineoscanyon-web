@@ -205,6 +205,11 @@ a.b.sm{padding:3px 9px;font-size:13px;border-radius:8px}
 .stats.ci .stat.bag{background:#fff4dc;border-color:#f0c869;border-left:4px solid #d98a00}
 .stats.ci .stat.bag b{color:#8a5300}
 .stats.insc .stat{border-left:4px solid var(--red)}
+.stats.insc{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}
+.stats.insc .stat{min-width:0}
+.stats.insc .stat.cap{grid-column:span 2;background:#fff7f8;border-color:#e9b9c1}
+.stats.insc .stat.cap .bar{height:6px;border-radius:3px;background:#eee;margin-top:6px;overflow:hidden}
+.stats.insc .stat.cap .bar i{display:block;height:100%;background:var(--red)}
 .stats.insc .stat.soft{border-left:4px solid #c7c7cc;background:#fafafa}
 details.manual{box-shadow:none;background:#fafafa}
 details.manual summary{cursor:pointer;font-weight:600;color:#444}
@@ -414,7 +419,7 @@ async function vPart(){
     <div class="stat"><b>${c('pendiente')}</b>Pendientes de pago</div>
     <div class="stat"><b>${c('pagado')}</b>Pagadas</div>
     <div class="stat"><b>${c('aceptado')}</b>Aceptadas</div>
-    <div class="stat"><b>${Math.max(0,PLAZAS-c('aceptado'))}</b>Plazas libres <span class="mut">de ${PLAZAS} · ${Math.round(100*c('aceptado')/PLAZAS)}% ocupado</span></div>
+    <div class="stat cap"><b>${Math.max(0,PLAZAS-c('aceptado'))}</b>Plazas libres <span class="mut">de ${PLAZAS} · ${Math.round(100*c('aceptado')/PLAZAS)}% ocupado</span><div class="bar"><i style="width:${Math.min(100,100*c('aceptado')/PLAZAS)}%"></i></div></div>
     <div class="stat"><b>${c('rechazado')}</b>Rechazadas</div>
     <div class="stat soft"><b>${all.filter(r=>r.kind==='colaborador').length}</b>Colaboradores</div>
     <div class="stat soft"><b>${all.filter(r=>r.kind==='invitado').length}</b>Invitados</div>
@@ -932,7 +937,7 @@ async function vBarr(){
     <div class="bgrid">${list.map(a=>{ const i=a.info||{}, col=gradeColor(a.grade), t=stOf(a), pct=a.capacity?Math.min(100,Math.round(t.n*100/a.capacity)):0, full=a.capacity&&t.n>=a.capacity;
       return `<div class="bc${col===ROMAN.I?' lt':''}" data-s="${a.id}" style="--gc:${col}"><div class="bc-h"><b>${esc(a.title)}</b>${a.grade?`<span>${esc(a.grade)}</span>`:''}</div>
       <div class="bc-sub">${esc(i.poblacion||a.place||'')}${a.visible?'':' · oculto'}</div>
-      <div class="bc-time">${slotsAll().length?`<b>${rangeTxt()}</b>entradas<small>${a.capacity?a.capacity+' plazas por turno':'Sin cupo definido'}</small>`:'<span class="mut">Sin turnos todavía</span>'}</div>
+      <div class="bc-time">${slotsAll().length?`<b>${rangeTxt()}</b> entradas<small>${a.capacity?a.capacity+' plazas por turno':'Sin cupo definido'}</small>`:'<span class="mut">Sin turnos todavía</span>'}</div>
       <div class="bc-p"><div><b>${t.n}</b>${tot(a)?' / '+tot(a):''} <span>personas</span></div>${tot(a)?`<div class="bar${t.n>=tot(a)?' full':''}"><i style="width:${Math.min(100,Math.round(t.n*100/tot(a)))}%"></i></div>`:''}</div>
       <div class="bc-f">${[a.duration_min&&fmtDur(a.duration_min),(i.rapeles&&i.rapeles.length)&&i.rapeles.length+' rápeles',t.g&&t.g+' grupos'].filter(Boolean).join(' · ')}</div></div>`; }).join('')||'<div class="card mut">Ningún barranco con ese filtro.</div>'}</div>`;
     const qi=$('#bq'); qi.oninput=()=>{ barrQ=qi.value; const pos=qi.selectionStart; drawList(); const n=$('#bq'); n.focus(); n.setSelectionRange(pos,pos); };
