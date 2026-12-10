@@ -308,7 +308,6 @@ select.kind{font-size:13px;padding:4px 6px;border-radius:8px}
       <button data-t="act">Actividades</button>
       <button data-t="cena">Cena</button>
       <button data-t="mapa">Mapa</button>
-      <button data-t="marc">Marcas</button>
       <button data-t="log">Historial</button>
     </nav>
     <div class="sfoot"><span class="who" id="who"></span><button class="b ghost sm" id="out">Salir</button></div>
@@ -324,7 +323,6 @@ select.kind{font-size:13px;padding:4px 6px;border-radius:8px}
 </nav>
 <div id="more"><div class="sheet">
   <button data-t="prog"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg> Programa</button>
-  <button data-t="marc"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5 5.5 5h13L20 9.5"/><path d="M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/><path d="M5.5 12.5V19h13v-6.5"/></svg> Marcas</button>
   <button data-t="mapa"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></svg> Mapa</button>
   <button data-t="cena"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2.2 1.5-3 4-3 7h3"/></svg> Cena / comensales</button>
   <button data-t="log"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg> Historial</button>
@@ -378,58 +376,9 @@ $('#nav').onclick = e => { const b=e.target.closest('button'); if(b) show(b.data
 $('#tabbar').onclick = e => { const b=e.target.closest('button'); if(!b) return; if(b.id==='moreb'){ $('#more').classList.add('open'); return; } show(b.dataset.t); };
 $('#more').onclick = e => { const b=e.target.closest('button'); $('#more').classList.remove('open'); if(b&&b.id==='out2'){ $('#out').click(); } else if(b&&b.dataset.t) show(b.dataset.t); };
 function show(t){
-  clearInterval(live); tab=t; document.querySelectorAll('#nav button,#tabbar button[data-t],#more button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); { const mb=$('#moreb'); if(mb) mb.classList.toggle('on',['prog','mapa','marc','cena','log'].includes(t)); window.scrollTo(0,0); }
-  ({part:vPart,ci:vPart,prog:vProg,barr:()=>barrMode==='seg'?vDonde():vBarr(),act:vAct,mapa:vMapa,marc:vMarc,cena:vCena,log:vLog})[t]();
+  clearInterval(live); tab=t; document.querySelectorAll('#nav button,#tabbar button[data-t],#more button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); { const mb=$('#moreb'); if(mb) mb.classList.toggle('on',['prog','mapa','cena','log'].includes(t)); window.scrollTo(0,0); }
+  ({part:vPart,ci:vPart,prog:vProg,barr:()=>barrMode==='seg'?vDonde():vBarr(),act:vAct,mapa:vMapa,cena:vCena,log:vLog})[t]();
   if(t==='barr'&&barrMode==='seg') live=setInterval(()=>{ if(tab==='barr' && barrMode==='seg' && !document.hidden) vDonde(); },30000);
-}
-
-/* ---------- marcas y colaboradores ---------- */
-const BK={marca:'Marca',colaborador:'Colaborador',patrocinador:'Patrocinador'};
-async function vMarc(){
-  const [brands,reps]=await Promise.all([run(sb.from('brands').select('*').order('name')),run(sb.from('participants').select('id,full_name,code,brand_id,status').not('brand_id','is',null))]);
-  const rb={}; reps.forEach(r=>(rb[r.brand_id]=rb[r.brand_id]||[]).push(r));
-  const st=k=>brands.filter(b=>b.kind===k).length;
-  $('#main').innerHTML=`<div class="row" style="margin:0"><h2 style="margin:0">Marcas y colaboradores</h2><button class="b red" id="newb" style="margin-left:auto">+ Nueva</button></div>
-  <div class="mut" style="margin-bottom:10px">Entidades con presencia en el evento: su stand, sus representantes (que entran como participantes con la marca) y si participan en el sorteo.</div>
-  <div class="stats"><div class="stat"><b>${brands.length}</b>Total</div><div class="stat"><b>${st('marca')}</b>Marcas</div><div class="stat"><b>${st('colaborador')}</b>Colaboradores</div><div class="stat"><b>${st('patrocinador')}</b>Patrocinadores</div></div>
-  <div class="card hide" id="fc"><h2 id="ft">Nueva marca</h2>
-    <form id="bf"><input type="hidden" name="id">
-      <div class="grid">
-        <label>Nombre<input name="name" required></label>
-        <label>Tipo<select name="kind">${Object.entries(BK).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
-        <label>Stand<input name="stand" placeholder="Ej. Stand 3"></label>
-        <label>Ubicación / notas del stand<input name="stand_notes" placeholder="Ej. Plaza del Palacio, junto a la entrada"></label>
-        <label>Web<input name="web" type="url" placeholder="https://…"></label>
-        <label>Instagram<input name="instagram" placeholder="@usuario"></label>
-        <label>Persona de contacto<input name="contact_name"></label>
-        <label>Correo de contacto<input name="contact_email" type="email"></label>
-        <label>Teléfono<input name="contact_phone"></label>
-        <label>Participa en el sorteo<select name="in_draw"><option value="true">Sí</option><option value="false">No</option></select></label>
-      </div>
-      <label class="ta">Notas internas<textarea name="notes" rows="2"></textarea></label>
-      <div id="repbox" class="hide" style="margin-top:12px"><b>Representantes</b>
-        <div id="replist" class="mut" style="margin:6px 0"></div>
-        <div class="row"><input id="repcode" inputmode="numeric" maxlength="3" placeholder="Código del participante" style="max-width:200px"><button type="button" class="b ghost" id="repadd">Añadir representante</button></div>
-        <div class="mut" style="margin-top:4px">El representante tiene que estar ya en Inscripciones (como colaborador o invitado). Se identifica por su código.</div>
-      </div>
-      <div class="row" style="margin-top:12px"><button class="b red">Guardar</button><button type="button" class="b ghost" id="cl">Cancelar</button><button type="button" class="b ghost hide" id="dl">Borrar</button></div>
-    </form></div>
-  <div id="blist">${brands.length?brands.map(b=>{const r=rb[b.id]||[];return `<div class="card" data-ed="${b.id}" style="cursor:pointer;margin-bottom:8px"><div class="row" style="margin:0"><b>${esc(b.name)}</b> <span class="tag">${BK[b.kind]||b.kind}</span>${b.in_draw?'':'<span class="tag">Fuera del sorteo</span>'}<span style="margin-left:auto" class="mut">${b.stand?esc(b.stand):'Sin stand'}</span></div><div class="mut">${b.stand_notes?esc(b.stand_notes)+' · ':''}${r.length} representante${r.length===1?'':'s'}${r.length?': '+r.map(x=>esc(x.full_name)).join(', '):''}</div></div>`}).join(''):'<div class="mut">Todavía no hay marcas ni colaboradores. Pulsa «+ Nueva».</div>'}</div>`;
-  const f=$('#bf'); let cur=null;
-  const paintReps=()=>{ const r=cur?(rb[cur.id]||[]):[]; $('#replist').innerHTML=r.length?r.map(x=>`<span class="tag" style="margin:0 6px 6px 0">${String(x.code||'').padStart(3,'0')} · ${esc(x.full_name)} <a href="#" data-rm="${x.id}" style="margin-left:4px">✕</a></span>`).join(''):'Sin representantes todavía.'; };
-  const open=b=>{ cur=b; $('#fc').classList.remove('hide'); f.reset(); f.id.value=''; $('#dl').classList.toggle('hide',!b); $('#repbox').classList.toggle('hide',!b); $('#ft').textContent=b?'Editar':'Nueva marca';
-    if(b){ for(const el of f.elements){ if(!el.name) continue; const v=b[el.name]; el.value=(el.name==='in_draw')?String(b.in_draw):(v??''); } paintReps(); } else f.in_draw.value='true';
-    $('#fc').scrollIntoView({behavior:'smooth',block:'start'}); };
-  $('#newb').onclick=()=>open(null);
-  $('#cl').onclick=()=>$('#fc').classList.add('hide');
-  $('#blist').onclick=e=>{ const el=e.target.closest('[data-ed]'); if(el) open(brands.find(x=>x.id===el.dataset.ed)); };
-  f.onsubmit=async e=>{ e.preventDefault(); const o={}; for(const el of f.elements){ if(!el.name||el.name==='id') continue; let v=el.value.trim(); if(el.name==='in_draw') v=(v==='true'); else if(v==='') v=null; o[el.name]=v; }
-    try{ await run(f.id.value?sb.from('brands').update(o).eq('id',f.id.value):sb.from('brands').insert(o)); toast('Guardado'); vMarc(); }catch{} };
-  $('#dl').onclick=async()=>{ if(!cur||!confirm('¿Borrar «'+cur.name+'»? Sus representantes siguen como participantes, solo pierden la marca.')) return; try{ await run(sb.from('brands').delete().eq('id',cur.id)); toast('Borrado'); vMarc(); }catch{} };
-  $('#repadd').onclick=async()=>{ if(!cur) return; const c=parseInt($('#repcode').value,10); if(!c) return toast('Escribe el código (número)',true);
-    try{ const p=await run(sb.from('participants').select('id,full_name,code,status,brand_id').eq('code',c).maybeSingle()); if(!p) return toast('No existe el código '+c,true); if(p.brand_id&&p.brand_id!==cur.id) return toast(p.full_name+' ya es representante de otra marca',true);
-      await run(sb.from('participants').update({brand_id:cur.id}).eq('id',p.id)); toast(p.full_name+' añadido'); const id=cur.id; await vMarc(); open((await run(sb.from('brands').select('*').eq('id',id).maybeSingle()))); }catch{} };
-  $('#replist').onclick=async e=>{ const a=e.target.closest('[data-rm]'); if(!a) return; e.preventDefault(); try{ await run(sb.from('participants').update({brand_id:null}).eq('id',a.dataset.rm)); toast('Quitado'); const id=cur.id; await vMarc(); open((await run(sb.from('brands').select('*').eq('id',id).maybeSingle()))); }catch{} };
 }
 
 /* ---------- participantes ---------- */
@@ -482,6 +431,8 @@ async function vPart(){
       <input name="email" type="email" required placeholder="Correo de inscripción" style="flex:2;min-width:200px">
       <input name="phone" placeholder="Teléfono" style="flex:1;min-width:120px">
       <select name="kind"><option value="participante">Participante (paga)</option><option value="colaborador">Colaborador (no paga)</option><option value="invitado">Invitado (no paga)</option></select>
+      <input name="company" placeholder="Marca / empresa (colaborador)" style="flex:2;min-width:180px">
+      <input name="stand" placeholder="Stand" style="flex:1;min-width:100px">
       <select name="shirt_cut"><option value="">Corte</option><option value="hombre">Hombre</option><option value="mujer">Mujer</option></select>
       <select name="shirt_size"><option value="">Talla camiseta</option>${SIZES.map(z=>`<option>${z}</option>`).join('')}</select>
       <button class="b red">Añadir</button>
@@ -503,7 +454,7 @@ async function vPart(){
     ${SIZES.map(z=>`<tr><td>${z}</td><td>${cell(n('hombre',z))}</td><td>${cell(n('mujer',z))}</td><td><b>${n('hombre',z)+n('mujer',z)||'·'}</b></td></tr>`).join('')}
     <tr class="tot"><td>Total</td><td>${SIZES.reduce((t,z)=>t+n('hombre',z),0)}</td><td>${SIZES.reduce((t,z)=>t+n('mujer',z),0)}</td><td>${ac.length-sin}</td></tr></tbody></table>
     ${sin?`<div class="mut" style="margin-top:8px">${sin} sin corte o talla indicados todavía.</div>`:''}</div></details>`; })()}`;
-  const who = r => `<span class="av">${initials(r.full_name)}</span><span style="display:inline-block;vertical-align:middle">${esc(r.full_name)}<div class="mut">${esc(r.phone||'')}</div></span>`;
+  const who = r => `<span class="av">${initials(r.full_name)}</span><span style="display:inline-block;vertical-align:middle">${esc(r.full_name)}<div class="mut">${esc(r.phone||'')}</div>${(!CI&&r.kind==='colaborador')?`<div style="display:flex;gap:6px;margin-top:4px"><input data-co="${r.id}" value="${esc(r.company||'')}" placeholder="Marca / empresa" style="width:150px;font-size:12px;padding:4px 6px"><input data-sx="${r.id}" value="${esc(r.stand||'')}" placeholder="Stand" style="width:90px;font-size:12px;padding:4px 6px"></div>`:''}</span>`;
   const draw = () => {
     const q = $('#q').value.toLowerCase(), s = $('#sf').value, kf = $('#kf')?$('#kf').value:'';
     const list = rows.filter(r => (!kf||r.kind===kf) && (!s || (CI ? (s==='falta'?!r.checked_in_at:!!r.checked_in_at) : r.status===s)) && (!q || (r.full_name+' '+r.email+' '+(r.code?pad(r.code):'')).toLowerCase().includes(q)));
@@ -523,6 +474,8 @@ async function vPart(){
   };
   draw(); $('#q').oninput=draw; $('#sf').onchange=draw;
   $('#pt').onchange = async e => {
+    const co=e.target.closest('input[data-co]'); if(co){ try{ await run(sb.from('participants').update({company:co.value.trim()||null}).eq('id',co.dataset.co)); toast('Marca guardada'); }catch{} return; }
+    const sx=e.target.closest('input[data-sx]'); if(sx){ try{ await run(sb.from('participants').update({stand:sx.value.trim()||null}).eq('id',sx.dataset.sx)); toast('Stand guardado'); }catch{} return; }
     const cu=e.target.closest('select[data-cid]');
     if(cu){ try{ await run(sb.from('participants').update({shirt_cut:cu.value||null}).eq('id',cu.dataset.cid)); toast('Corte guardado'); }catch{} return; }
     const z=e.target.closest('select[data-sid]');
@@ -554,11 +507,11 @@ async function vPart(){
   } else {
     $('#np').onsubmit = async e => {
       e.preventDefault(); const f=new FormData(e.target);
-      await run(sb.from('participants').insert({full_name:f.get('full_name').trim(),email:f.get('email').trim(),phone:f.get('phone').trim()||null,kind:f.get('kind'),shirt_size:f.get('shirt_size')||null,shirt_cut:f.get('shirt_cut')||null}));
+      await run(sb.from('participants').insert({full_name:f.get('full_name').trim(),email:f.get('email').trim(),phone:f.get('phone').trim()||null,kind:f.get('kind'),shirt_size:f.get('shirt_size')||null,shirt_cut:f.get('shirt_cut')||null,company:(f.get('company')||'').trim()||null,stand:(f.get('stand')||'').trim()||null}));
       toast('Participante añadido'); show(tab);
     };
   }
-  $('#exp').onclick = () => csv([['Código','Nombre','Correo','Teléfono','Tipo','Corte','Talla','Estado','Check-in','Bolsa entregada'],...rows.map(r=>[r.code?pad(r.code):'',r.full_name,r.email,r.phone,PK[r.kind],r.shirt_cut,r.shirt_size,r.status,r.checked_in_at?new Date(r.checked_in_at).toLocaleString('es-ES'):'',r.bag_given?'Sí':'No'])],CI?'checkin.csv':'inscripciones.csv');
+  $('#exp').onclick = () => csv([['Código','Nombre','Correo','Teléfono','Tipo','Marca/empresa','Stand','Corte','Talla','Estado','Check-in','Bolsa entregada'],...rows.map(r=>[r.code?pad(r.code):'',r.full_name,r.email,r.phone,PK[r.kind],r.company,r.stand,r.shirt_cut,r.shirt_size,r.status,r.checked_in_at?new Date(r.checked_in_at).toLocaleString('es-ES'):'',r.bag_given?'Sí':'No'])],CI?'checkin.csv':'inscripciones.csv');
 }
 
 /* ---------- utilidades de actividades ---------- */
@@ -753,9 +706,9 @@ async function vDoor(acts,tabs,bindTabs,SHORT){
 
 
 /* ---------- mapa de lugares de interés ---------- */
-const CIP={'pabellon': '<path d="M3 20V10l9-6 9 6v10M3 20h18M8 20v-6h8v6M3 10h18"/>', 'sede': '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>', 'alojamiento': '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', 'comer': '<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"/>', 'super': '<path d="M3 4h3l2 11h10l2-8H7M9 20h.01M17 20h.01"/>', 'panaderia': '<path d="M4 12a8 5 0 0 1 16 0v6H4z"/>', 'gasolinera': '<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M2 21h14M6.5 7h5v4h-5zM14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8.5L18.5 6"/>', 'parking': '<text x="12" y="17" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" stroke="none" font-family="Arial">P</text>', 'furgo': '<path d="M2 7h12v9H2zM14 10h5l3 3v3h-8M6 18h.01M18 18h.01"/>', 'bano': '<text x="12" y="16" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" stroke="none" font-family="Arial">WC</text>'};const CI=k=>`<svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round">${CIP[k]||''}</svg>`;
+const CIP={'stand': '<path d="M4 9.5 5.5 5h13L20 9.5"/><path d="M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/><path d="M5.5 12.5V19h13v-6.5"/>', 'pabellon': '<path d="M3 20V10l9-6 9 6v10M3 20h18M8 20v-6h8v6M3 10h18"/>', 'sede': '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>', 'alojamiento': '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', 'comer': '<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"/>', 'super': '<path d="M3 4h3l2 11h10l2-8H7M9 20h.01M17 20h.01"/>', 'panaderia': '<path d="M4 12a8 5 0 0 1 16 0v6H4z"/>', 'gasolinera': '<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M2 21h14M6.5 7h5v4h-5zM14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8.5L18.5 6"/>', 'parking': '<text x="12" y="17" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" stroke="none" font-family="Arial">P</text>', 'furgo': '<path d="M2 7h12v9H2zM14 10h5l3 3v3h-8M6 18h.01M18 18h.01"/>', 'bano': '<text x="12" y="16" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" stroke="none" font-family="Arial">WC</text>'};const CI=k=>`<svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round">${CIP[k]||''}</svg>`;
 var PLAZAS=300; /* provisional: por cerrar */
-const CAT={sede:['Palacio de Congresos (sede)','#AA132E'],alojamiento:['Alojamiento','#8e3fa8'],comer:['Comer y beber','#e07a10'],super:['Supermercados','#3b8a3e'],panaderia:['Panaderías','#c28a1b'],gasolinera:['Gasolineras','#111111'],parking:['Parkings','#555555'],furgo:['Furgos y caravanas','#8a6a2a'],pabellon:['Pabellón','#c2410c'],bano:['Baños públicos','#2b7ea6']};
+const CAT={sede:['Palacio de Congresos (sede)','#AA132E'],alojamiento:['Alojamiento','#8e3fa8'],comer:['Comer y beber','#e07a10'],super:['Supermercados','#3b8a3e'],panaderia:['Panaderías','#c28a1b'],gasolinera:['Gasolineras','#111111'],parking:['Parkings','#555555'],furgo:['Furgos y caravanas','#8a6a2a'],pabellon:['Pabellón','#c2410c'],stand:['Stands','#0f766e'],bano:['Baños públicos','#2b7ea6']};
 let mapF='all', mapLeaflet=null;
 const loadLeaflet=()=>mapLeaflet||(mapLeaflet=new Promise((ok,ko)=>{ if(window.L) return ok();
   const l=document.createElement('link'); l.rel='stylesheet'; l.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css'; document.head.appendChild(l);
@@ -802,7 +755,7 @@ async function vMapa(){
     const pe=t.closest('[data-pe]'); if(pe) return open(rows.find(x=>x.id===pe.dataset.pe));
     const pv=t.closest('[data-pv]'); if(pv){ const p=rows.find(x=>x.id===pv.dataset.pv); try{ await run(sb.from('places').update({visible:!p.visible}).eq('id',p.id)); vMapa(); }catch{} return; }
     if(t.closest('#pubs')){ if(!confirm('¿Publicar '+hidden+' puntos ocultos?')) return; try{ await run(sb.from('places').update({visible:true}).in('id',shown.filter(p=>!p.visible).map(p=>p.id))); toast('Publicados'); vMapa(); }catch{} } };
-  try{ if(!window.PCMap) await new Promise((ok,ko)=>{ const sc=document.createElement('script'); sc.src='/pcmapa.js?v=25'; sc.onload=ok; sc.onerror=ko; document.head.appendChild(sc); });
+  try{ if(!window.PCMap) await new Promise((ok,ko)=>{ const sc=document.createElement('script'); sc.src='/pcmapa.js?v=26'; sc.onload=ok; sc.onerror=ko; document.head.appendChild(sc); });
     const pm=await PCMap.mount($('#pm'),shown,{admin:true,onPick:p=>open(rows.find(x=>x.id===p.id)),onMapClick:(ll,m)=>{ if($('#fc').classList.contains('hide')) return; f.lat.value=ll.lat.toFixed(6); f.lng.value=ll.lng.toFixed(6); if(tmp) tmp.remove(); tmp=L.circleMarker(ll,{radius:9,color:'#AA132E',weight:3}).addTo(m); map=m; }});
     map=pm.map;
     let hl=null;
@@ -1016,7 +969,7 @@ let cenaF='all', cenaTab='rec', cenaLast='', cenaWin=[], cenaDrawn=null;
 async function vCena(){
   const acts = await run(sb.from('activities').select('*').eq('kind','cena').order('starts_at'));
   const a = acts[0];
-  const P = await run(sb.from('participants').select('id,full_name,code,status,kind,menu,gluten_free,allergies,cena,brand_id,brand:brands(in_draw)').order('full_name'));
+  const P = await run(sb.from('participants').select('id,full_name,code,status,kind,menu,gluten_free,allergies,cena').order('full_name'));
   const ck = a ? await run(sb.from('checkins').select('participant_id,at').eq('activity_id',a.id)) : [];
   const gan = a ? await run(sb.from('sorteo_ganadores').select('participant_id,prize').eq('activity_id',a.id).order('created_at')) : [];
   cenaWin = gan.map(g=>g.participant_id); gan.forEach(g=>{ const q=P.find(p=>p.id===g.participant_id); if(q) q._prize=g.prize; });
@@ -1063,7 +1016,7 @@ async function vCena(){
   } else {
     const dentro=com.filter(x=>came.has(x.id)), faltan=com.filter(x=>!came.has(x.id));
     const extra=[];
-    const pool=dentro.filter(x=>!cenaWin.includes(x.id)&&!(x.brand&&x.brand.in_draw===false));
+    const pool=dentro.filter(x=>!cenaWin.includes(x.id));
     body=!a?'':`
     <div class="stats ci"><div class="stat"><b>${com.length}</b>Comensales</div><div class="stat"><b>${dentro.length}</b>Han entrado</div><div class="stat"><b>${faltan.length}</b>Faltan por entrar</div>${extra.length?`<div class="stat bag"><b>${extra.length}</b>Sin reserva de cena</div>`:''}</div>
     <div class="card"><h2>Puerta de la cena</h2>
