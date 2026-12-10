@@ -2,20 +2,23 @@
 (function(){
 const CAT={
   sede:['Palacio de Congresos','#AA132E','<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'],
-  bano:['Baños públicos','#2b7ea6','<text x="12" y="16" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" stroke="none" font-family="Arial">WC</text>'],
-  parking:['Parkings','#4a5568','<text x="12" y="17" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" stroke="none" font-family="Arial">P</text>'],
-  furgo:['Furgos y caravanas','#8a6a2a','<path d="M2 7h12v9H2zM14 10h5l3 3v3h-8M6 18h.01M18 18h.01"/>'],
   alojamiento:['Alojamiento','#8e3fa8','<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],
   comer:['Comer y beber','#e07a10','<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"/>'],
-  gasolinera:['Gasolineras','#0e9aa7','<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>'],
   super:['Supermercados','#3b8a3e','<path d="M3 4h3l2 11h10l2-8H7M9 20h.01M17 20h.01"/>'],
+  carniceria:['Carnicería','#b23a3a','<path d="M4 20L13 11M13 11l6-6 2 2-6 6zM6 18l-2 2"/>'],
   panaderia:['Panaderías','#c28a1b','<path d="M4 12a8 5 0 0 1 16 0v6H4z"/>'],
+  gasolinera:['Gasolineras','#0e9aa7','<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>'],
+  parking:['Parkings','#4a5568','<text x="12" y="17" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" stroke="none" font-family="Arial">P</text>'],
+  furgo:['Furgos y caravanas','#8a6a2a','<path d="M2 7h12v9H2zM14 10h5l3 3v3h-8M6 18h.01M18 18h.01"/>'],
+  bano:['Baños públicos','#2b7ea6','<text x="12" y="16" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" stroke="none" font-family="Arial">WC</text>'],
   otro:['Otros','#6e6e73','<circle cx="12" cy="12" r="3"/>']
 };
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dir=p=>'https://www.google.com/maps/dir/?api=1&destination='+p.lat+','+p.lng;
 const view=p=>'https://www.google.com/maps/search/?api=1&query='+p.lat+','+p.lng;
 const safe=u=>/^https?:\/\//i.test(u||'')?u:'';
+const hav=(a,b,c,d)=>{const r=x=>x*Math.PI/180,R=6371000,dl=r(c-a),dn=r(d-b),h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+const fd=m=>m<950?Math.round(m/10)*10+' m':(m/1000).toFixed(1).replace('.',',')+' km';
 const cat=p=>p.category in CAT?p.category:'otro';
 const CSS=`
 .pcm-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
@@ -72,6 +75,7 @@ async function mount(root, places, opts){
   await load();
   const P=places.map(p=>Object.assign({},p,{category:cat(p),lat:+p.lat,lng:+p.lng}));
   const sede=P.find(p=>p.category==='sede'&&p.visible!==false);
+  if(sede) P.forEach(p=>p.d=hav(sede.lat,sede.lng,p.lat,p.lng)); P.sort((a,b)=>(a.d||0)-(b.d||0));
   root.innerHTML=(!opts.admin&&sede?`<div class="pcm-hq"><div><b>${esc(sede.name)}</b>Centro de mandos: acreditación y punto de encuentro.</div><a href="${dir(sede)}" target="_blank" rel="noopener">Cómo llegar</a></div>`:'')+
     `<div class="pcm-chips"></div><div class="pcm-map"></div><div class="pcm-list"></div>`+(opts.admin?'':'<p class="pcm-note">Mapa base © colaboradores de OpenStreetMap. Comprueba horarios antes de ir. Si falta algo importante, escríbenos.</p>');
   const mapEl=root.querySelector('.pcm-map'), chipsEl=root.querySelector('.pcm-chips'), listEl=root.querySelector('.pcm-list');
@@ -88,10 +92,11 @@ async function mount(root, places, opts){
   const cats=Object.keys(CAT).filter(k=>layers[k]);
   if(opts.admin) chipsEl.style.display='none';
   chipsEl.innerHTML=cats.map(k=>`<button type="button" class="pcm-chip" data-c="${k}"><i style="background:${CAT[k][1]}">${icon(k)}</i>${CAT[k][0]} <b>${P.filter(p=>p.category===k).length}</b></button>`).join('');
-  const renderList=()=>{ if(opts.admin) return; listEl.innerHTML=cats.filter(k=>on.has(k)&&k!=='sede').map(k=>`<h3><i style="background:${CAT[k][1]}">${icon(k)}</i>${CAT[k][0]}</h3>`+P.filter(p=>p.category===k).map(p=>`<div class="pcm-it"><div class="n"><b>${esc(p.name)}</b>${p.description?`<small>${esc(p.description)}</small>`:''}</div><a href="${dir(p)}" target="_blank" rel="noopener">Cómo llegar</a></div>`).join('')).join(''); };
+  const renderList=()=>{ if(opts.admin) return; listEl.innerHTML=cats.filter(k=>on.has(k)&&k!=='sede').map(k=>`<h3><i style="background:${CAT[k][1]}">${icon(k)}</i>${CAT[k][0]}</h3>`+P.filter(p=>p.category===k).map(p=>`<div class="pcm-it"><div class="n"><b>${esc(p.name)}</b>${p.d!=null?`<small>${fd(p.d)} del Palacio de Congresos</small>`:''}${p.description&&!/del Palacio/.test(p.description)?`<small>${esc(p.description)}</small>`:''}</div><a href="${dir(p)}" target="_blank" rel="noopener">Cómo llegar</a></div>`).join('')).join(''); };
   chipsEl.onclick=e=>{ const b=e.target.closest('[data-c]'); if(!b) return; const k=b.dataset.c; if(on.has(k)){ on.delete(k); map.removeLayer(layers[k]); b.classList.add('off'); } else { on.add(k); layers[k].addTo(map); b.classList.remove('off'); } renderList(); };
   renderList();
   if(P.length){ const vp=P.filter(p=>p.visible!==false); const b=L.latLngBounds((vp.length?vp:P).map(p=>[p.lat,p.lng])); map.fitBounds(b,{padding:[40,40],maxZoom:16}); }
+  if(sede&&!opts.admin){ L.circle([sede.lat,sede.lng],{radius:500,color:'#AA132E',weight:1.5,dashArray:'6 6',fillColor:'#AA132E',fillOpacity:.06,interactive:false}).addTo(map); }
   if(opts.onMapClick) map.on('click',ev=>opts.onMapClick(ev.latlng,map));
   setTimeout(()=>map.invalidateSize(),250);
   return {map,P,focus:(p)=>map.setView([p.lat,p.lng],17)};
