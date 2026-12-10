@@ -1128,7 +1128,7 @@ async function vDonde(){
 /* ---------- registro ---------- */
 async function vLog(){
   const rows = await run(sb.from('audit_log').select('*').order('at',{ascending:false}).limit(100));
-  $('#main').innerHTML = `<div class="card"><h2>Historial de cambios</h2><p class="mut">Quién de la organización ha cambiado qué (por ejemplo, quién aceptó a cada participante). Sirve para aclarar dudas entre nosotros.</p><div class="scroll"><table class="rt lg"><thead><tr><th>Cuándo</th><th>Quién</th><th>Acción</th><th>Detalle</th></tr></thead><tbody>
+  $('#main').innerHTML = `<div class="card"><h2>Historial de cambios</h2><p class="mut">Quién de la organización ha cambiado qué (por ejemplo, quién aceptó a cada participante). Sirve para aclarar dudas entre nosotros.</p><div class="scroll"><table class="rt lg"><thead><tr><th>Acción</th><th>Cuándo</th><th>Quién</th><th>Detalle</th></tr></thead><tbody>
   ${rows.map(r=>`<tr><td class="c-name"><b>${esc(r.action)}</b></td><td class="c-code" data-l="" style="font-weight:400;font-size:12px">${fdt(r.at)}</td><td class="c-mail">${esc(r.actor_email)}</td><td class="c-mail">${esc(JSON.stringify(r.detail))}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">Sin cambios todavía</td></tr>'}
   </tbody></table></div></div>`;
 }
