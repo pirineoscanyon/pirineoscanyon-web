@@ -31,10 +31,10 @@ const CSS=`
 .pcm-map .leaflet-control-zoom{border:0;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 .pcm-map .leaflet-control-zoom a{border-radius:8px;color:#333}
 .pcm-pin{position:relative}
-.pcm-pin .d{position:absolute;left:0;top:0;width:38px;height:38px;border-radius:50%;background:var(--c);border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;transition:transform .15s}
+.pcm-pin .d{position:absolute;left:0;top:0;width:36px;height:36px;border-radius:50%;background:var(--c);border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;transition:transform .15s}
 .pcm-pin:hover .d{transform:scale(1.15)}
-.pcm-pin .d svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.pcm-pin.sede .d{width:54px;height:54px;border-width:3px}
+.pcm-pin .d svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pcm-pin.sede .d{width:52px;height:52px;border-width:3px}
 .pcm-pin.sede .d svg{width:28px;height:28px;fill:#fff}
 .pcm-pin.sede::after{content:'';position:absolute;left:-8px;top:-8px;width:70px;height:70px;border-radius:50%;background:var(--c);opacity:.25;animation:pcmp 2.2s infinite;z-index:-1}
 @keyframes pcmp{0%{transform:scale(.6);opacity:.4}100%{transform:scale(1.3);opacity:0}}
@@ -94,7 +94,7 @@ async function mount(root, places, opts){
   try{PCMap._art(map,ctl,claro)}catch(e){console.warn(e)}
   const layers={}, on=new Set(Object.keys(CAT));
   const pop=p=>`<div class="pcm-pp"><div class="h" style="background:${CAT[p.category][1]}">${CAT[p.category][0]}${p.visible===false?' · oculto':''}</div><div class="b"><b class="n">${esc(p.name)}</b>${p.description?`<p>${esc(p.description)}</p>`:''}${p.phone?`<a class="l" href="tel:${esc(String(p.phone).replace(/\s/g,''))}">${esc(p.phone)}</a>`:''}${safe(p.url)?`<a class="l" href="${esc(safe(p.url))}" target="_blank" rel="noopener">Más información</a>`:''}<div class="acts"><a class="go" href="${dir(p)}" target="_blank" rel="noopener">Cómo llegar</a><a class="gv" href="${view(p)}" target="_blank" rel="noopener">Ver en Google Maps</a></div></div></div>`;
-  const mk=p=>{ const sz=p.category==='sede'?54:38, off=p.visible===false;
+  const mk=p=>{ const sz=p.category==='sede'?52:36, off=p.visible===false;
     const m=L.marker([p.lat,p.lng],{icon:L.divIcon({className:'pcm-pin '+p.category+(off?' off':''),html:`<div class="d" style="--c:${CAT[p.category][1]}">${icon(p.category)}</div>`,iconSize:[sz,sz],iconAnchor:[sz/2,sz/2]}),zIndexOffset:p.category==='sede'?1000:0}).bindTooltip(p.name,{direction:'top',offset:[0,-sz/2]});
     if(opts.admin&&opts.onPick) m.on('click',()=>opts.onPick(p)); else m.bindPopup(pop(p),{closeButton:true,maxWidth:280});
     return m; };
