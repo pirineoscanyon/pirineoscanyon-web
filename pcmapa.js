@@ -52,12 +52,16 @@ const CSS=`
 .pcm-hq{background:linear-gradient(135deg,#AA132E,#7d0d21);color:#fff;border-radius:16px;padding:14px 16px;margin-bottom:14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .pcm-hq b{font-size:18px;display:block}
 .pcm-hq a{background:#fff;color:#AA132E;text-decoration:none;border-radius:9px;padding:9px 14px;font-weight:600}
-.pcm-list h3{display:flex;align-items:center;gap:8px;margin:20px 0 8px;font-size:16px;text-transform:uppercase;letter-spacing:.03em}
-.pcm-list h3 i{display:inline-flex;width:22px;height:22px;border-radius:50%;align-items:center;justify-content:center}
-.pcm-list h3 svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.pcm-it{background:#fff;border:1px solid #e3e3e8;border-radius:12px;padding:10px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
-.pcm-it .n{flex:1;min-width:0}.pcm-it small{display:block;color:#6e6e73}
-.pcm-it a{color:#AA132E;font-weight:600;text-decoration:none;white-space:nowrap}
+.pcm-list .card{background:#fff;border:1px solid #e5e5ea;border-radius:10px;padding:16px;margin-bottom:16px}
+.pcm-list .plh{display:flex;align-items:center;gap:8px;margin:16px 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+.pcm-list .plh:first-child{margin-top:4px}
+.pcm-list .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;flex:none}
+.pcm-list .plh .dot{margin-right:0}.pcm-list .plh .mut{font-weight:400;color:#666;text-transform:none;letter-spacing:0}
+.pcm-list .pl{cursor:pointer;display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #e5e5ea}.pcm-list .pl:first-of-type{border-top:0}
+.pcm-list .pln{flex:1;min-width:0;display:flex;flex-direction:column}.pcm-list .pln small{color:#666;font-size:13px}.pcm-list .pln small a{color:inherit}
+.pcm-list .bb{font:inherit;font-size:13px;padding:3px 9px;border-radius:8px;border:1px solid #111;background:#fff;color:#111;text-decoration:none;white-space:nowrap}
+.pcm-chip.sel{border-color:#AA132E;background:#fdf3f5}
+.pcm-chip.all{padding:6px 14px}
 .pcm-note{color:#6e6e73;font-size:13px;margin-top:16px}
 `;
 const icon=(c,sz)=>`<svg viewBox="0 0 24 24">${CAT[c][2]}</svg>`;
@@ -101,9 +105,15 @@ async function mount(root, places, opts){
   P.forEach(p=>{ (layers[p.category]=layers[p.category]||L.layerGroup().addTo(map)).addLayer(mk(p)); });
   const cats=Object.keys(CAT).filter(k=>layers[k]);
   if(opts.admin) chipsEl.style.display='none';
-  chipsEl.innerHTML=cats.map(k=>`<button type="button" class="pcm-chip" data-c="${k}"><i style="background:${CAT[k][1]}">${icon(k)}</i>${CAT[k][0]} <b>${P.filter(p=>p.category===k).length}</b></button>`).join('');
-  const renderList=()=>{ if(opts.admin) return; listEl.innerHTML=cats.filter(k=>on.has(k)&&k!=='sede').map(k=>`<h3><i style="background:${CAT[k][1]}">${icon(k)}</i>${CAT[k][0]}</h3>`+P.filter(p=>p.category===k).map(p=>`<div class="pcm-it"><div class="n"><b>${esc(p.name)}</b>${p.d!=null?`<small>${fd(p.d)} del Palacio de Congresos</small>`:''}${p.description&&!/del Palacio/.test(p.description)?`<small>${esc(p.description)}</small>`:''}</div><a href="${dir(p)}" target="_blank" rel="noopener">Cómo llegar</a></div>`).join('')).join(''); };
-  chipsEl.onclick=e=>{ const b=e.target.closest('[data-c]'); if(!b) return; const k=b.dataset.c; if(on.has(k)){ on.delete(k); map.removeLayer(layers[k]); b.classList.add('off'); } else { on.add(k); layers[k].addTo(map); b.classList.remove('off'); } renderList(); };
+  chipsEl.innerHTML='<button type="button" class="pcm-chip all sel" data-c="*">Todos</button>'+cats.map(k=>`<button type="button" class="pcm-chip" data-c="${k}"><i style="background:${CAT[k][1]}">${icon(k)}</i>${CAT[k][0]} <b>${P.filter(p=>p.category===k).length}</b></button>`).join('');
+  let sel=null, hl=null;
+  const renderList=()=>{ if(opts.admin) return; const ks=cats.filter(k=>(!sel||k===sel)&&k!=='sede'); const n=ks.reduce((t,k)=>t+P.filter(p=>p.category===k).length,0);
+    listEl.innerHTML=n?`<div class="card">${ks.map(k=>{const L2=P.filter(p=>p.category===k); return `<h3 class="plh"><span class="dot" style="background:${CAT[k][1]}"></span>${CAT[k][0]} <span class="mut">· ${L2.length}</span></h3>`+L2.map((p,i)=>`<div class="pl" data-pid="${i}" data-k="${k}"><span class="dot" style="background:${CAT[k][1]}"></span><div class="pln"><b>${esc(p.name)}</b><small>${[p.d!=null?fd(p.d)+' del Palacio':'',p.description&&!/del Palacio/.test(p.description)?esc(p.description):'',`<a href="${view(p)}" target="_blank" rel="noopener">Google Maps</a>`].filter(Boolean).join(' · ')}</small></div><a class="bb" href="${dir(p)}" target="_blank" rel="noopener">Cómo llegar</a></div>`).join('')}).join('')}</div>`:''; };
+  const setSel=k=>{ sel=k; cats.forEach(c=>{ const on2=!sel||c===sel; if(on2) layers[c].addTo(map); else map.removeLayer(layers[c]); }); chipsEl.querySelectorAll('[data-c]').forEach(b=>{ const c=b.dataset.c; b.classList.toggle('sel',sel?c===sel:c==='*'); b.classList.toggle('off',!!sel&&c!=='*'&&c!==sel); });
+    const vp=P.filter(p=>p.visible!==false&&(!sel||p.category===sel)); if(vp.length) map.fitBounds(L.latLngBounds(vp.map(p=>[p.lat,p.lng])),{padding:[40,40],maxZoom:sel?17:16}); renderList(); };
+  chipsEl.onclick=e=>{ const b=e.target.closest('[data-c]'); if(!b) return; const k=b.dataset.c; setSel(k==='*'||k===sel?null:k); };
+  listEl.onclick=e=>{ if(e.target.closest('a')) return; const r=e.target.closest('.pl'); if(!r) return; const p=P.filter(x=>x.category===r.dataset.k)[+r.dataset.pid]; if(!p) return; mapEl.scrollIntoView({behavior:'smooth',block:'center'}); map.flyTo([p.lat,p.lng],17,{duration:.8});
+    if(hl) hl.remove(); hl=L.circleMarker([p.lat,p.lng],{radius:30,color:'#AA132E',weight:3,fillColor:'#AA132E',fillOpacity:.12,interactive:false}).addTo(map); setTimeout(()=>{ if(hl){ hl.remove(); hl=null; } },2800); };
   renderList();
   if(P.length){ const vp=P.filter(p=>p.visible!==false); const b=L.latLngBounds((vp.length?vp:P).map(p=>[p.lat,p.lng])); map.fitBounds(b,{padding:[40,40],maxZoom:16}); }
   if(sede&&!opts.admin){ L.circle([sede.lat,sede.lng],{radius:500,color:'#AA132E',weight:1.5,dashArray:'6 6',fillColor:'#AA132E',fillOpacity:.06,interactive:false}).addTo(map); }
