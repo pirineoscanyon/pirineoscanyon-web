@@ -65,7 +65,7 @@ main{flex:1;min-width:0;max-width:1120px;margin:0 auto;padding:26px 28px}
 .pm{margin:10px 0 14px;position:relative;z-index:0}
 .pin span{display:block;width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5);color:#fff;text-align:center;line-height:22px}
 .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;flex:none}
-.pl{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}.pl:first-child{border-top:0}
+.pl{cursor:pointer;display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}.pl:first-child{border-top:0}
 .pl.off .pln{opacity:.55}.pln{flex:1;min-width:0;display:flex;flex-direction:column}.pln small{color:var(--mut)}
 .door-msg{font-size:17px;margin-top:12px;min-height:24px}
 .agenda{display:none}
@@ -728,7 +728,7 @@ async function vMapa(){
       <div class="row" style="margin-top:12px"><button class="b red">Guardar</button><button type="button" class="b ghost" id="cl">Cancelar</button><button type="button" class="b ghost hide" id="dl">Borrar</button></div>
     </form></div>
   <div class="card"><div class="row" style="margin:0 0 8px"><b style="flex:1">${shown.length} puntos${mapF==='all'?'':' · '+CAT[mapF][0]}</b>${hidden?`<button class="b sm" id="pubs">Publicar los ${hidden} ocultos</button>`:''}</div>
-  <div id="plist">${shown.map((p,i)=>(i===0||shown[i-1].category!==p.category?`<h3 class="plh"><span class="dot" style="background:${CAT[p.category][1]}"></span>${CAT[p.category][0]} <span class="mut">· ${shown.filter(x=>x.category===p.category).length}</span></h3>`:'')+`<div class="pl${p.visible?'':' off'}"><span class="dot" style="background:${CAT[p.category][1]}"></span><div class="pln"><b>${esc(p.name)}</b><small>${p.visible?'Visible':'Oculto'}${sd&&p.category!=='sede'?' · '+(p.d<950?Math.round(p.d/10)*10+' m':(p.d/1000).toFixed(1)+' km')+' del Palacio':''}${p.phone?' · '+esc(p.phone):''} · <a href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}" target="_blank" rel="noopener">Google Maps</a></small></div><button class="b sm ghost" data-pv="${p.id}">${p.visible?'Ocultar':'Publicar'}</button><button class="b sm ghost" data-pe="${p.id}">Editar</button></div>`).join('')||'<div class="mut">Sin puntos todavía.</div>'}</div></div>`;
+  <div id="plist">${shown.map((p,i)=>(i===0||shown[i-1].category!==p.category?`<h3 class="plh"><span class="dot" style="background:${CAT[p.category][1]}"></span>${CAT[p.category][0]} <span class="mut">· ${shown.filter(x=>x.category===p.category).length}</span></h3>`:'')+`<div class="pl${p.visible?'':' off'}" data-pid="${p.id}"><span class="dot" style="background:${CAT[p.category][1]}"></span><div class="pln"><b>${esc(p.name)}</b><small>${p.visible?'Visible':'Oculto'}${sd&&p.category!=='sede'?' · '+(p.d<950?Math.round(p.d/10)*10+' m':(p.d/1000).toFixed(1)+' km')+' del Palacio':''}${p.phone?' · '+esc(p.phone):''} · <a href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}" target="_blank" rel="noopener">Google Maps</a></small></div><button class="b sm ghost" data-pv="${p.id}">${p.visible?'Ocultar':'Publicar'}</button><button class="b sm ghost" data-pe="${p.id}">Editar</button></div>`).join('')||'<div class="mut">Sin puntos todavía.</div>'}</div></div>`;
   const f=$('#pf'); let cur=null, tmp=null, map=null;
   const open=p=>{ cur=p; $('#fc').classList.remove('hide'); f.reset(); f.id.value=''; f.visible.checked=true; $('#dl').classList.toggle('hide',!p); $('#ft').textContent=p?'Editar punto':'Nuevo punto';
     if(p){ ['name','category','lat','lng','url','phone','description'].forEach(k=>f[k].value=p[k]??''); f.visible.checked=!!p.visible; if(map) map.setView([p.lat,p.lng],17); }
@@ -744,9 +744,13 @@ async function vMapa(){
     const pe=t.closest('[data-pe]'); if(pe) return open(rows.find(x=>x.id===pe.dataset.pe));
     const pv=t.closest('[data-pv]'); if(pv){ const p=rows.find(x=>x.id===pv.dataset.pv); try{ await run(sb.from('places').update({visible:!p.visible}).eq('id',p.id)); vMapa(); }catch{} return; }
     if(t.closest('#pubs')){ if(!confirm('¿Publicar '+hidden+' puntos ocultos?')) return; try{ await run(sb.from('places').update({visible:true}).in('id',shown.filter(p=>!p.visible).map(p=>p.id))); toast('Publicados'); vMapa(); }catch{} } };
-  try{ if(!window.PCMap) await new Promise((ok,ko)=>{ const sc=document.createElement('script'); sc.src='/pcmapa.js?v=15'; sc.onload=ok; sc.onerror=ko; document.head.appendChild(sc); });
+  try{ if(!window.PCMap) await new Promise((ok,ko)=>{ const sc=document.createElement('script'); sc.src='/pcmapa.js?v=16'; sc.onload=ok; sc.onerror=ko; document.head.appendChild(sc); });
     const pm=await PCMap.mount($('#pm'),shown,{admin:true,onPick:p=>open(rows.find(x=>x.id===p.id)),onMapClick:(ll,m)=>{ if($('#fc').classList.contains('hide')) return; f.lat.value=ll.lat.toFixed(6); f.lng.value=ll.lng.toFixed(6); if(tmp) tmp.remove(); tmp=L.circleMarker(ll,{radius:9,color:'#AA132E',weight:3}).addTo(m); map=m; }});
     map=pm.map;
+    let hl=null;
+    $('#plist').onclick=e=>{ if(e.target.closest('button,a')) return; const r=e.target.closest('.pl'); if(!r) return; const p=rows.find(x=>String(x.id)===r.dataset.pid); if(!p) return;
+      $('#pm').scrollIntoView({behavior:'smooth',block:'center'}); map.flyTo([p.lat,p.lng],17,{duration:.8});
+      if(hl) hl.remove(); hl=L.circleMarker([p.lat,p.lng],{radius:30,color:'#AA132E',weight:3,fillColor:'#AA132E',fillOpacity:.12,interactive:false}).addTo(map); setTimeout(()=>{ if(hl){ hl.remove(); hl=null; } },2800); };
   }catch{ $('#pm').innerHTML='<div class="mut" style="padding:20px">No se ha podido cargar el mapa.</div>'; }
 }
 
