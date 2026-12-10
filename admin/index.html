@@ -199,6 +199,7 @@ a.b.wa{background:#25D366;border-color:#25D366;color:#fff;text-decoration:none;d
 a.b.sm{padding:3px 9px;font-size:13px;border-radius:8px}
 .stats.ci .stat{background:#eef6fb;border-color:#bcdcee;border-left:4px solid #2b7ea6}
 .stats.ci .stat b{color:#14506f}
+.stat.big b{font-size:34px}
 .stats.ci .stat.bag{background:#fff4dc;border-color:#f0c869;border-left:4px solid #d98a00}
 .stats.ci .stat.bag b{color:#8a5300}
 .stats.insc .stat{border-left:4px solid var(--red)}
@@ -946,14 +947,19 @@ async function vBarr(){
 }
 
 /* ---------- cena ---------- */
-let cenaF='all';
+let cenaF='all', cenaTab='rec', cenaLast='', cenaWin=[], cenaDrawn=null;
 async function vCena(){
   const acts = await run(sb.from('activities').select('*').eq('kind','cena').order('starts_at'));
-  const ids = acts.map(a=>a.id);
-  const bks = ids.length ? await run(sb.from('bookings').select('activity_id,participant:participants(full_name,code,allergies,menu,gluten_free)').in('activity_id',ids)) : [];
-  $('#main').innerHTML = `
-  <div class="row"><h2 style="margin:0;flex:1">Cena · Comensales</h2><button class="b red" id="newc">+ Nueva cena</button></div>
-  <div class="card hide" id="fc"><h2 id="ft">Nueva cena</h2>
+  const a = acts[0];
+  const P = await run(sb.from('participants').select('id,full_name,code,status,kind,menu,gluten_free,allergies,cena').order('full_name'));
+  const ck = a ? await run(sb.from('checkins').select('participant_id,at').eq('activity_id',a.id)) : [];
+  const came = new Map(ck.map(x=>[x.participant_id,x.at]));
+  const al=x=>!!(x.allergies&&x.allergies.trim()), V=x=>x.menu==='vegetariano', N=x=>x.menu==='no_vegetariano', S=x=>!V(x)&&!N(x);
+  const com = P.filter(x=>x.status==='aceptado'&&x.cena);
+  const fuera = P.filter(x=>x.status==='aceptado'&&!x.cena);
+  const pend = P.filter(x=>x.status!=='aceptado'&&x.status!=='rechazado'&&x.cena);
+  const tabs=`<div class="row" style="margin:0 0 12px"><h2 style="margin:0;flex:1">Cena</h2><div class="seg"><button data-ct="rec" class="${cenaTab==='rec'?'on':''}">Recuento y menús</button><button data-ct="door" class="${cenaTab==='door'?'on':''}">Entrada y sorteo</button></div></div>`;
+  const form=`<div class="card hide" id="fc"><h2 id="ft">${a?'Editar cena':'Nueva cena'}</h2>
     <form id="cf"><input type="hidden" name="id">
       <div class="grid">
         <label>Título<input name="title" required></label>
@@ -963,38 +969,84 @@ async function vCena(){
         <label>Plazas (vacío = sin límite)<input name="capacity" type="number" min="1"></label>
         ${vis}
       </div>
-      <label class="ta">Menú / notas<textarea name="description" rows="2"></textarea></label>
+      <label class="ta">Notas<textarea name="description" rows="2"></textarea></label>
       <div class="row" style="margin-top:12px"><button class="b red">Guardar</button><button type="button" class="b ghost" id="cl">Cancelar</button><button type="button" class="b ghost hide" id="dl">Borrar</button></div>
-    </form></div>
-  ${acts.map(a=>{
-    const m = bks.filter(b=>b.activity_id===a.id).map(b=>b.participant).sort((x,y)=>(x.full_name||'').localeCompare(y.full_name||'','es'));
-    const al=x=>!!(x.allergies&&x.allergies.trim()), V=x=>x.menu==='vegetariano', N=x=>x.menu==='no_vegetariano';
-    const cnt=(fn)=>m.filter(fn).length;
-    const rows=[['Vegetariano',V],['No vegetariano',N],['Sin indicar',x=>!V(x)&&!N(x)]];
-    const FL={all:['Todos',()=>true],veg:['Vegetarianos',V],nov:['No vegetarianos',N],ale:['Con alergias o intolerancias',al],sin:['Sin indicar menú',x=>!V(x)&&!N(x)],glu:['Sin gluten',x=>!!x.gluten_free]};
-    const shown=m.filter(FL[cenaF][1]);
-    return `<div class="card"><div class="row"><h2 style="margin:0">${esc(a.title)}</h2><span class="mut">${fdt(a.starts_at)} · ${placeLink(a)}</span><button class="b sm ghost" style="margin-left:auto" data-e="${a.id}">Editar</button></div>
-    <div class="stats"><div class="stat"><b>${m.length}${a.capacity?' / '+a.capacity:''}</b>Comensales</div><div class="stat"><b>${cnt(x=>!!x.gluten_free)}</b>Sin gluten</div></div>
-    <div class="scroll"><table class="xt"><thead><tr><th>Menú</th><th>Sin alergias</th><th>Con alergias o intolerancias</th><th>Total</th></tr></thead><tbody>
-    ${rows.filter(r=>r[0]!=='Sin indicar'||cnt(r[1])).map(r=>`<tr><td><b>${r[0]}</b></td><td>${cnt(x=>r[1](x)&&!al(x))}</td><td>${cnt(x=>r[1](x)&&al(x))}</td><td><b>${cnt(r[1])}</b></td></tr>`).join('')}
-    <tr class="tot"><td><b>Total</b></td><td><b>${cnt(x=>!al(x))}</b></td><td><b>${cnt(al)}</b></td><td><b>${m.length}</b></td></tr>
-    </tbody></table></div>
-    <div class="chips" style="margin:14px 0 8px">${Object.entries(FL).map(([k,v])=>`<button class="chip${cenaF===k?' on':''}" data-f="${k}">${v[0]} <b>${m.filter(v[1]).length}</b></button>`).join('')}</div>
-    <div class="scroll"><table class="rt"><thead><tr><th>Cód.</th><th>Nombre</th><th>Menú</th><th>Alergias / intolerancias</th></tr></thead><tbody>
-    ${shown.map(x=>`<tr><td class="c-code" data-l="Cód.">${x.code?pad(x.code):''}</td><td class="c-name">${esc(x.full_name)}</td><td data-l="Menú">${V(x)?'Vegetariano':N(x)?'No vegetariano':'<span class="mut">—</span>'}${x.gluten_free?' <span class="tag">Sin gluten</span>':''}</td><td data-l="Alergias">${al(x)?`<span class="tag">${esc(x.allergies)}</span>`:'<span class="mut">Ninguna</span>'}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">Nadie en esta lista</td></tr>'}
-    </tbody></table></div>
-    <div class="row" style="margin-top:12px"><button class="b ghost" data-x="${a.id}">Exportar lista completa (CSV)</button></div>
-    <div class="mut">Datos de salud: solo para la organización. Borrar tras el evento.</div></div>`;}).join('')||'<div class="card mut">Aún no hay cena creada.</div>'}`;
+    </form></div>`;
+  const head = a ? `<div class="row" style="margin-bottom:12px"><b>${esc(a.title)}</b><span class="mut">${fdt(a.starts_at)} · ${placeLink(a)}</span><button class="b sm ghost" style="margin-left:auto" id="ec">Editar cena</button></div>` : `<div class="card mut">Aún no hay cena creada. <button class="b red sm" id="nc">+ Crear la cena</button></div>`;
+  let body='';
+  if(cenaTab==='rec'){
+    const shownF={all:['Todos',()=>true],sin:['Sin elegir menú',S],ale:['Con alergias o intolerancias',al],glu:['Sin gluten',x=>!!x.gluten_free]};
+    const shown=com.filter(shownF[cenaF][1]);
+    const cnt=(arr,fn)=>arr.filter(fn).length;
+    const kinds=['participante','colaborador','invitado'].map(k=>[k,cnt(com,x=>x.kind===k)]).filter(k=>k[1]);
+    body=`
+    <div class="card"><h2>1 · Comensales</h2><div class="mut" style="margin-bottom:8px">Quién se sienta a la mesa. Todas las inscripciones aceptadas entran por defecto.</div>
+      <div class="stats"><div class="stat big"><b>${com.length}${a&&a.capacity?' / '+a.capacity:''}</b>Comensales confirmados</div>
+      ${kinds.map(k=>`<div class="stat soft"><b>${k[1]}</b>${k[0]==='participante'?'Participantes':k[0]==='colaborador'?'Colaboradores':'Invitados'}</div>`).join('')}
+      <div class="stat soft"><b>${fuera.length}</b>No vienen a la cena</div>
+      <div class="stat soft"><b>${pend.length}</b>Pendientes de aceptar (no contados)</div></div></div>
+    <div class="card"><h2>2 · Menús</h2><div class="mut" style="margin-bottom:8px">Lo que hay que pedir al catering. Sin gluten se cuenta dentro de cada menú.</div>
+      <div class="scroll"><table class="xt"><thead><tr><th>Menú</th><th>Estándar</th><th>Sin gluten</th><th>Total</th></tr></thead><tbody>
+      ${[['Vegetariano',V],['No vegetariano',N],['Sin elegir',S]].filter(r=>r[0]!=='Sin elegir'||cnt(com,r[1])).map(r=>`<tr><td><b>${r[0]}</b></td><td>${cnt(com,x=>r[1](x)&&!x.gluten_free)}</td><td>${cnt(com,x=>r[1](x)&&x.gluten_free)}</td><td><b>${cnt(com,r[1])}</b></td></tr>`).join('')}
+      <tr class="tot"><td><b>Total</b></td><td><b>${cnt(com,x=>!x.gluten_free)}</b></td><td><b>${cnt(com,x=>!!x.gluten_free)}</b></td><td><b>${com.length}</b></td></tr></tbody></table></div>
+      ${cnt(com,S)?`<div class="mut" style="margin-top:8px;color:#AA132E">${cnt(com,S)} comensales aún no han elegido menú.</div>`:''}
+      <div class="mut" style="margin-top:8px">Alergias o intolerancias (aparte del menú): <b>${cnt(com,al)}</b></div></div>
+    <div class="card"><div class="chips" style="margin:0 0 8px">${Object.entries(shownF).map(([k,v])=>`<button class="chip${cenaF===k?' on':''}" data-f="${k}">${v[0]} <b>${com.filter(v[1]).length}</b></button>`).join('')}</div>
+      <div class="scroll"><table class="rt"><thead><tr><th>Cód.</th><th>Nombre</th><th>Menú</th><th>Alergias / intolerancias</th><th></th></tr></thead><tbody>
+      ${shown.map(x=>`<tr><td class="c-code" data-l="Cód.">${x.code?pad(x.code):''}</td><td class="c-name">${esc(x.full_name)}</td><td data-l="Menú">${V(x)?'Vegetariano':N(x)?'No vegetariano':'<span class="mut">—</span>'}${x.gluten_free?' <span class="tag">Sin gluten</span>':''}</td><td data-l="Alergias">${al(x)?`<span class="tag">${esc(x.allergies)}</span>`:'<span class="mut">Ninguna</span>'}</td><td class="c-act"><button class="b sm ghost" data-nc="${x.id}">No viene</button></td></tr>`).join('')||'<tr><td colspan="5" class="mut">Nadie en esta lista</td></tr>'}
+      </tbody></table></div>
+      ${fuera.length?`<details style="margin-top:10px"><summary class="mut" style="cursor:pointer">No vienen a la cena (${fuera.length})</summary>${fuera.map(x=>`<div class="row" style="margin-top:6px"><span style="flex:1">${x.code?pad(x.code)+' · ':''}${esc(x.full_name)}</span><button class="b sm ghost" data-yc="${x.id}">Volver a apuntar</button></div>`).join('')}</details>`:''}
+      <div class="row" style="margin-top:12px"><button class="b ghost" id="csvl">Exportar lista (CSV)</button><button class="b ghost" id="csvr">Exportar resumen para catering (CSV)</button></div>
+      <div class="mut">Datos de salud: solo para la organización. Borrar tras el evento.</div></div>`;
+  } else {
+    const dentro=com.filter(x=>came.has(x.id)), faltan=com.filter(x=>!came.has(x.id));
+    const extra=ck.filter(c=>!com.find(x=>x.id===c.participant_id));
+    const pool=dentro.filter(x=>!cenaWin.includes(x.id));
+    body=!a?'':`
+    <div class="stats ci"><div class="stat"><b>${com.length}</b>Comensales</div><div class="stat"><b>${dentro.length}</b>Han entrado</div><div class="stat"><b>${faltan.length}</b>Faltan por entrar</div>${extra.length?`<div class="stat bag"><b>${extra.length}</b>Sin reserva de cena</div>`:''}</div>
+    <div class="card"><h2>Puerta de la cena</h2>
+      <div class="row"><input id="dc" inputmode="numeric" autocomplete="off" placeholder="Código del participante" style="flex:1;min-width:150px"><button class="b red" id="dgo">Dejar entrar</button><button class="b ghost" id="dqr" type="button">Escanear QR</button></div>
+      <div id="dmsg" class="door-msg ${cenaLast?'':'mut'}">${cenaLast||'Escanea el QR o escribe el código. Solo entran comensales con inscripción aceptada.'}</div></div>
+    <div class="card"><h2>Sorteo entre los presentes</h2>
+      <div class="mut">Participan los que han entrado a la cena (${pool.length} en el bombo${cenaWin.length?', ganadores anteriores excluidos':''}).</div>
+      <div class="row" style="margin-top:10px"><input id="prz" placeholder="Premio (opcional)" style="flex:1;min-width:150px"><button class="b red" id="draw" ${pool.length?'':'disabled'}>Sortear</button></div>
+      <div id="win" class="door-msg">${cenaDrawn||''}</div>
+      ${cenaWin.length?`<h3>Ganadores</h3>`+cenaWin.map(id=>{const x=P.find(p=>p.id===id);return `<div>${x.code?pad(x.code)+' · ':''}<b>${esc(x.full_name)}</b>${x._prize?' · '+esc(x._prize):''}</div>`}).join('')+`<div class="row" style="margin-top:8px"><button class="b sm ghost" id="wreset">Reiniciar sorteo</button></div>`:''}</div>
+    <div class="card"><h2>Presentes y pendientes</h2><div class="scroll"><table class="rt"><thead><tr><th>Cód.</th><th>Nombre</th><th>Entrada</th></tr></thead><tbody>
+      ${com.map(x=>`<tr><td class="c-code" data-l="Cód.">${x.code?pad(x.code):''}</td><td class="c-name">${esc(x.full_name)}</td><td data-l="Entrada">${came.has(x.id)?'<span class="tag aceptado">✓ '+hm(came.get(x.id))+'</span>':'<span class="mut">—</span>'}</td></tr>`).join('')||'<tr><td colspan="3" class="mut">Sin comensales</td></tr>'}
+      </tbody></table></div></div>`;
+  }
+  $('#main').innerHTML=tabs+head+form+body;
+  document.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>{ cenaTab=b.dataset.ct; vCena(); });
   const f=$('#cf'); let cur=null;
-  const open=a=>{ cur=a; $('#fc').classList.remove('hide'); f.reset(); f.id.value=''; $('#dl').classList.toggle('hide',!a); $('#ft').textContent=a?'Editar cena':'Nueva cena'; if(a) fillForm(f,a); $('#fc').scrollIntoView({behavior:'smooth'}); };
-  $('#newc').onclick=()=>open(null); $('#cl').onclick=()=>$('#fc').classList.add('hide');
+  const open=x=>{ cur=x; $('#fc').classList.remove('hide'); f.reset(); f.id.value=''; $('#dl').classList.toggle('hide',!x); $('#ft').textContent=x?'Editar cena':'Nueva cena'; if(x) fillForm(f,x); $('#fc').scrollIntoView({behavior:'smooth'}); };
+  if($('#ec')) $('#ec').onclick=()=>open(a); if($('#nc')) $('#nc').onclick=()=>open(null);
+  $('#cl').onclick=()=>$('#fc').classList.add('hide');
   $('#dl').onclick=async()=>{ if(await delAct(cur.id)) vCena(); };
   f.onsubmit=async e=>{ e.preventDefault(); await saveAct(f,'cena'); vCena(); };
-  $('#main').onclick=e=>{ const b=e.target.closest('[data-e]'), x=e.target.closest('[data-x]'), fl=e.target.closest('[data-f]');
+  $('#main').onclick=async e=>{ const fl=e.target.closest('[data-f]'), nc=e.target.closest('[data-nc]'), yc=e.target.closest('[data-yc]');
     if(fl){ cenaF=fl.dataset.f; return vCena(); }
-    if(b) open(acts.find(a=>a.id===b.dataset.e));
-    if(x){ const m=bks.filter(k=>k.activity_id===x.dataset.x); csv([['Código','Nombre','Menú','Sin gluten','Alergias / intolerancias'],...m.map(k=>[k.participant.code?pad(k.participant.code):'',k.participant.full_name,k.participant.menu==='vegetariano'?'Vegetariano':k.participant.menu==='no_vegetariano'?'No vegetariano':'',k.participant.gluten_free?'Sí':'',k.participant.allergies||''])],'cena.csv'); } };
+    if(nc||yc){ const id=(nc||yc).dataset.nc||(nc||yc).dataset.yc; try{ await run(sb.from('participants').update({cena:!!yc}).eq('id',id)); toast(yc?'Vuelve a la cena':'Marcado: no viene a la cena'); vCena(); }catch{} } };
+  if($('#csvl')) $('#csvl').onclick=()=>csv([['Código','Nombre','Tipo','Menú','Sin gluten','Alergias / intolerancias'],...com.map(x=>[x.code?pad(x.code):'',x.full_name,x.kind,V(x)?'Vegetariano':N(x)?'No vegetariano':'',x.gluten_free?'Sí':'',x.allergies||''])],'cena-lista.csv');
+  if($('#csvr')) $('#csvr').onclick=()=>csv([['Menú','Estándar','Sin gluten','Total'],...[['Vegetariano',V],['No vegetariano',N],['Sin elegir',S]].map(r=>[r[0],cnt0(com,x=>r[1](x)&&!x.gluten_free),cnt0(com,x=>r[1](x)&&x.gluten_free),cnt0(com,r[1])]),['Total',cnt0(com,x=>!x.gluten_free),cnt0(com,x=>!!x.gluten_free),com.length],[],['Con alergias o intolerancias',cnt0(com,al)],...com.filter(al).map(x=>['',x.full_name,x.allergies])],'cena-resumen.csv');
+  if(cenaTab==='door' && a){
+    const go=async()=>{
+      const v=$('#dc').value.trim(); if(!v) return; const code=parseInt(v,10);
+      const p=P.find(x=>x.code===code);
+      const bad=m=>{ cenaLast=`<b style="color:#AA132E">✗ ${m}</b>`; $('#dmsg').innerHTML=cenaLast; $('#dmsg').classList.remove('mut'); toast(m,true); $('#dc').select(); };
+      if(!p) return bad('No existe el código '+v);
+      if(p.status!=='aceptado') return bad(p.full_name+' ('+pad(p.code)+') no está aceptado');
+      if(came.has(p.id)) return bad(p.full_name+' ('+pad(p.code)+') ya entró a las '+hm(came.get(p.id)));
+      if(!p.cena && !confirm(p.full_name+' ('+pad(p.code)+') no estaba apuntado a la cena. ¿Dejarle entrar igualmente?')) return;
+      try{ await run(sb.rpc('admin_checkin',{p_code:code,p_activity:a.id})); cenaLast=`<b style="color:#2e7d32">✓ ${esc(p.full_name)} (${pad(p.code)}) puede pasar</b>`+(p.cena?'':' · sin reserva')+(V(p)?' · Vegetariano':N(p)?' · No vegetariano':'')+(p.gluten_free?' · Sin gluten':'')+(al(p)?' · Alergias: '+esc(p.allergies):''); toast('✓ '+p.full_name); vCena(); }catch{}
+    };
+    $('#dgo').onclick=go; $('#dc').onkeydown=e=>{ if(e.key==='Enter') go(); };
+    $('#dqr').onclick=()=>scanQR(txt=>{ const m=String(txt).match(/(\d+)(?!.*\d)/); if(!m){ toast('QR no válido',true); return; } $('#dc').value=String(parseInt(m[1],10)); go(); });
+    $('#draw').onclick=()=>{ if(!pool.length) return; const r=new Uint32Array(1); crypto.getRandomValues(r); const w=pool[r[0]%pool.length]; const pr=$('#prz').value.trim(); w._prize=pr; cenaWin.push(w.id); cenaDrawn=`<span style="font-size:26px;color:#AA132E"><b>${w.code?pad(w.code)+' · ':''}${esc(w.full_name)}</b></span>${pr?'<div class="mut">'+esc(pr)+'</div>':''}`; vCena(); };
+    if($('#wreset')) $('#wreset').onclick=()=>{ if(confirm('¿Reiniciar el sorteo? Los ganadores anteriores volverán al bombo.')){ cenaWin=[]; cenaDrawn=null; vCena(); } };
+  }
 }
+const cnt0=(arr,fn)=>arr.filter(fn).length;
 
 /* ---------- quién está dónde (barrancos en vivo) ---------- */
 const SALIDA_MARGEN=30, VUELTA_MARGEN=60; // minutos de cortesía antes de avisar
