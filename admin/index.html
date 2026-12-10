@@ -262,7 +262,7 @@ select.kind{font-size:13px;padding:4px 6px;border-radius:8px}
 .fb-tl2{display:flex;gap:8px;flex-wrap:wrap}.fb-tl2 div{background:#f6f6f6;border-radius:12px;padding:8px 14px}.fb-tl2 span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#888}.fb-tl2 b{font-size:14px}
 .fb-mid .fb-lk{margin:0}
 .xt{width:100%;border-collapse:collapse;font-size:14px}.xt th,.xt td{padding:9px 12px;text-align:center;border-bottom:1px solid #eee}.xt th:first-child,.xt td:first-child{text-align:left}.xt tr.tot td{background:#f6f6f6}
-.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{border:1px solid #ddd;background:#fff;border-radius:999px;padding:6px 13px;font-size:13px;cursor:pointer}.chip.on{background:#111;color:#fff;border-color:#111}.chip b{opacity:.6;margin-left:4px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{border:1px solid #ddd;background:#fff;border-radius:999px;padding:6px 13px;font-size:13px;cursor:pointer}.chip.on{background:#111;color:#fff;border-color:#111}.chip b{opacity:.6;margin-left:4px}.chip .ci{display:inline-flex;width:20px;height:20px;border-radius:50%;align-items:center;justify-content:center;vertical-align:middle;margin-right:6px}
 .fb-img{max-width:560px;margin:0 auto}
 .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .bc{position:relative;background:#fff;border:1px solid #e6e6e6;border-radius:16px;padding:14px 14px 12px;cursor:pointer;border-top:5px solid var(--gc);transition:box-shadow .15s,transform .15s}
@@ -696,7 +696,8 @@ async function vDoor(acts,tabs,bindTabs,SHORT){
 
 
 /* ---------- mapa de lugares de interés ---------- */
-const CAT={sede:['Palacio de Congresos (sede)','#AA132E'],alojamiento:['Alojamiento','#8e3fa8'],comer:['Comer y beber','#e07a10'],super:['Supermercados','#3b8a3e'],panaderia:['Panaderías','#c28a1b'],gasolinera:['Gasolineras','#0e9aa7'],parking:['Parkings','#555555'],furgo:['Furgos y caravanas','#8a6a2a'],bano:['Baños públicos','#2b7ea6'],otro:['Otros','#6e6e73']};
+const CIP={'sede': '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>', 'alojamiento': '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', 'comer': '<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"/>', 'super': '<path d="M3 4h3l2 11h10l2-8H7M9 20h.01M17 20h.01"/>', 'panaderia': '<path d="M4 12a8 5 0 0 1 16 0v6H4z"/>', 'gasolinera': '<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M2 21h14M6.5 7h5v4h-5zM14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8.5L18.5 6"/>', 'parking': '<text x="12" y="17" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" stroke="none" font-family="Arial">P</text>', 'furgo': '<path d="M2 7h12v9H2zM14 10h5l3 3v3h-8M6 18h.01M18 18h.01"/>', 'bano': '<text x="12" y="16" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" stroke="none" font-family="Arial">WC</text>'};const CI=k=>`<svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round">${CIP[k]||''}</svg>`;
+const CAT={sede:['Palacio de Congresos (sede)','#AA132E'],alojamiento:['Alojamiento','#8e3fa8'],comer:['Comer y beber','#e07a10'],super:['Supermercados','#3b8a3e'],panaderia:['Panaderías','#c28a1b'],gasolinera:['Gasolineras','#111111'],parking:['Parkings','#555555'],furgo:['Furgos y caravanas','#8a6a2a'],bano:['Baños públicos','#2b7ea6']};
 let mapF='all', mapLeaflet=null;
 const loadLeaflet=()=>mapLeaflet||(mapLeaflet=new Promise((ok,ko)=>{ if(window.L) return ok();
   const l=document.createElement('link'); l.rel='stylesheet'; l.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css'; document.head.appendChild(l);
@@ -709,7 +710,7 @@ async function vMapa(){
   const hidden=shown.filter(p=>!p.visible).length;
   $('#main').innerHTML=`<div class="row"><h2 style="margin:0;flex:1">Mapa de lugares de interés</h2><button class="b red" id="newp">+ Nuevo punto</button></div>
   <div class="mut" style="margin-bottom:8px">Lo que marques como visible lo verán solo los inscritos aceptados, dentro de su área privada (no hay página pública). Los puntos importados de OpenStreetMap entran ocultos: revísalos y publícalos. Todos llevan enlace automático a Google Maps.</div>
-  <div class="chips"><button class="chip${mapF==='all'?' on':''}" data-mf="all">Todos <b>${rows.length}</b></button>${Object.entries(CAT).map(([k,v])=>`<button class="chip${mapF===k?' on':''}" data-mf="${k}"><span class="dot" style="background:${v[1]}"></span>${v[0]} <b>${rows.filter(p=>p.category===k).length}</b></button>`).join('')}</div>
+  <div class="chips"><button class="chip${mapF==='all'?' on':''}" data-mf="all">Todos <b>${rows.length}</b></button>${Object.entries(CAT).map(([k,v])=>`<button class="chip${mapF===k?' on':''}" data-mf="${k}"><span class="ci" style="background:${v[1]}">${CI(k)}</span>${v[0]} <b>${rows.filter(p=>p.category===k).length}</b></button>`).join('')}</div>
   <div id="pm" class="pm"></div>
   <div class="card hide" id="fc"><h2 id="ft">Nuevo punto</h2>
     <form id="pf"><input type="hidden" name="id">
@@ -743,7 +744,7 @@ async function vMapa(){
     const pe=t.closest('[data-pe]'); if(pe) return open(rows.find(x=>x.id===pe.dataset.pe));
     const pv=t.closest('[data-pv]'); if(pv){ const p=rows.find(x=>x.id===pv.dataset.pv); try{ await run(sb.from('places').update({visible:!p.visible}).eq('id',p.id)); vMapa(); }catch{} return; }
     if(t.closest('#pubs')){ if(!confirm('¿Publicar '+hidden+' puntos ocultos?')) return; try{ await run(sb.from('places').update({visible:true}).in('id',shown.filter(p=>!p.visible).map(p=>p.id))); toast('Publicados'); vMapa(); }catch{} } };
-  try{ if(!window.PCMap) await new Promise((ok,ko)=>{ const sc=document.createElement('script'); sc.src='/pcmapa.js?v=11'; sc.onload=ok; sc.onerror=ko; document.head.appendChild(sc); });
+  try{ if(!window.PCMap) await new Promise((ok,ko)=>{ const sc=document.createElement('script'); sc.src='/pcmapa.js?v=12'; sc.onload=ok; sc.onerror=ko; document.head.appendChild(sc); });
     const pm=await PCMap.mount($('#pm'),shown,{admin:true,onPick:p=>open(rows.find(x=>x.id===p.id)),onMapClick:(ll,m)=>{ if($('#fc').classList.contains('hide')) return; f.lat.value=ll.lat.toFixed(6); f.lng.value=ll.lng.toFixed(6); if(tmp) tmp.remove(); tmp=L.circleMarker(ll,{radius:9,color:'#AA132E',weight:3}).addTo(m); map=m; }});
     map=pm.map;
   }catch{ $('#pm').innerHTML='<div class="mut" style="padding:20px">No se ha podido cargar el mapa.</div>'; }
