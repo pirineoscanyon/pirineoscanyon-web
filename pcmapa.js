@@ -150,13 +150,13 @@ window.PCMap={mount,CAT,dir,view,esc};
         P.riv.forEach(function(f){if(!vis(f.b))return;var w=Math.max(f.t?3:1.2,(f.t?7:1.8)*k);path(f.p);g.strokeStyle=C.waterE;g.lineWidth=w+Math.max(2,3*k);g.stroke()});
         P.riv.forEach(function(f){if(!vis(f.b))return;var w=Math.max(f.t?3:1.2,(f.t?7:1.8)*k);path(f.p);g.strokeStyle=C.water;g.lineWidth=w;g.stroke()});
         /* calles reales: 0 principal,1 secundaria,2 calle,3 servicio,4 peatonal/sendero,5 pista */
-        var W2=[4.6,3.8,3.1,2.1,1.2,1.3],order=[5,4,3,2,1,0];
-        order.forEach(function(q){if(q===4&&z<15)return;if(q===5&&z<15)return;if(q===3&&z<14)return;var w=Math.max(1,W2[q]*k);P.hw.forEach(function(f){if(f.c!==q||!vis(f.b))return;path(f.p);if(q===4||q===5){g.setLineDash([w*2.5,w*2]);g.strokeStyle=C.foot;g.lineWidth=Math.max(1,w*.9)}else{g.setLineDash([]);g.strokeStyle=C.roadE;g.lineWidth=w+Math.max(1.2,1.5*k)}g.stroke();g.setLineDash([])})});
-        order.forEach(function(q){if(q>=4)return;if(q===3&&z<14)return;var w=Math.max(1,W2[q]*k);P.hw.forEach(function(f){if(f.c!==q||!vis(f.b))return;path(f.p);g.strokeStyle=q===0?C.main:C.road;g.lineWidth=w;g.stroke()})});
+        var W2=[3.6,3,2.4,1.6,1,1.1],order=[5,4,3,2,1,0];
+        order.forEach(function(q){if(q===4&&z<15)return;if(q===5&&z<15)return;if(q===3&&z<14)return;var w=Math.max(.8,W2[q]*k);P.hw.forEach(function(f){if(f.c!==q||!vis(f.b))return;path(f.p);if(q===4||q===5){g.setLineDash([w*2.5,w*2]);g.strokeStyle=C.foot;g.lineWidth=Math.max(1,w*.9)}else{g.setLineDash([]);g.strokeStyle=C.roadE;g.lineWidth=w+Math.max(1,1.1*k)}g.stroke();g.setLineDash([])})});
+        order.forEach(function(q){if(q>=4)return;if(q===3&&z<14)return;var w=Math.max(.8,W2[q]*k);P.hw.forEach(function(f){if(f.c!==q||!vis(f.b))return;path(f.p);g.strokeStyle=q===0?C.main:C.road;g.lineWidth=w;g.stroke()})});
         /* edificios con su forma real */
-        if(z>=13){var rw=Math.max(1.4,2*k),sc=z>=17?.9:(z>=15?.82:.74);P.bl.forEach(function(f){if(!vis(f.b))return;var cx=(f.b[0]+f.b[2])/2,cy=(f.b[1]+f.b[3])/2,p=f.p;var pp=function(){g.beginPath();for(var q=0;q<p.length;q+=2){var X=cx+(p[q]-cx)*sc-ox,Y=cy+(p[q+1]-cy)*sc-oy;if(q)g.lineTo(X,Y);else g.moveTo(X,Y)}g.closePath()};
+        if(z>=13){var rw=Math.max(1.4,2*k),sc=z>=17?.94:(z>=15?.88:.8);P.bl.forEach(function(f){if(!vis(f.b))return;var cx=(f.b[0]+f.b[2])/2,cy=(f.b[1]+f.b[3])/2,p=f.p;var pp=function(){g.beginPath();for(var q=0;q<p.length;q+=2){var X=cx+(p[q]-cx)*sc-ox,Y=cy+(p[q+1]-cy)*sc-oy;if(q)g.lineTo(X,Y);else g.moveTo(X,Y)}g.closePath()};
           g.lineJoin='round';pp();g.save();g.translate(rw*.5,rw*.8);g.fillStyle='rgba(140,105,85,.16)';g.fill();g.strokeStyle='rgba(140,105,85,.16)';g.lineWidth=rw;g.stroke();g.restore();
-          pp();g.fillStyle='#f3e2d3';g.fill();g.strokeStyle='#f3e2d3';g.lineWidth=rw;g.stroke()})}
+          pp();g.fillStyle='#efd5c0';g.fill();g.strokeStyle='#c99a7e';g.lineWidth=Math.max(1,1.3*k+.4);g.stroke()})}
         /* nombres de calles y ríos */
         g.textAlign='center';g.textBaseline='middle';
         if(z>=16){g.font='600 '+Math.min(13,9+(z-16)*1.5)+'px system-ui,sans-serif';P.hw.forEach(function(f){if(!f.n||f.c>3||!vis(f.b))return;var p=f.p,best=0,bi=0;for(var i=0;i<p.length-2;i+=2){var l=Math.hypot(p[i+2]-p[i],p[i+3]-p[i+1]);if(l>best){best=l;bi=i}}if(best<g.measureText(f.n).width*.8)return;var mx=(p[bi]+p[bi+2])/2-ox,my=(p[bi+1]+p[bi+3])/2-oy;if(mx<0||mx>S||my<0||my>S)return;var a=Math.atan2(p[bi+3]-p[bi+1],p[bi+2]-p[bi]);if(a>Math.PI/2)a-=Math.PI;if(a<-Math.PI/2)a+=Math.PI;g.save();g.translate(mx,my);g.rotate(a);g.lineWidth=3.5;g.strokeStyle='rgba(255,255,255,.9)';g.strokeText(f.n,0,0);g.fillStyle='#6b4a2a';g.fillText(f.n,0,0);g.restore()})}
