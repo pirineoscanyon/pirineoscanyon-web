@@ -54,6 +54,12 @@ main{flex:1;min-width:0;max-width:1120px;margin:0 auto;padding:26px 28px}
 #more .sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:16px 16px 0 0;padding:10px 12px calc(14px + env(safe-area-inset-bottom))}
 #more .sheet button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:15px 8px;font:inherit;font-size:16px;cursor:pointer}
 #more .sheet button.on{color:var(--red);font-weight:700}
+.st{width:auto;min-width:300px;max-width:420px;border-collapse:collapse;font-size:15px}
+.st th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);text-align:center;padding:6px 14px;border-bottom:2px solid var(--line)}
+.st th:first-child,.st td:first-child{text-align:left;font-weight:600}
+.st td{text-align:center;padding:7px 14px;border-bottom:1px solid var(--line)}
+.st tr.tot td{border-top:2px solid var(--ink);border-bottom:0;font-weight:700}
+.shirts .st tbody tr:hover{background:#fafafa}
 .door-msg{font-size:17px;margin-top:12px;min-height:24px}
 .agenda{display:none}
 .dtabs{display:flex;gap:8px;margin-bottom:10px}
@@ -397,9 +403,12 @@ async function vPart(){
     <div class="stat soft"><b>${all.filter(r=>r.kind==='colaborador').length}</b>Colaboradores</div>
     <div class="stat soft"><b>${all.filter(r=>r.kind==='invitado').length}</b>Invitados</div>
   </div>
-  <div class="card sizes"><b>Camisetas (aceptados)</b>
-    ${[['hombre','Hombre'],['mujer','Mujer']].map(([c,l])=>`<div>${l}: ${SIZES.map(z=>`${z} <b>${all.filter(r=>r.status==='aceptado'&&r.shirt_cut===c&&r.shirt_size===z).length}</b>`).join(' · ')}</div>`).join('')}
-    <div class="mut">Sin corte o sin talla: ${all.filter(r=>r.status==='aceptado'&&(!r.shirt_cut||!r.shirt_size)).length}</div></div>
+  ${(()=>{ const ac=all.filter(r=>r.status==='aceptado'), n=(c,z)=>ac.filter(r=>r.shirt_cut===c&&r.shirt_size===z).length, sin=ac.filter(r=>!r.shirt_cut||!r.shirt_size).length, cell=v=>v?`<b>${v}</b>`:'<span class="mut">·</span>';
+    return `<div class="card shirts"><div class="row" style="margin:0 0 6px"><h3 style="margin:0;flex:1">Camisetas</h3><span class="mut">${ac.length} aceptados</span></div>
+    <table class="st"><thead><tr><th>Talla</th><th>Hombre</th><th>Mujer</th><th>Total</th></tr></thead><tbody>
+    ${SIZES.map(z=>`<tr><td>${z}</td><td>${cell(n('hombre',z))}</td><td>${cell(n('mujer',z))}</td><td><b>${n('hombre',z)+n('mujer',z)||'·'}</b></td></tr>`).join('')}
+    <tr class="tot"><td>Total</td><td>${SIZES.reduce((t,z)=>t+n('hombre',z),0)}</td><td>${SIZES.reduce((t,z)=>t+n('mujer',z),0)}</td><td>${ac.length-sin}</td></tr></tbody></table>
+    ${sin?`<div class="mut" style="margin-top:8px">${sin} sin corte o talla indicados todavía.</div>`:''}</div>`; })()}
   <details class="card manual"><summary>Añadir a mano (invitaciones, colaboradores o plazas extra)</summary>
     <form id="np" class="row" style="margin-top:12px">
       <input name="full_name" required placeholder="Nombre y apellidos" style="flex:2;min-width:200px">
@@ -590,8 +599,9 @@ async function vProg(){
 /* ---------- actividades (charlas, gymkana, talleres…) ---------- */
 let actTab='gest', pendingEdit=null, doorSel=null, doorLast='';
 async function vAct(){
-  const EDIT={charla:'Charla',actividad:'Actividad / taller / gymkana',acreditacion:'Check-in (acreditación)'};
-  const SHORT={charla:'Charla',actividad:'Actividad',acreditacion:'Check-in'};
+  const EDIT={actividad:'Actividad',acreditacion:'Check-in (acreditación)'};
+  const SHORT={charla:'Actividad',actividad:'Actividad',acreditacion:'Check-in'};
+  const kindOpts=a=>Object.entries(a&&a.kind==='charla'?{charla:'Charla (antigua)',...EDIT}:EDIT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
   const acts=(await run(sb.from('activities').select('*').in('kind',['charla','actividad','acreditacion']).order('starts_at',{ascending:true,nullsFirst:false})));
   const tabs=`<h2 style="margin:0">Actividades</h2><div class="seg"><button data-at="gest" class="${actTab==='gest'?'on':''}">Gestión y programa</button><button data-at="door" class="${actTab==='door'?'on':''}">Control de acceso</button></div>`;
   const bindTabs=()=>document.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{ actTab=b.dataset.at; vAct(); });
@@ -599,7 +609,7 @@ async function vAct(){
   const bks=acts.length?await run(sb.from('bookings').select('activity_id').in('activity_id',acts.map(a=>a.id))):[];
   const bc={}; bks.forEach(b=>bc[b.activity_id]=(bc[b.activity_id]||0)+1);
   $('#main').innerHTML=`<div class="row" style="margin:0">${tabs}<button class="b red" id="newa" style="margin-left:auto">+ Nueva actividad</button></div>
-  <div class="mut" style="margin-bottom:10px">Lo que crees aquí aparece automáticamente en el Programa. Charlas, gymkana, talleres… Los participantes se apuntarán desde su área.</div>
+  <div class="mut" style="margin-bottom:10px">Charlas, gymkana, talleres… todo son actividades: se diferencian por el nombre. Lo que crees aquí aparece automáticamente en el Programa.</div>
   <div class="card hide" id="fc"><h2 id="ft">Nueva actividad</h2>
     <form id="af"><input type="hidden" name="id">
       <div class="grid">
@@ -617,8 +627,8 @@ async function vAct(){
     </form></div>
   <div id="alist">${acts.map(a=>`<div class="agi k-${a.kind}" data-ed="${a.id}"><div class="agt"><b>${a.starts_at?hm(a.starts_at):'—'}</b><small>${a.starts_at?fdt(a.starts_at).split(',')[0]:''}</small></div><div class="agb"><b>${esc(a.title)}</b><small>${SHORT[a.kind]}${a.place?' · '+esc(a.place):''} · ${bc[a.id]||0}${a.capacity?' / '+a.capacity:''} apuntados${a.visible?'':' · oculta'}</small></div></div>`).join('')||'<div class="card mut">Todavía no hay actividades. Crea la primera con "+ Nueva actividad".</div>'}</div>`;
   const f=$('#af'); let cur=null;
-  const open=a=>{ cur=a; $('#fc').classList.remove('hide'); f.reset(); f.id.value=''; $('#dl').classList.toggle('hide',!a); $('#ft').textContent=a?'Editar actividad':'Nueva actividad'; if(a) fillForm(f,a); $('#fc').scrollIntoView({behavior:'smooth'}); };
-  f.kind.innerHTML=Object.entries(EDIT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+  const open=a=>{ cur=a; $('#fc').classList.remove('hide'); f.kind.innerHTML=kindOpts(a); f.reset(); f.id.value=''; $('#dl').classList.toggle('hide',!a); $('#ft').textContent=a?'Editar actividad':'Nueva actividad'; if(a) fillForm(f,a); $('#fc').scrollIntoView({behavior:'smooth'}); };
+  f.kind.innerHTML=kindOpts(null);
   $('#newa').onclick=()=>open(null);
   $('#cl').onclick=()=>$('#fc').classList.add('hide');
   $('#dl').onclick=async()=>{ if(await delAct(cur.id)) vAct(); };
@@ -632,9 +642,9 @@ async function vDoor(acts,tabs,bindTabs,SHORT){
   const now=Date.now();
   if(!doorSel||!list.find(a=>a.id===doorSel)){ const nx=list.find(a=>new Date(a.ends_at||a.starts_at).getTime()+3600000>=now)||list[list.length-1]; doorSel=nx&&nx.id; }
   const act=list.find(a=>a.id===doorSel);
-  if(!act){ $('#main').innerHTML=tabs+'<div class="card mut">Crea primero una charla o actividad en "Gestión y programa".</div>'; bindTabs(); return; }
+  if(!act){ $('#main').innerHTML=tabs+'<div class="card mut">Crea primero una actividad en "Gestión y programa".</div>'; bindTabs(); return; }
   const [bk,ck]=await Promise.all([
-    run(sb.from('bookings').select('participant:participants(id,full_name,code)').eq('activity_id',act.id)),
+    run(sb.from('bookings').select('id,participant:participants(id,full_name,code)').eq('activity_id',act.id)),
     run(sb.from('checkins').select('participant_id,at,participant:participants(full_name,code)').eq('activity_id',act.id).order('at'))
   ]);
   const came=new Map(ck.map(x=>[x.participant_id,x.at]));
@@ -645,8 +655,8 @@ async function vDoor(acts,tabs,bindTabs,SHORT){
   <div class="card"><h2>Puerta de ${esc(act.title)}</h2>
     <div class="row"><input id="dc" inputmode="numeric" autocomplete="off" placeholder="Código del participante" style="flex:1;min-width:150px"><button class="b red" id="dgo">Dejar entrar</button><button class="b ghost" id="dqr" type="button">Escanear QR</button></div>
     <div id="dmsg" class="door-msg ${doorLast?'':'mut'}">${doorLast||'Escribe el código o escanea el QR. Si la persona no está apuntada te preguntará antes de dejarla entrar.'}</div></div>
-  <div class="card"><h2>Apuntados</h2><div class="scroll"><table class="rt"><thead><tr><th>Código</th><th>Nombre</th><th>Entrada</th></tr></thead><tbody>
-  ${bk.slice().sort((x,y)=>(x.participant.full_name||'').localeCompare(y.participant.full_name||'','es')).map(b=>`<tr><td class="c-code" data-l="Cód.">${pad(b.participant.code)}</td><td class="c-name">${esc(b.participant.full_name)}</td><td data-l="Entrada">${came.has(b.participant.id)?'<span class="tag aceptado">✓ '+hm(came.get(b.participant.id))+'</span>':'<span class="mut">—</span>'}</td></tr>`).join('')||'<tr><td colspan="3" class="mut">Nadie apuntado todavía</td></tr>'}
+  <div class="card"><h2>Apuntados</h2><div class="row"><input id="ab" inputmode="numeric" placeholder="Código para apuntar a mano" style="flex:1;min-width:150px"><button class="b" id="abg">Apuntar</button></div><div class="scroll"><table class="rt"><thead><tr><th>Código</th><th>Nombre</th><th>Entrada</th><th></th></tr></thead><tbody>
+  ${bk.slice().sort((x,y)=>(x.participant.full_name||'').localeCompare(y.participant.full_name||'','es')).map(b=>`<tr><td class="c-code" data-l="Cód.">${pad(b.participant.code)}</td><td class="c-name">${esc(b.participant.full_name)}</td><td data-l="Entrada">${came.has(b.participant.id)?'<span class="tag aceptado">✓ '+hm(came.get(b.participant.id))+'</span>':'<span class="mut">—</span>'}</td><td class="c-act">${came.has(b.participant.id)?'':`<button class="b sm ghost" data-rm="${b.id}">Quitar</button>`}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">Nadie apuntado todavía</td></tr>'}
   </tbody></table></div>
   ${extra.length?`<h3>Han entrado sin reserva</h3>`+extra.map(x=>`<div class="mut">${pad(x.participant.code)} · ${esc(x.participant.full_name)} · ${hm(x.at)}</div>`).join(''):''}</div>`;
   bindTabs();
@@ -661,6 +671,9 @@ async function vDoor(acts,tabs,bindTabs,SHORT){
     if(!reg.has(p.id) && !confirm(p.full_name+' ('+pad(p.code)+') no está apuntado a esta actividad.'+(act.capacity&&bk.length>=act.capacity?' El aforo está completo.':'')+' ¿Dejarle entrar igualmente?')) return;
     try{ await run(sb.rpc('admin_checkin',{p_code:code,p_activity:act.id})); doorLast=`<b style="color:#2e7d32">✓ ${esc(p.full_name)} (${pad(p.code)}) puede pasar</b>`+(reg.has(p.id)?'':' · sin reserva'); toast('✓ '+p.full_name); vAct(); }catch{}
   };
+  $('#abg').onclick=async()=>{ const c=parseInt($('#ab').value,10); if(!c) return; try{ await run(sb.rpc('admin_add_booking',{p_code:c,p_activity:act.id})); toast('Apuntado: '+pad(c)); vAct(); }catch{} };
+  $('#ab').onkeydown=e=>{ if(e.key==='Enter') $('#abg').click(); };
+  document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{ if(!confirm('¿Quitar a esta persona de la actividad?')) return; try{ await run(sb.from('bookings').delete().eq('id',b.dataset.rm)); toast('Quitado'); vAct(); }catch{} });
   $('#dgo').onclick=go; $('#dc').onkeydown=e=>{ if(e.key==='Enter') go(); }; if(innerWidth>820) $('#dc').focus();
   $('#dqr').onclick=()=>scanQR(txt=>{ const m=String(txt).match(/(\d+)(?!.*\d)/); if(!m){ toast('QR no válido',true); return; } $('#dc').value=String(parseInt(m[1],10)); go(); });
 }
