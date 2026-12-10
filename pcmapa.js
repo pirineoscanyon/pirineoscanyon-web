@@ -27,16 +27,16 @@ const CSS=`
 .pcm-chip b{font-weight:600;color:#6e6e73;font-size:13px}
 .pcm-chip.off{opacity:.4}
 .pcm-map{isolation:isolate;position:relative;height:60vh;min-height:380px;max-height:640px;border-radius:16px;border:1px solid #e3e3e8;overflow:hidden;z-index:0;box-shadow:0 4px 18px rgba(0,0,0,.08)}
-.pcm-map{background:#d6e8a8}.pcm-map .leaflet-control-layers{border:0;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.2);font:12px system-ui}
+.pcm-map{background:#e6ecd0}.pcm-map .leaflet-control-layers{border:0;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.2);font:12px system-ui}
 .pcm-map .leaflet-control-zoom{border:0;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 .pcm-map .leaflet-control-zoom a{border-radius:8px;color:#333}
 .pcm-pin{position:relative}
-.pcm-pin .d{position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--c);border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;transition:transform .15s}
+.pcm-pin .d{position:absolute;left:0;top:0;width:38px;height:38px;border-radius:50%;background:var(--c);border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;transition:transform .15s}
 .pcm-pin:hover .d{transform:scale(1.15)}
-.pcm-pin .d svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.pcm-pin.sede .d{width:44px;height:44px;border-width:3px}
-.pcm-pin.sede .d svg{width:22px;height:22px;fill:#fff}
-.pcm-pin.sede::after{content:'';position:absolute;left:-8px;top:-8px;width:60px;height:60px;border-radius:50%;background:var(--c);opacity:.25;animation:pcmp 2.2s infinite;z-index:-1}
+.pcm-pin .d svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pcm-pin.sede .d{width:54px;height:54px;border-width:3px}
+.pcm-pin.sede .d svg{width:28px;height:28px;fill:#fff}
+.pcm-pin.sede::after{content:'';position:absolute;left:-8px;top:-8px;width:70px;height:70px;border-radius:50%;background:var(--c);opacity:.25;animation:pcmp 2.2s infinite;z-index:-1}
 @keyframes pcmp{0%{transform:scale(.6);opacity:.4}100%{transform:scale(1.3);opacity:0}}
 .pcm-pin.off{opacity:.4}
 .leaflet-popup-content-wrapper{border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
@@ -94,7 +94,7 @@ async function mount(root, places, opts){
   try{PCMap._art(map,ctl,claro)}catch(e){console.warn(e)}
   const layers={}, on=new Set(Object.keys(CAT));
   const pop=p=>`<div class="pcm-pp"><div class="h" style="background:${CAT[p.category][1]}">${CAT[p.category][0]}${p.visible===false?' · oculto':''}</div><div class="b"><b class="n">${esc(p.name)}</b>${p.description?`<p>${esc(p.description)}</p>`:''}${p.phone?`<a class="l" href="tel:${esc(String(p.phone).replace(/\s/g,''))}">${esc(p.phone)}</a>`:''}${safe(p.url)?`<a class="l" href="${esc(safe(p.url))}" target="_blank" rel="noopener">Más información</a>`:''}<div class="acts"><a class="go" href="${dir(p)}" target="_blank" rel="noopener">Cómo llegar</a><a class="gv" href="${view(p)}" target="_blank" rel="noopener">Ver en Google Maps</a></div></div></div>`;
-  const mk=p=>{ const sz=p.category==='sede'?44:30, off=p.visible===false;
+  const mk=p=>{ const sz=p.category==='sede'?54:38, off=p.visible===false;
     const m=L.marker([p.lat,p.lng],{icon:L.divIcon({className:'pcm-pin '+p.category+(off?' off':''),html:`<div class="d" style="--c:${CAT[p.category][1]}">${icon(p.category)}</div>`,iconSize:[sz,sz],iconAnchor:[sz/2,sz/2]}),zIndexOffset:p.category==='sede'?1000:0}).bindTooltip(p.name,{direction:'top',offset:[0,-sz/2]});
     if(opts.admin&&opts.onPick) m.on('click',()=>opts.onPick(p)); else m.bindPopup(pop(p),{closeButton:true,maxWidth:280});
     return m; };
@@ -115,7 +115,7 @@ window.PCMap={mount,CAT,dir,view,esc};
   /* ===== Mapa ilustrado (datos OpenStreetMap guardados en Supabase: map_art) ===== */
   (function(){
     var ArtC=null;function mk(){ if(ArtC) return ArtC;
-    var C={land:'#dbe9b0',res:'#f1e6c6',farm:'#e6f0a8',meadow:'#cfe6a0',wood:'#a9d683',woodE:'#7fb85e',scrub:'#c3e08f',rock:'#dcd3c1',cem:'#cfe2c2',park:'#e5e5dc',sport:'#bfe3a0',ind:'#e4dccd',water:'#5bb4d8',waterE:'#a7dcee',roadE:'#c9a468',road:'#fff3cf',main:'#ffe9a8',foot:'#d3b27c'};
+    var C={land:'#e6ecd0',res:'#efe9d8',farm:'#ecf0cc',meadow:'#dde9c4',wood:'#bcd7a0',woodE:'#98bb7e',scrub:'#d2e2b4',rock:'#dcd3c1',cem:'#cfe2c2',park:'#e5e5dc',sport:'#cfe4b8',ind:'#e4dccd',water:'#88bcd4',waterE:'#bddcea',roadE:'#cdb98f',road:'#fbf6e6',main:'#f6ecc8',foot:'#d3b27c'};
     var CR=L.CRS.EPSG3857, LU=[C.res,C.farm,C.meadow,C.wood,C.scrub,C.rock,C.cem,C.park,C.sport,C.ind,C.farm];
     function rnd(a,b,c){var h=(a*374761393+b*668265263+c*2147483647)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296}
     function dec(D,flat){var o=[],x=0,y=0;for(var i=0;i<flat.length;i+=2){x+=flat[i];y+=flat[i+1];o.push([D.y+y/D.s,D.x+x/D.s]);}return o}
@@ -154,7 +154,7 @@ window.PCMap={mount,CAT,dir,view,esc};
         order.forEach(function(q){if(q===4&&z<15)return;if(q===5&&z<15)return;if(q===3&&z<14)return;var w=Math.max(1,W2[q]*k);P.hw.forEach(function(f){if(f.c!==q||!vis(f.b))return;path(f.p);if(q===4||q===5){g.setLineDash([w*2.5,w*2]);g.strokeStyle=C.foot;g.lineWidth=Math.max(1,w*.9)}else{g.setLineDash([]);g.strokeStyle=C.roadE;g.lineWidth=w+Math.max(1.6,2.4*k)}g.stroke();g.setLineDash([])})});
         order.forEach(function(q){if(q>=4)return;if(q===3&&z<14)return;var w=Math.max(1,W2[q]*k);P.hw.forEach(function(f){if(f.c!==q||!vis(f.b))return;path(f.p);g.strokeStyle=q===0?C.main:C.road;g.lineWidth=w;g.stroke()})});
         /* edificios con su forma real */
-        if(z>=13){var sh=Math.max(.6,1.2*k);P.bl.forEach(function(f){if(!vis(f.b))return;path(f.p,true);g.save();g.translate(sh,sh);g.fillStyle='rgba(90,60,40,.22)';g.fill();g.restore();path(f.p,true);g.fillStyle='#eaa98a';g.fill();g.strokeStyle='#b0674a';g.lineWidth=Math.max(.6,.9*k);g.stroke()})}
+        if(z>=13){var sh=Math.max(.6,1.2*k);P.bl.forEach(function(f){if(!vis(f.b))return;path(f.p,true);g.fillStyle='#e4b9a2';g.fill()})}
         /* nombres de calles y ríos */
         g.textAlign='center';g.textBaseline='middle';
         if(z>=16){g.font='600 '+Math.min(13,9+(z-16)*1.5)+'px system-ui,sans-serif';P.hw.forEach(function(f){if(!f.n||f.c>3||!vis(f.b))return;var p=f.p,best=0,bi=0;for(var i=0;i<p.length-2;i+=2){var l=Math.hypot(p[i+2]-p[i],p[i+3]-p[i+1]);if(l>best){best=l;bi=i}}if(best<g.measureText(f.n).width*.8)return;var mx=(p[bi]+p[bi+2])/2-ox,my=(p[bi+1]+p[bi+3])/2-oy;if(mx<0||mx>S||my<0||my>S)return;var a=Math.atan2(p[bi+3]-p[bi+1],p[bi+2]-p[bi]);if(a>Math.PI/2)a-=Math.PI;if(a<-Math.PI/2)a+=Math.PI;g.save();g.translate(mx,my);g.rotate(a);g.lineWidth=3.5;g.strokeStyle='rgba(255,255,255,.9)';g.strokeText(f.n,0,0);g.fillStyle='#6b4a2a';g.fillText(f.n,0,0);g.restore()})}
