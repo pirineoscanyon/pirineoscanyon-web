@@ -60,6 +60,11 @@ main{flex:1;min-width:0;max-width:1120px;margin:0 auto;padding:26px 28px}
 .st td{text-align:center;padding:7px 14px;border-bottom:1px solid var(--line)}
 .st tr.tot td{border-top:2px solid var(--ink);border-bottom:0;font-weight:700}
 .shirts .st tbody tr:hover{background:#fafafa}
+.pm{height:340px;border-radius:12px;border:1px solid var(--line);margin:10px 0 14px;z-index:0}
+.pin span{display:block;width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5);color:#fff;text-align:center;line-height:22px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;flex:none}
+.pl{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}.pl:first-child{border-top:0}
+.pl.off .pln{opacity:.55}.pln{flex:1;min-width:0;display:flex;flex-direction:column}.pln small{color:var(--mut)}
 .door-msg{font-size:17px;margin-top:12px;min-height:24px}
 .agenda{display:none}
 .dtabs{display:flex;gap:8px;margin-bottom:10px}
@@ -289,6 +294,7 @@ select.kind{font-size:13px;padding:4px 6px;border-radius:8px}
       <button data-t="barr">Barrancos</button>
       <button data-t="act">Actividades</button>
       <button data-t="cena">Cena</button>
+      <button data-t="mapa">Mapa</button>
       <button data-t="log">Historial</button>
     </nav>
     <div class="sfoot"><span class="who" id="who"></span><button class="b ghost sm" id="out">Salir</button></div>
@@ -304,6 +310,7 @@ select.kind{font-size:13px;padding:4px 6px;border-radius:8px}
 </nav>
 <div id="more"><div class="sheet">
   <button data-t="prog"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg> Programa</button>
+  <button data-t="mapa"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></svg> Mapa</button>
   <button data-t="cena"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2.2 1.5-3 4-3 7h3"/></svg> Cena / comensales</button>
   <button data-t="log"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg> Historial</button>
   <button id="out2"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"/></svg> Salir</button>
@@ -356,8 +363,8 @@ $('#nav').onclick = e => { const b=e.target.closest('button'); if(b) show(b.data
 $('#tabbar').onclick = e => { const b=e.target.closest('button'); if(!b) return; if(b.id==='moreb'){ $('#more').classList.add('open'); return; } show(b.dataset.t); };
 $('#more').onclick = e => { const b=e.target.closest('button'); $('#more').classList.remove('open'); if(b&&b.id==='out2'){ $('#out').click(); } else if(b&&b.dataset.t) show(b.dataset.t); };
 function show(t){
-  clearInterval(live); tab=t; document.querySelectorAll('#nav button,#tabbar button[data-t],#more button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); { const mb=$('#moreb'); if(mb) mb.classList.toggle('on',['prog','cena','log'].includes(t)); window.scrollTo(0,0); }
-  ({part:vPart,ci:vPart,prog:vProg,barr:()=>barrMode==='seg'?vDonde():vBarr(),act:vAct,cena:vCena,log:vLog})[t]();
+  clearInterval(live); tab=t; document.querySelectorAll('#nav button,#tabbar button[data-t],#more button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); { const mb=$('#moreb'); if(mb) mb.classList.toggle('on',['prog','mapa','cena','log'].includes(t)); window.scrollTo(0,0); }
+  ({part:vPart,ci:vPart,prog:vProg,barr:()=>barrMode==='seg'?vDonde():vBarr(),act:vAct,mapa:vMapa,cena:vCena,log:vLog})[t]();
   if(t==='barr'&&barrMode==='seg') live=setInterval(()=>{ if(tab==='barr' && barrMode==='seg' && !document.hidden) vDonde(); },30000);
 }
 
@@ -677,6 +684,61 @@ async function vDoor(acts,tabs,bindTabs,SHORT){
   document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{ if(!confirm('¿Quitar a esta persona de la actividad?')) return; try{ await run(sb.from('bookings').delete().eq('id',b.dataset.rm)); toast('Quitado'); vAct(); }catch{} });
   $('#dgo').onclick=go; $('#dc').onkeydown=e=>{ if(e.key==='Enter') go(); }; if(innerWidth>820) $('#dc').focus();
   $('#dqr').onclick=()=>scanQR(txt=>{ const m=String(txt).match(/(\d+)(?!.*\d)/); if(!m){ toast('QR no válido',true); return; } $('#dc').value=String(parseInt(m[1],10)); go(); });
+}
+
+
+/* ---------- mapa de lugares de interés ---------- */
+const CAT={sede:['Palacio de Congresos (sede)','#AA132E'],bano:['Baños públicos','#2b7ea6'],parking:['Parking','#555555'],furgo:['Furgos y caravanas','#8a6a2a'],alojamiento:['Alojamiento','#8e3fa8'],comer:['Bares y restaurantes','#e07a10'],gasolinera:['Gasolineras','#0e9aa7'],super:['Supermercados','#3b8a3e'],panaderia:['Panaderías','#c28a1b'],otro:['Otros','#6e6e73']};
+let mapF='all', mapLeaflet=null;
+const loadLeaflet=()=>mapLeaflet||(mapLeaflet=new Promise((ok,ko)=>{ if(window.L) return ok();
+  const l=document.createElement('link'); l.rel='stylesheet'; l.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css'; document.head.appendChild(l);
+  const sc=document.createElement('script'); sc.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js'; sc.onload=ok; sc.onerror=()=>{ mapLeaflet=null; ko(); }; document.head.appendChild(sc); }));
+const pinIcon=(cat)=>L.divIcon({className:'pin',html:`<span style="background:${CAT[cat][1]};${cat==='sede'?'width:26px;height:26px;font-size:15px':''}">${cat==='sede'?'★':''}</span>`,iconSize:cat==='sede'?[26,26]:[16,16],iconAnchor:cat==='sede'?[13,13]:[8,8]});
+async function vMapa(){
+  const rows=await run(sb.from('places').select('*').order('name'));
+  const shown=rows.filter(p=>mapF==='all'||p.category===mapF);
+  const hidden=shown.filter(p=>!p.visible).length;
+  $('#main').innerHTML=`<div class="row"><h2 style="margin:0;flex:1">Mapa de lugares de interés</h2><button class="b red" id="newp">+ Nuevo punto</button></div>
+  <div class="mut" style="margin-bottom:8px">Lo que marques como visible aparece en la página pública del mapa (pirineoscanyon.com/mapa). Los puntos importados de OpenStreetMap entran ocultos: revísalos y publícalos.</div>
+  <div class="chips"><button class="chip${mapF==='all'?' on':''}" data-mf="all">Todos <b>${rows.length}</b></button>${Object.entries(CAT).map(([k,v])=>`<button class="chip${mapF===k?' on':''}" data-mf="${k}"><span class="dot" style="background:${v[1]}"></span>${v[0]} <b>${rows.filter(p=>p.category===k).length}</b></button>`).join('')}</div>
+  <div id="pm" class="pm"></div>
+  <div class="card hide" id="fc"><h2 id="ft">Nuevo punto</h2>
+    <form id="pf"><input type="hidden" name="id">
+      <div class="grid">
+        <label>Nombre<input name="name" required></label>
+        <label>Categoría<select name="category">${Object.entries(CAT).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select></label>
+        <label>Latitud<input name="lat" required inputmode="decimal" placeholder="42.4503"></label>
+        <label>Longitud<input name="lng" required inputmode="decimal" placeholder="0.0629"></label>
+        <label>Enlace (Google Maps o web)<input name="url" type="url" placeholder="https://…"></label>
+        <label>Teléfono<input name="phone"></label>
+      </div>
+      <div class="mut">Consejo: con este formulario abierto, haz clic en el mapa y se rellenan latitud y longitud.</div>
+      <label class="ta">Descripción (opcional)<textarea name="description" rows="2"></textarea></label>
+      <label class="chk"><input type="checkbox" name="visible"> Visible en el mapa público</label>
+      <div class="row" style="margin-top:12px"><button class="b red">Guardar</button><button type="button" class="b ghost" id="cl">Cancelar</button><button type="button" class="b ghost hide" id="dl">Borrar</button></div>
+    </form></div>
+  <div class="card"><div class="row" style="margin:0 0 8px"><b style="flex:1">${shown.length} puntos${mapF==='all'?'':' · '+CAT[mapF][0]}</b>${hidden?`<button class="b sm" id="pubs">Publicar los ${hidden} ocultos</button>`:''}</div>
+  <div id="plist">${shown.map(p=>`<div class="pl${p.visible?'':' off'}"><span class="dot" style="background:${CAT[p.category][1]}"></span><div class="pln"><b>${esc(p.name)}</b><small>${CAT[p.category][0]}${p.visible?'':' · oculto'}</small></div><button class="b sm ghost" data-pv="${p.id}">${p.visible?'Ocultar':'Publicar'}</button><button class="b sm ghost" data-pe="${p.id}">Editar</button></div>`).join('')||'<div class="mut">Sin puntos todavía.</div>'}</div></div>`;
+  const f=$('#pf'); let cur=null, tmp=null, map=null;
+  const open=p=>{ cur=p; $('#fc').classList.remove('hide'); f.reset(); f.id.value=''; f.visible.checked=true; $('#dl').classList.toggle('hide',!p); $('#ft').textContent=p?'Editar punto':'Nuevo punto';
+    if(p){ ['name','category','lat','lng','url','phone','description'].forEach(k=>f[k].value=p[k]??''); f.visible.checked=!!p.visible; if(map) map.setView([p.lat,p.lng],17); }
+    $('#fc').scrollIntoView({behavior:'smooth'}); };
+  $('#newp').onclick=()=>open(null);
+  $('#cl').onclick=()=>$('#fc').classList.add('hide');
+  $('#dl').onclick=async()=>{ if(!confirm('¿Borrar este punto?')) return; try{ await run(sb.from('places').delete().eq('id',cur.id)); toast('Punto borrado'); vMapa(); }catch{} };
+  f.onsubmit=async e=>{ e.preventDefault(); const lat=parseFloat(String(f.lat.value).replace(',','.')), lng=parseFloat(String(f.lng.value).replace(',','.')); if(isNaN(lat)||isNaN(lng)){ toast('Latitud y longitud no válidas',true); return; }
+    const o={name:f.name.value.trim(),category:f.category.value,lat,lng,url:f.url.value.trim()||null,phone:f.phone.value.trim()||null,description:f.description.value.trim()||null,visible:f.visible.checked};
+    try{ if(f.id.value||cur) await run(sb.from('places').update(o).eq('id',cur.id)); else await run(sb.from('places').insert(o)); toast('Guardado'); vMapa(); }catch{} };
+  $('#main').onclick=async e=>{ const t=e.target;
+    const mf=t.closest('[data-mf]'); if(mf){ mapF=mf.dataset.mf; return vMapa(); }
+    const pe=t.closest('[data-pe]'); if(pe) return open(rows.find(x=>x.id===pe.dataset.pe));
+    const pv=t.closest('[data-pv]'); if(pv){ const p=rows.find(x=>x.id===pv.dataset.pv); try{ await run(sb.from('places').update({visible:!p.visible}).eq('id',p.id)); vMapa(); }catch{} return; }
+    if(t.closest('#pubs')){ if(!confirm('¿Publicar '+hidden+' puntos ocultos?')) return; try{ await run(sb.from('places').update({visible:true}).in('id',shown.filter(p=>!p.visible).map(p=>p.id))); toast('Publicados'); vMapa(); }catch{} } };
+  try{ await loadLeaflet(); }catch{ $('#pm').innerHTML='<div class="mut" style="padding:20px">No se ha podido cargar el mapa.</div>'; return; }
+  map=L.map('pm',{scrollWheelZoom:false}).setView([42.4503,0.0629],14);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+  shown.forEach(p=>L.marker([p.lat,p.lng],{icon:pinIcon(p.category),opacity:p.visible?1:.45}).addTo(map).bindTooltip(p.name).on('click',()=>open(p)));
+  map.on('click',ev=>{ if($('#fc').classList.contains('hide')) return; f.lat.value=ev.latlng.lat.toFixed(6); f.lng.value=ev.latlng.lng.toFixed(6); if(tmp) tmp.remove(); tmp=L.circleMarker(ev.latlng,{radius:8,color:'#AA132E'}).addTo(map); });
 }
 
 /* ---------- ficha visual de barranco ---------- */
