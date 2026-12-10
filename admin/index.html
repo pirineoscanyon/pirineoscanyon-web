@@ -257,6 +257,7 @@ select.kind{font-size:13px;padding:4px 6px;border-radius:8px}
 .tday{border-top:1px solid #eee;padding:12px 0}.tl{display:flex;flex-direction:column;font-size:11px;color:#777;gap:2px}.tl input{width:auto}
 .tchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tchip{background:#f3f3f3;border-radius:999px;padding:4px 6px 4px 12px;font-size:13px;font-weight:600;display:inline-flex;gap:4px;align-items:center}
 .tchip button{border:0;background:#ddd;border-radius:50%;width:18px;height:18px;line-height:16px;cursor:pointer;font-size:13px;padding:0}
+.tocc .cq{width:46px;padding:2px 4px;font-size:13px;border-radius:6px;text-align:center}.tocc .cq.ov{border-color:var(--red);font-weight:700}
 .tocc{border:1px solid #e3e3e3;border-radius:12px;padding:6px 12px;font-size:13px}.tocc b{margin-right:8px}.tocc.some{background:#eef6ee;border-color:#b9d8b9}.tocc.full{background:#fbe9ec;border-color:#e5a3ae}
 </style>
 </head>
@@ -681,10 +682,13 @@ function ficha(a){
 let barrSel=null,barrQ='',barrDay='all';
 const DAYLAB={'2027-06-11':'Vie 11','2027-06-12':'Sáb 12','2027-06-13':'Dom 13'};
 async function vBarr(){
-  const [acts,{bk},tur,bks] = await Promise.all([run(sb.from('activities').select('*').eq('kind','barranco').order('title')),counts(),run(sb.from('turnos').select('starts_at').order('starts_at')),run(sb.from('bookings').select('activity_id,slot_at'))]);
+  const [acts,{bk},tur,bks,cup] = await Promise.all([run(sb.from('activities').select('*').eq('kind','barranco').order('title')),counts(),run(sb.from('turnos').select('starts_at').order('starts_at')),run(sb.from('bookings').select('activity_id,slot_at')),run(sb.from('turno_cupos').select('*'))]);
   const TD=['2027-06-12','2027-06-13'];
   const tw={}; TD.forEach(d=>tw[d]=tur.filter(t=>dkey(t.starts_at)===d).map(t=>hm(t.starts_at)));
   const occ={}; bks.forEach(b=>{ if(b.slot_at){ const k=b.activity_id+'|'+hm(b.slot_at)+'|'+dkey(b.slot_at); occ[k]=(occ[k]||0)+1; } });
+  const cupo={}; cup.forEach(c=>cupo[c.activity_id+'|'+hm(c.slot_at)+'|'+dkey(c.slot_at)]=c.capacity);
+  const slotIso={}; tur.forEach(t=>slotIso[dkey(t.starts_at)+'|'+hm(t.starts_at)]=t.starts_at);
+  const capOf=(a,d,h)=>{ const v=cupo[a.id+'|'+h+'|'+d]; return v==null?a.capacity:v; };
   const grs = await run(sb.from('groups').select('activity_id'));
   const gc={}; grs.forEach(g=>gc[g.activity_id]=(gc[g.activity_id]||0)+1);
   $('#main').innerHTML = `
@@ -766,7 +770,7 @@ async function vBarr(){
     if(sel){ const t=stOf(sel);
       L.innerHTML=`<div class="row" style="margin:6px 0 10px"><button class="b sm ghost" data-back="1">← Todos los barrancos</button><button class="b sm ghost" style="margin-left:auto" data-e="${sel.id}">Editar</button></div>
       <div class="stats"><div class="stat"><b>${t.n}${sel.capacity?' / '+sel.capacity:''}</b>Personas apuntadas</div><div class="stat"><b>${t.g}</b>Grupos</div><div class="stat"><b>${sel.capacity||'—'}</b>Plazas por turno</div></div>
-      ${slotsAll().length?`<div class="card">${TD.map(d=>tw[d].length?`<div class="tday"><b>${DAYLAB[d].replace('Sáb','Sábado').replace('Dom','Domingo')}</b><div class="tchips">${tw[d].map(h=>{const n=occ[sel.id+'|'+h+'|'+d]||0,full=sel.capacity&&n>=sel.capacity;return `<span class="tocc${full?' full':n?' some':''}"><b>${h}</b>${n}${sel.capacity?' / '+sel.capacity:''}</span>`;}).join('')}</div></div>`:'').join('')}</div>`:'<div class="card mut">Define primero los turnos de entrada (arriba).</div>'}
+      ${slotsAll().length?`<div class="card">${TD.map(d=>tw[d].length?`<div class="tday"><b>${DAYLAB[d].replace('Sáb','Sábado').replace('Dom','Domingo')}</b><div class="tchips">${tw[d].map(h=>{const n=occ[sel.id+'|'+h+'|'+d]||0,cp=capOf(sel,d,h),ov=cupo[sel.id+'|'+h+'|'+d],full=cp!=null&&n>=cp;return `<span class="tocc${full?' full':n?' some':''}"><b>${h}</b>${n} / <input class="cq${ov!=null?' ov':''}" type="number" min="0" inputmode="numeric" data-cq="${d}|${h}" data-a="${sel.id}" value="${ov==null?'':ov}" placeholder="${sel.capacity==null?'∞':sel.capacity}" title="Cupo de este turno (vacío = ${sel.capacity==null?'sin límite':sel.capacity+', el general'})"></span>`;}).join('')}</div></div>`:'').join('')}</div>`:'<div class="card mut">Define primero los turnos de entrada (arriba).</div>'}
       ${ficha(sel)}`; return; }
     const q=barrQ.trim().toLowerCase();
     let list=acts.filter(a=>(!q||(a.title+' '+(a.place||'')).toLowerCase().includes(q))&&(barrDay==='all'||(barrDay==='none'?!a.capacity:true)));
@@ -785,6 +789,8 @@ async function vBarr(){
   $('#newb').onclick=()=>open(null); $('#cl').onclick=()=>$('#fc').classList.add('hide');
   $('#dl').onclick=async()=>{ if(await delAct(cur.id)) vBarr(); };
   f.onsubmit=async e=>{ e.preventDefault(); INFO.parkings=parkParse($('#parks').value); INFO.secuencia=$('#seq').value.trim(); f.dataset.info=JSON.stringify(INFO); await saveAct(f,'barranco'); vBarr(); };
+  $('#main').onchange=async e=>{ const i=e.target.closest('input.cq'); if(!i) return; const [d,h]=i.dataset.cq.split('|'); const v=i.value===''?null:Math.max(0,parseInt(i.value,10)); if(v!==null&&isNaN(v)) return;
+    try{ await run(sb.rpc('admin_set_cupo',{p_activity:i.dataset.a,p_slot:slotIso[d+'|'+h],p_capacity:v})); toast(v===null?'Cupo general':'Cupo del turno '+h+': '+v); vBarr(); }catch{} };
   $('#main').onclick=e=>{ const t=e.target;
     const b=t.closest('[data-e]'); if(b) return open(acts.find(x=>x.id===b.dataset.e));
     if(t.closest('[data-back]')){ barrSel=null; return drawList(); }
@@ -802,7 +808,7 @@ let cenaF='all';
 async function vCena(){
   const acts = await run(sb.from('activities').select('*').eq('kind','cena').order('starts_at'));
   const ids = acts.map(a=>a.id);
-  const bks = ids.length ? await run(sb.from('bookings').select('activity_id,participant:participants(full_name,code,allergies,menu)').in('activity_id',ids)) : [];
+  const bks = ids.length ? await run(sb.from('bookings').select('activity_id,participant:participants(full_name,code,allergies,menu,gluten_free)').in('activity_id',ids)) : [];
   $('#main').innerHTML = `
   <div class="row"><h2 style="margin:0;flex:1">Cena · Comensales</h2><button class="b red" id="newc">+ Nueva cena</button></div>
   <div class="card hide" id="fc"><h2 id="ft">Nueva cena</h2>
@@ -823,17 +829,17 @@ async function vCena(){
     const al=x=>!!(x.allergies&&x.allergies.trim()), V=x=>x.menu==='vegetariano', N=x=>x.menu==='no_vegetariano';
     const cnt=(fn)=>m.filter(fn).length;
     const rows=[['Vegetariano',V],['No vegetariano',N],['Sin indicar',x=>!V(x)&&!N(x)]];
-    const FL={all:['Todos',()=>true],veg:['Vegetarianos',V],nov:['No vegetarianos',N],ale:['Con alergias o intolerancias',al],sin:['Sin indicar menú',x=>!V(x)&&!N(x)]};
+    const FL={all:['Todos',()=>true],veg:['Vegetarianos',V],nov:['No vegetarianos',N],ale:['Con alergias o intolerancias',al],sin:['Sin indicar menú',x=>!V(x)&&!N(x)],glu:['Sin gluten',x=>!!x.gluten_free]};
     const shown=m.filter(FL[cenaF][1]);
     return `<div class="card"><div class="row"><h2 style="margin:0">${esc(a.title)}</h2><span class="mut">${fdt(a.starts_at)} · ${placeLink(a)}</span><button class="b sm ghost" style="margin-left:auto" data-e="${a.id}">Editar</button></div>
-    <div class="stats"><div class="stat"><b>${m.length}${a.capacity?' / '+a.capacity:''}</b>Comensales</div></div>
+    <div class="stats"><div class="stat"><b>${m.length}${a.capacity?' / '+a.capacity:''}</b>Comensales</div><div class="stat"><b>${cnt(x=>!!x.gluten_free)}</b>Sin gluten</div></div>
     <div class="scroll"><table class="xt"><thead><tr><th>Menú</th><th>Sin alergias</th><th>Con alergias o intolerancias</th><th>Total</th></tr></thead><tbody>
     ${rows.filter(r=>r[0]!=='Sin indicar'||cnt(r[1])).map(r=>`<tr><td><b>${r[0]}</b></td><td>${cnt(x=>r[1](x)&&!al(x))}</td><td>${cnt(x=>r[1](x)&&al(x))}</td><td><b>${cnt(r[1])}</b></td></tr>`).join('')}
     <tr class="tot"><td><b>Total</b></td><td><b>${cnt(x=>!al(x))}</b></td><td><b>${cnt(al)}</b></td><td><b>${m.length}</b></td></tr>
     </tbody></table></div>
     <div class="chips" style="margin:14px 0 8px">${Object.entries(FL).map(([k,v])=>`<button class="chip${cenaF===k?' on':''}" data-f="${k}">${v[0]} <b>${m.filter(v[1]).length}</b></button>`).join('')}</div>
     <div class="scroll"><table class="rt"><thead><tr><th>Cód.</th><th>Nombre</th><th>Menú</th><th>Alergias / intolerancias</th></tr></thead><tbody>
-    ${shown.map(x=>`<tr><td class="c-code" data-l="Cód.">${x.code?pad(x.code):''}</td><td class="c-name">${esc(x.full_name)}</td><td data-l="Menú">${V(x)?'Vegetariano':N(x)?'No vegetariano':'<span class="mut">—</span>'}</td><td data-l="Alergias">${al(x)?`<span class="tag">${esc(x.allergies)}</span>`:'<span class="mut">Ninguna</span>'}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">Nadie en esta lista</td></tr>'}
+    ${shown.map(x=>`<tr><td class="c-code" data-l="Cód.">${x.code?pad(x.code):''}</td><td class="c-name">${esc(x.full_name)}</td><td data-l="Menú">${V(x)?'Vegetariano':N(x)?'No vegetariano':'<span class="mut">—</span>'}${x.gluten_free?' <span class="tag">Sin gluten</span>':''}</td><td data-l="Alergias">${al(x)?`<span class="tag">${esc(x.allergies)}</span>`:'<span class="mut">Ninguna</span>'}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">Nadie en esta lista</td></tr>'}
     </tbody></table></div>
     <div class="row" style="margin-top:12px"><button class="b ghost" data-x="${a.id}">Exportar lista completa (CSV)</button></div>
     <div class="mut">Datos de salud: solo para la organización. Borrar tras el evento.</div></div>`;}).join('')||'<div class="card mut">Aún no hay cena creada.</div>'}`;
@@ -845,7 +851,7 @@ async function vCena(){
   $('#main').onclick=e=>{ const b=e.target.closest('[data-e]'), x=e.target.closest('[data-x]'), fl=e.target.closest('[data-f]');
     if(fl){ cenaF=fl.dataset.f; return vCena(); }
     if(b) open(acts.find(a=>a.id===b.dataset.e));
-    if(x){ const m=bks.filter(k=>k.activity_id===x.dataset.x); csv([['Código','Nombre','Menú','Alergias / intolerancias'],...m.map(k=>[k.participant.code?pad(k.participant.code):'',k.participant.full_name,k.participant.menu==='vegetariano'?'Vegetariano':k.participant.menu==='no_vegetariano'?'No vegetariano':'',k.participant.allergies||''])],'cena.csv'); } };
+    if(x){ const m=bks.filter(k=>k.activity_id===x.dataset.x); csv([['Código','Nombre','Menú','Sin gluten','Alergias / intolerancias'],...m.map(k=>[k.participant.code?pad(k.participant.code):'',k.participant.full_name,k.participant.menu==='vegetariano'?'Vegetariano':k.participant.menu==='no_vegetariano'?'No vegetariano':'',k.participant.gluten_free?'Sí':'',k.participant.allergies||''])],'cena.csv'); } };
 }
 
 /* ---------- quién está dónde (barrancos en vivo) ---------- */
