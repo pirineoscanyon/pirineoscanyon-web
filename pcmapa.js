@@ -158,7 +158,7 @@ window.PCMap={mount,CAT,dir,view,esc};
         /* nombres de calles y ríos */
         g.textAlign='center';g.textBaseline='middle';
         if(z>=16){g.font='600 '+Math.min(13,9+(z-16)*1.5)+'px system-ui,sans-serif';P.hw.forEach(function(f){if(!f.n||f.c>3||!vis(f.b))return;var p=f.p,best=0,bi=0;for(var i=0;i<p.length-2;i+=2){var l=Math.hypot(p[i+2]-p[i],p[i+3]-p[i+1]);if(l>best){best=l;bi=i}}if(best<g.measureText(f.n).width*.8)return;var mx=(p[bi]+p[bi+2])/2-ox,my=(p[bi+1]+p[bi+3])/2-oy;if(mx<0||mx>S||my<0||my>S)return;var a=Math.atan2(p[bi+3]-p[bi+1],p[bi+2]-p[bi]);if(a>Math.PI/2)a-=Math.PI;if(a<-Math.PI/2)a+=Math.PI;g.save();g.translate(mx,my);g.rotate(a);g.lineWidth=3.5;g.strokeStyle='rgba(255,255,255,.9)';g.strokeText(f.n,0,0);g.fillStyle='#6b4a2a';g.fillText(f.n,0,0);g.restore()})}
-        if(z>=13){g.font='700 '+(z>=15?15:12)+'px Georgia,serif';P.pl.forEach(function(p){var x=p[2]-ox,y=p[3]-oy;if(x<-60||x>S+60||y<-20||y>S+20)return;g.lineWidth=4;g.strokeStyle='rgba(255,255,255,.9)';g.strokeText(p[0],x,y);g.fillStyle='#4a3a1f';g.fillText(p[0],x,y)})}
+        if(z>=12){g.font='700 '+(z>=15?15:13)+'px Georgia,serif';P.pl.forEach(function(p){var ty=p[1],mz=/^(town|village)$/.test(ty)?12:(ty==='hamlet'||ty==='suburb')?14:16;if(z<mz||!p[0])return;var x=p[2]-ox,y=p[3]-oy;if(x<-60||x>S+60||y<-20||y>S+20)return;g.lineWidth=4;g.strokeStyle='rgba(255,255,255,.9)';g.strokeText(p[0],x,y);g.fillStyle='#4a3a1f';g.fillText(p[0],x,y)})}
         return cv}
     });
     ArtC=Art;return ArtC}
