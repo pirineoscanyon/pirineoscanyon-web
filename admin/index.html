@@ -207,9 +207,9 @@ a.b.sm{padding:3px 9px;font-size:13px;border-radius:8px}
 .stats.insc .stat{border-left:4px solid var(--red)}
 .stats.insc{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}
 .stats.insc .stat{min-width:0}
-.stats.insc .stat.cap{grid-column:span 2;background:#fff7f8;border-color:#e9b9c1}
-.stats.insc .stat.cap .bar{height:6px;border-radius:3px;background:#eee;margin-top:6px;overflow:hidden}
-.stats.insc .stat.cap .bar i{display:block;height:100%;background:var(--red)}
+.aforo{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:-4px 0 16px;padding:8px 14px;border:1px dashed #cfcfd4;border-radius:10px;font-size:13px}
+.aforo .bar{flex:1;min-width:120px;height:6px;border-radius:3px;background:#eee;overflow:hidden}
+.aforo .bar i{display:block;height:100%;background:var(--red)}
 .stats.insc .stat.soft{border-left:4px solid #c7c7cc;background:#fafafa}
 details.manual{box-shadow:none;background:#fafafa}
 details.manual summary{cursor:pointer;font-weight:600;color:#444}
@@ -413,17 +413,17 @@ async function vPart(){
     <div class="scroll"><table class="rt"><thead><tr><th>Código</th><th>Nombre</th><th>Tipo</th><th>Camiseta</th><th>Check-in</th></tr></thead><tbody id="pt"></tbody></table></div>
   </div>` : `
   <h2 style="margin:0 0 4px">Inscripciones</h2>
-  <div class="mut" style="margin-bottom:10px">Solicitudes recibidas y su paso hasta quedar aceptadas. Plazas totales provisionales: ${PLAZAS} (por cerrar).</div>
+  <div class="mut" style="margin-bottom:10px">Solicitudes recibidas y su paso hasta quedar aceptadas.</div>
   <div class="stats insc">
     <div class="stat"><b>${all.length}</b>Solicitudes</div>
     <div class="stat"><b>${c('pendiente')}</b>Pendientes de pago</div>
     <div class="stat"><b>${c('pagado')}</b>Pagadas</div>
     <div class="stat"><b>${c('aceptado')}</b>Aceptadas</div>
-    <div class="stat cap"><b>${Math.max(0,PLAZAS-c('aceptado'))}</b>Plazas libres <span class="mut">de ${PLAZAS} · ${Math.round(100*c('aceptado')/PLAZAS)}% ocupado</span><div class="bar"><i style="width:${Math.min(100,100*c('aceptado')/PLAZAS)}%"></i></div></div>
     <div class="stat"><b>${c('rechazado')}</b>Rechazadas</div>
     <div class="stat soft"><b>${all.filter(r=>r.kind==='colaborador').length}</b>Colaboradores</div>
     <div class="stat soft"><b>${all.filter(r=>r.kind==='invitado').length}</b>Invitados</div>
   </div>
+  <div class="aforo"><span><b>Aforo del evento</b> <span class="mut">· ${PLAZAS} plazas, cifra provisional</span></span><div class="bar"><i style="width:${Math.min(100,100*c('aceptado')/PLAZAS)}%"></i></div><span><b>${Math.max(0,PLAZAS-c('aceptado'))}</b> libres <span class="mut">· ${c('aceptado')} de ${PLAZAS} ocupadas (${Math.round(100*c('aceptado')/PLAZAS)}%)</span></span></div>
 
   <details class="card addman"><summary><span class="plus"><svg viewBox="0 0 12 12" width="12" height="12"><path d="M6 1v10M1 6h10" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span> Añadir persona a mano <span class="mut">· invitaciones, colaboradores o plazas extra</span></summary>
     <form id="np" class="row" style="margin-top:12px">
