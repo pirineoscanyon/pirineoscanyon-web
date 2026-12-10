@@ -408,12 +408,13 @@ async function vPart(){
     <div class="scroll"><table class="rt"><thead><tr><th>Código</th><th>Nombre</th><th>Tipo</th><th>Camiseta</th><th>Check-in</th></tr></thead><tbody id="pt"></tbody></table></div>
   </div>` : `
   <h2 style="margin:0 0 4px">Inscripciones</h2>
-  <div class="mut" style="margin-bottom:10px">Solicitudes recibidas y su paso hasta quedar aceptadas. Las plazas totales se fijarán más adelante.</div>
+  <div class="mut" style="margin-bottom:10px">Solicitudes recibidas y su paso hasta quedar aceptadas. Plazas totales provisionales: ${PLAZAS} (por cerrar).</div>
   <div class="stats insc">
     <div class="stat"><b>${all.length}</b>Solicitudes</div>
     <div class="stat"><b>${c('pendiente')}</b>Pendientes de pago</div>
     <div class="stat"><b>${c('pagado')}</b>Pagadas</div>
     <div class="stat"><b>${c('aceptado')}</b>Aceptadas</div>
+    <div class="stat"><b>${Math.max(0,PLAZAS-c('aceptado'))}</b>Plazas libres <span class="mut">de ${PLAZAS} · ${Math.round(100*c('aceptado')/PLAZAS)}% ocupado</span></div>
     <div class="stat"><b>${c('rechazado')}</b>Rechazadas</div>
     <div class="stat soft"><b>${all.filter(r=>r.kind==='colaborador').length}</b>Colaboradores</div>
     <div class="stat soft"><b>${all.filter(r=>r.kind==='invitado').length}</b>Invitados</div>
@@ -697,6 +698,7 @@ async function vDoor(acts,tabs,bindTabs,SHORT){
 
 /* ---------- mapa de lugares de interés ---------- */
 const CIP={'pabellon': '<path d="M3 20V10l9-6 9 6v10M3 20h18M8 20v-6h8v6M3 10h18"/>', 'sede': '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>', 'alojamiento': '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', 'comer': '<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"/>', 'super': '<path d="M3 4h3l2 11h10l2-8H7M9 20h.01M17 20h.01"/>', 'panaderia': '<path d="M4 12a8 5 0 0 1 16 0v6H4z"/>', 'gasolinera': '<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M2 21h14M6.5 7h5v4h-5zM14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8.5L18.5 6"/>', 'parking': '<text x="12" y="17" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" stroke="none" font-family="Arial">P</text>', 'furgo': '<path d="M2 7h12v9H2zM14 10h5l3 3v3h-8M6 18h.01M18 18h.01"/>', 'bano': '<text x="12" y="16" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" stroke="none" font-family="Arial">WC</text>'};const CI=k=>`<svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round">${CIP[k]||''}</svg>`;
+var PLAZAS=300; /* provisional: por cerrar */
 const CAT={sede:['Palacio de Congresos (sede)','#AA132E'],alojamiento:['Alojamiento','#8e3fa8'],comer:['Comer y beber','#e07a10'],super:['Supermercados','#3b8a3e'],panaderia:['Panaderías','#c28a1b'],gasolinera:['Gasolineras','#111111'],parking:['Parkings','#555555'],furgo:['Furgos y caravanas','#8a6a2a'],pabellon:['Pabellón','#c2410c'],bano:['Baños públicos','#2b7ea6']};
 let mapF='all', mapLeaflet=null;
 const loadLeaflet=()=>mapLeaflet||(mapLeaflet=new Promise((ok,ko)=>{ if(window.L) return ok();
