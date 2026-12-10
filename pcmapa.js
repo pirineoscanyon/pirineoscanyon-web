@@ -6,11 +6,10 @@ const CAT={
   comer:['Comer y beber','#e07a10','<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"/>'],
   super:['Supermercados','#3b8a3e','<path d="M3 4h3l2 11h10l2-8H7M9 20h.01M17 20h.01"/>'],
   panaderia:['Panaderías','#c28a1b','<path d="M4 12a8 5 0 0 1 16 0v6H4z"/>'],
-  gasolinera:['Gasolineras','#0e9aa7','<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>'],
+  gasolinera:['Gasolineras','#111111','<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M2 21h14M6.5 7h5v4h-5zM14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8.5L18.5 6"/>'],
   parking:['Parkings','#4a5568','<text x="12" y="17" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" stroke="none" font-family="Arial">P</text>'],
   furgo:['Furgos y caravanas','#8a6a2a','<path d="M2 7h12v9H2zM14 10h5l3 3v3h-8M6 18h.01M18 18h.01"/>'],
-  bano:['Baños públicos','#2b7ea6','<text x="12" y="16" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" stroke="none" font-family="Arial">WC</text>'],
-  otro:['Otros','#6e6e73','<circle cx="12" cy="12" r="3"/>']
+  bano:['Baños públicos','#2b7ea6','<text x="12" y="16" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" stroke="none" font-family="Arial">WC</text>']
 };
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dir=p=>'https://www.google.com/maps/dir/?api=1&destination='+p.lat+','+p.lng;
