@@ -156,7 +156,10 @@ window.PCMap={mount,CAT,dir,view,esc};
         /* edificios con su forma real */
         if(z>=13){var rw=Math.max(1.4,2*k),sc=z>=17?.94:(z>=15?.88:.8);P.bl.forEach(function(f){if(!vis(f.b))return;var cx=(f.b[0]+f.b[2])/2,cy=(f.b[1]+f.b[3])/2,p=f.p;var pp=function(){g.beginPath();for(var q=0;q<p.length;q+=2){var X=cx+(p[q]-cx)*sc-ox,Y=cy+(p[q+1]-cy)*sc-oy;if(q)g.lineTo(X,Y);else g.moveTo(X,Y)}g.closePath()};
           g.lineJoin='round';pp();g.save();g.translate(rw*.5,rw*.8);g.fillStyle='rgba(140,105,85,.16)';g.fill();g.strokeStyle='rgba(140,105,85,.16)';g.lineWidth=rw;g.stroke();g.restore();
-          pp();g.fillStyle='#efd5c0';g.fill();g.strokeStyle='#c99a7e';g.lineWidth=Math.max(1,1.3*k+.4);g.stroke()})}
+          pp();g.fillStyle='#efd5c0';g.fill();g.strokeStyle='#c99a7e';g.lineWidth=Math.max(.6,1.1*k-.5);g.stroke();
+          if(z>=16&&p.length>=8){var ba=0,bl=0,m=p.length;for(var q=0;q<m-2;q+=2){var L2=Math.hypot(p[q+2]-p[q],p[q+3]-p[q+1]);if(L2>bl){bl=L2;ba=Math.atan2(p[q+3]-p[q+1],p[q+2]-p[q])}}
+            var ca=Math.cos(ba),sa=Math.sin(ba),mn=1e9,mx=-1e9;for(var q=0;q<m;q+=2){var u=(p[q]-cx)*ca+(p[q+1]-cy)*sa;if(u<mn)mn=u;if(u>mx)mx=u}
+            var h=(mx-mn)*sc*.36,X0=cx-ox,Y0=cy-oy;g.beginPath();g.moveTo(X0-ca*h,Y0-sa*h);g.lineTo(X0+ca*h,Y0+sa*h);g.strokeStyle='#d9ac92';g.lineWidth=Math.max(.8,1.2*k);g.stroke()}})}
         /* nombres de calles y ríos */
         g.textAlign='center';g.textBaseline='middle';
         if(z>=16){g.font='600 '+Math.min(13,9+(z-16)*1.5)+'px system-ui,sans-serif';P.hw.forEach(function(f){if(!f.n||f.c>3||!vis(f.b))return;var p=f.p,best=0,bi=0;for(var i=0;i<p.length-2;i+=2){var l=Math.hypot(p[i+2]-p[i],p[i+3]-p[i+1]);if(l>best){best=l;bi=i}}if(best<g.measureText(f.n).width*.8)return;var mx=(p[bi]+p[bi+2])/2-ox,my=(p[bi+1]+p[bi+3])/2-oy;if(mx<0||mx>S||my<0||my>S)return;var a=Math.atan2(p[bi+3]-p[bi+1],p[bi+2]-p[bi]);if(a>Math.PI/2)a-=Math.PI;if(a<-Math.PI/2)a+=Math.PI;g.save();g.translate(mx,my);g.rotate(a);g.lineWidth=3.5;g.strokeStyle='rgba(255,255,255,.9)';g.strokeText(f.n,0,0);g.fillStyle='#6b4a2a';g.fillText(f.n,0,0);g.restore()})}
