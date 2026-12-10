@@ -54,6 +54,7 @@ main{flex:1;min-width:0;max-width:1120px;margin:0 auto;padding:26px 28px}
 #more .sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:16px 16px 0 0;padding:10px 12px calc(14px + env(safe-area-inset-bottom))}
 #more .sheet button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:15px 8px;font:inherit;font-size:16px;cursor:pointer}
 #more .sheet button.on{color:var(--red);font-weight:700}
+.door-msg{font-size:17px;margin-top:12px;min-height:24px}
 .agenda{display:none}
 .dtabs{display:flex;gap:8px;margin-bottom:10px}
 .dtab{flex:1;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 4px;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:0;text-transform:uppercase}
@@ -280,8 +281,8 @@ select.kind{font-size:13px;padding:4px 6px;border-radius:8px}
       <button data-t="ci">Check-in</button>
       <button data-t="prog">Programa</button>
       <button data-t="barr">Barrancos</button>
+      <button data-t="act">Actividades</button>
       <button data-t="cena">Cena</button>
-      <button data-t="donde">Seguimiento</button>
       <button data-t="log">Historial</button>
     </nav>
     <div class="sfoot"><span class="who" id="who"></span><button class="b ghost sm" id="out">Salir</button></div>
@@ -292,7 +293,7 @@ select.kind{font-size:13px;padding:4px 6px;border-radius:8px}
   <button data-t="part"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18 14.3c1.9.8 3 2.6 3 5.7"/></svg>Inscritos</button>
   <button data-t="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12.3 2.4 2.4 4.6-5"/></svg>Check-in</button>
   <button data-t="barr"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 19 6.5-11 4 6.5 2.5-4L21 19z"/></svg>Barrancos</button>
-  <button data-t="donde"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6.5-5.6 6.5-11A6.5 6.5 0 0 0 5.5 10C5.5 15.4 12 21 12 21z"/><circle cx="12" cy="10" r="2.3"/></svg>Seguim.</button>
+  <button data-t="act"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 0 0 4v0a2 2 0 0 1 0 4v1.5A1.5 1.5 0 0 0 5.5 19h13a1.5 1.5 0 0 0 1.5-1.5V16a2 2 0 0 1 0-4v0a2 2 0 0 0 0-4V6.5A1.5 1.5 0 0 0 18.5 5h-13A1.5 1.5 0 0 0 4 6.5z"/><path d="M14 5v14" stroke-dasharray="2 2.4"/></svg>Actividades</button>
   <button id="moreb"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/></svg>Más</button>
 </nav>
 <div id="more"><div class="sheet">
@@ -350,8 +351,8 @@ $('#tabbar').onclick = e => { const b=e.target.closest('button'); if(!b) return;
 $('#more').onclick = e => { const b=e.target.closest('button'); $('#more').classList.remove('open'); if(b&&b.id==='out2'){ $('#out').click(); } else if(b&&b.dataset.t) show(b.dataset.t); };
 function show(t){
   clearInterval(live); tab=t; document.querySelectorAll('#nav button,#tabbar button[data-t],#more button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); { const mb=$('#moreb'); if(mb) mb.classList.toggle('on',['prog','cena','log'].includes(t)); window.scrollTo(0,0); }
-  ({part:vPart,ci:vPart,prog:vProg,barr:vBarr,donde:vDonde,cena:vCena,log:vLog})[t]();
-  if(t==='donde') live=setInterval(()=>{ if(tab==='donde' && !document.hidden) vDonde(); },30000);
+  ({part:vPart,ci:vPart,prog:vProg,barr:()=>barrMode==='seg'?vDonde():vBarr(),act:vAct,cena:vCena,log:vLog})[t]();
+  if(t==='barr'&&barrMode==='seg') live=setInterval(()=>{ if(tab==='barr' && barrMode==='seg' && !document.hidden) vDonde(); },30000);
 }
 
 /* ---------- participantes ---------- */
@@ -569,7 +570,36 @@ async function vProg(){
   const other=dated.filter(a=>!DAYS.some(d=>d[0]===dkey(a.starts_at))).concat(undated);
   $('#main').innerHTML = `
   <div class="row"><h2 style="margin:0;flex:1">Programa</h2><button class="b red" id="newa">+ Nueva actividad</button></div>
-  <div class="mut" style="margin-bottom:10px">Los barrancos y la cena salen en gris: se gestionan en sus pestañas. Haz clic en un bloque para editarlo.</div>
+  <div class="mut" style="margin-bottom:10px">Aquí se ve todo el programa. Los barrancos y la cena salen en gris. Haz clic en una charla o actividad para editarla en Actividades.</div>
+
+  <div class="agenda">
+    <div class="dtabs">${DAYS.map((d,i)=>{const [n,num]=d[1].split(' ');return `<button type="button" class="dtab${i===agDay?' on':''}" data-ag="${i}"><small>${n.slice(0,3)}</small><b>${num}</b></button>`;}).join('')}</div>
+    ${DAYS.map((d,i)=>{ const its=dated.filter(a=>dkey(a.starts_at)===d[0]); return `<div class="aglist${i===agDay?' on':''}" data-agl="${i}">${its.length?its.map(a=>{const ro=!(a.kind in EDIT); const cap=a.kind==='acreditacion'?(ck[a.id]?ck[a.id]+' llegadas':''):(bk[a.id]?bk[a.id]+(a.capacity?'/'+a.capacity:'')+' apuntados':(a.capacity?'aforo '+a.capacity:'')); return `<div class="agi k-${a.kind}${ro?' ro':''}" data-id="${a.id}" data-ro="${ro?a.kind:''}"><div class="agt"><b>${hm(a.starts_at)}</b>${a.ends_at&&dkey(a.ends_at)===d[0]?'<small>'+hm(a.ends_at)+'</small>':''}</div><div class="agb"><b>${esc(a.title)}</b><small>${label[a.kind]}${a.place?' · '+esc(a.place):''}${cap?' · '+cap:''}</small></div></div>`;}).join(''):'<div class="mut" style="padding:16px">Sin actividades este día.</div>'}</div>`;}).join('')}
+  </div>
+  <div class="cal2"><div class="chead"><div></div>${DAYS.map(d=>{const [n,num]=d[1].split(' ');return `<div class="dh"><small>${n.slice(0,3)}</small><span>${num}</span></div>`;}).join('')}</div>
+  <div class="cbody"><div class="gut">${Array.from({length:H1-H0},(_,i)=>`<div style="top:${i*PX}px">${String(H0+i).padStart(2,'0')}:00</div>`).join('')}</div>${DAYS.map(d=>col(d[0])).join('')}</div></div>
+  ${other.length?`<div class="card" style="margin-top:16px"><h3 style="margin-top:0">Otras fechas o sin fecha</h3>${other.map(a=>`<div><a href="#" data-id="${a.id}" class="olink">${esc(a.title)}</a> <span class="mut">${label[a.kind]} · ${fdt(a.starts_at)}</span></div>`).join('')}</div>`:''}`;
+  $('#newa').onclick=()=>{ pendingEdit='new'; actTab='gest'; show('act'); };
+  $('#main').onclick=e=>{ if(e.target.closest('a.ml')) return; const tg=e.target.closest('[data-ag]'); if(tg){ agDay=+tg.dataset.ag; document.querySelectorAll('.dtab').forEach(x=>x.classList.toggle('on',+x.dataset.ag===agDay)); document.querySelectorAll('.aglist').forEach(x=>x.classList.toggle('on',+x.dataset.agl===agDay)); return; } const el=e.target.closest('[data-id]'); if(!el) return; e.preventDefault();
+    if(el.dataset.ro) return show(el.dataset.ro==='cena'?'cena':'barr');
+    const a=acts.find(x=>x.id===el.dataset.id); if(a&&a.kind in EDIT){ pendingEdit=a.id; actTab='gest'; show('act'); } };
+}
+
+
+
+/* ---------- actividades (charlas, gymkana, talleres…) ---------- */
+let actTab='gest', pendingEdit=null, doorSel=null, doorLast='';
+async function vAct(){
+  const EDIT={charla:'Charla',actividad:'Actividad / taller / gymkana',acreditacion:'Check-in (acreditación)'};
+  const SHORT={charla:'Charla',actividad:'Actividad',acreditacion:'Check-in'};
+  const acts=(await run(sb.from('activities').select('*').in('kind',['charla','actividad','acreditacion']).order('starts_at',{ascending:true,nullsFirst:false})));
+  const tabs=`<h2 style="margin:0">Actividades</h2><div class="seg"><button data-at="gest" class="${actTab==='gest'?'on':''}">Gestión y programa</button><button data-at="door" class="${actTab==='door'?'on':''}">Control de acceso</button></div>`;
+  const bindTabs=()=>document.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{ actTab=b.dataset.at; vAct(); });
+  if(actTab==='door') return vDoor(acts,tabs,bindTabs,SHORT);
+  const bks=acts.length?await run(sb.from('bookings').select('activity_id').in('activity_id',acts.map(a=>a.id))):[];
+  const bc={}; bks.forEach(b=>bc[b.activity_id]=(bc[b.activity_id]||0)+1);
+  $('#main').innerHTML=`<div class="row" style="margin:0">${tabs}<button class="b red" id="newa" style="margin-left:auto">+ Nueva actividad</button></div>
+  <div class="mut" style="margin-bottom:10px">Lo que crees aquí aparece automáticamente en el Programa. Charlas, gymkana, talleres… Los participantes se apuntarán desde su área.</div>
   <div class="card hide" id="fc"><h2 id="ft">Nueva actividad</h2>
     <form id="af"><input type="hidden" name="id">
       <div class="grid">
@@ -585,24 +615,55 @@ async function vProg(){
       <label class="ta">Descripción<textarea name="description" rows="2"></textarea></label>
       <div class="row" style="margin-top:12px"><button class="b red">Guardar</button><button type="button" class="b ghost" id="cl">Cancelar</button><button type="button" class="b ghost hide" id="dl">Borrar</button></div>
     </form></div>
-  <div class="agenda">
-    <div class="dtabs">${DAYS.map((d,i)=>{const [n,num]=d[1].split(' ');return `<button type="button" class="dtab${i===agDay?' on':''}" data-ag="${i}"><small>${n.slice(0,3)}</small><b>${num}</b></button>`;}).join('')}</div>
-    ${DAYS.map((d,i)=>{ const its=dated.filter(a=>dkey(a.starts_at)===d[0]); return `<div class="aglist${i===agDay?' on':''}" data-agl="${i}">${its.length?its.map(a=>{const ro=!(a.kind in EDIT); const cap=a.kind==='acreditacion'?(ck[a.id]?ck[a.id]+' llegadas':''):(bk[a.id]?bk[a.id]+(a.capacity?'/'+a.capacity:'')+' apuntados':(a.capacity?'aforo '+a.capacity:'')); return `<div class="agi k-${a.kind}${ro?' ro':''}" data-id="${a.id}" data-ro="${ro?a.kind:''}"><div class="agt"><b>${hm(a.starts_at)}</b>${a.ends_at&&dkey(a.ends_at)===d[0]?'<small>'+hm(a.ends_at)+'</small>':''}</div><div class="agb"><b>${esc(a.title)}</b><small>${label[a.kind]}${a.place?' · '+esc(a.place):''}${cap?' · '+cap:''}</small></div></div>`;}).join(''):'<div class="mut" style="padding:16px">Sin actividades este día.</div>'}</div>`;}).join('')}
-  </div>
-  <div class="cal2"><div class="chead"><div></div>${DAYS.map(d=>{const [n,num]=d[1].split(' ');return `<div class="dh"><small>${n.slice(0,3)}</small><span>${num}</span></div>`;}).join('')}</div>
-  <div class="cbody"><div class="gut">${Array.from({length:H1-H0},(_,i)=>`<div style="top:${i*PX}px">${String(H0+i).padStart(2,'0')}:00</div>`).join('')}</div>${DAYS.map(d=>col(d[0])).join('')}</div></div>
-  ${other.length?`<div class="card" style="margin-top:16px"><h3 style="margin-top:0">Otras fechas o sin fecha</h3>${other.map(a=>`<div><a href="#" data-id="${a.id}" class="olink">${esc(a.title)}</a> <span class="mut">${label[a.kind]} · ${fdt(a.starts_at)}</span></div>`).join('')}</div>`:''}`;
+  <div id="alist">${acts.map(a=>`<div class="agi k-${a.kind}" data-ed="${a.id}"><div class="agt"><b>${a.starts_at?hm(a.starts_at):'—'}</b><small>${a.starts_at?fdt(a.starts_at).split(',')[0]:''}</small></div><div class="agb"><b>${esc(a.title)}</b><small>${SHORT[a.kind]}${a.place?' · '+esc(a.place):''} · ${bc[a.id]||0}${a.capacity?' / '+a.capacity:''} apuntados${a.visible?'':' · oculta'}</small></div></div>`).join('')||'<div class="card mut">Todavía no hay actividades. Crea la primera con "+ Nueva actividad".</div>'}</div>`;
   const f=$('#af'); let cur=null;
   const open=a=>{ cur=a; $('#fc').classList.remove('hide'); f.reset(); f.id.value=''; $('#dl').classList.toggle('hide',!a); $('#ft').textContent=a?'Editar actividad':'Nueva actividad'; if(a) fillForm(f,a); $('#fc').scrollIntoView({behavior:'smooth'}); };
+  f.kind.innerHTML=Object.entries(EDIT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
   $('#newa').onclick=()=>open(null);
   $('#cl').onclick=()=>$('#fc').classList.add('hide');
-  $('#dl').onclick=async()=>{ if(await delAct(cur.id)) vProg(); };
-  f.onsubmit=async e=>{ e.preventDefault(); await saveAct(f); vProg(); };
-  $('#main').onclick=e=>{ if(e.target.closest('a.ml')) return; const tg=e.target.closest('[data-ag]'); if(tg){ agDay=+tg.dataset.ag; document.querySelectorAll('.dtab').forEach(x=>x.classList.toggle('on',+x.dataset.ag===agDay)); document.querySelectorAll('.aglist').forEach(x=>x.classList.toggle('on',+x.dataset.agl===agDay)); return; } const el=e.target.closest('[data-id]'); if(!el) return; e.preventDefault();
-    if(el.dataset.ro) return show(el.dataset.ro==='cena'?'cena':'barr');
-    const a=acts.find(x=>x.id===el.dataset.id); if(a&&a.kind in EDIT) open(a); };
+  $('#dl').onclick=async()=>{ if(await delAct(cur.id)) vAct(); };
+  f.onsubmit=async e=>{ e.preventDefault(); await saveAct(f); vAct(); };
+  $('#alist').onclick=e=>{ const el=e.target.closest('[data-ed]'); if(el) open(acts.find(x=>x.id===el.dataset.ed)); };
+  bindTabs();
+  if(pendingEdit){ const id=pendingEdit; pendingEdit=null; open(id==='new'?null:acts.find(x=>x.id===id)||null); }
 }
-
+async function vDoor(acts,tabs,bindTabs,SHORT){
+  const list=acts.filter(a=>a.kind!=='acreditacion'&&a.starts_at);
+  const now=Date.now();
+  if(!doorSel||!list.find(a=>a.id===doorSel)){ const nx=list.find(a=>new Date(a.ends_at||a.starts_at).getTime()+3600000>=now)||list[list.length-1]; doorSel=nx&&nx.id; }
+  const act=list.find(a=>a.id===doorSel);
+  if(!act){ $('#main').innerHTML=tabs+'<div class="card mut">Crea primero una charla o actividad en "Gestión y programa".</div>'; bindTabs(); return; }
+  const [bk,ck]=await Promise.all([
+    run(sb.from('bookings').select('participant:participants(id,full_name,code)').eq('activity_id',act.id)),
+    run(sb.from('checkins').select('participant_id,at,participant:participants(full_name,code)').eq('activity_id',act.id).order('at'))
+  ]);
+  const came=new Map(ck.map(x=>[x.participant_id,x.at]));
+  const reg=new Set(bk.map(b=>b.participant.id));
+  const extra=ck.filter(x=>!reg.has(x.participant_id));
+  $('#main').innerHTML=tabs+`<div class="chips">${list.map(a=>`<button class="chip ${a.id===act.id?'on':''}" data-act="${a.id}"><small>${fdt(a.starts_at)}</small><b>${esc(a.title)}</b></button>`).join('')}</div>
+  <div class="stats"><div class="stat"><b>${bk.length}${act.capacity?' / '+act.capacity:''}</b>Apuntados</div><div class="stat"><b>${ck.length}</b>Han entrado</div><div class="stat"><b>${bk.filter(b=>!came.has(b.participant.id)).length}</b>Faltan por entrar</div>${extra.length?`<div class="stat"><b>${extra.length}</b>Sin reserva</div>`:''}</div>
+  <div class="card"><h2>Puerta de ${esc(act.title)}</h2>
+    <div class="row"><input id="dc" inputmode="numeric" autocomplete="off" placeholder="Código del participante" style="flex:1;min-width:150px"><button class="b red" id="dgo">Dejar entrar</button><button class="b ghost" id="dqr" type="button">Escanear QR</button></div>
+    <div id="dmsg" class="door-msg ${doorLast?'':'mut'}">${doorLast||'Escribe el código o escanea el QR. Si la persona no está apuntada te preguntará antes de dejarla entrar.'}</div></div>
+  <div class="card"><h2>Apuntados</h2><div class="scroll"><table class="rt"><thead><tr><th>Código</th><th>Nombre</th><th>Entrada</th></tr></thead><tbody>
+  ${bk.slice().sort((x,y)=>(x.participant.full_name||'').localeCompare(y.participant.full_name||'','es')).map(b=>`<tr><td class="c-code" data-l="Cód.">${pad(b.participant.code)}</td><td class="c-name">${esc(b.participant.full_name)}</td><td data-l="Entrada">${came.has(b.participant.id)?'<span class="tag aceptado">✓ '+hm(came.get(b.participant.id))+'</span>':'<span class="mut">—</span>'}</td></tr>`).join('')||'<tr><td colspan="3" class="mut">Nadie apuntado todavía</td></tr>'}
+  </tbody></table></div>
+  ${extra.length?`<h3>Han entrado sin reserva</h3>`+extra.map(x=>`<div class="mut">${pad(x.participant.code)} · ${esc(x.participant.full_name)} · ${hm(x.at)}</div>`).join(''):''}</div>`;
+  bindTabs();
+  document.querySelectorAll('.chip[data-act]').forEach(c=>c.onclick=()=>{ doorSel=c.dataset.act; doorLast=''; vAct(); });
+  const go=async()=>{
+    const v=$('#dc').value.trim(); if(!v) return; const code=parseInt(v,10);
+    const p=await run(sb.from('participants').select('id,full_name,code,status').eq('code',code).maybeSingle());
+    const bad=m=>{ doorLast=`<b style="color:#AA132E">✗ ${m}</b>`; $('#dmsg').innerHTML=doorLast; $('#dmsg').classList.remove('mut'); toast(m,true); $('#dc').select(); };
+    if(!p) return bad('No existe el código '+v);
+    if(p.status!=='aceptado') return bad(p.full_name+' ('+pad(p.code)+') no está aceptado');
+    if(came.has(p.id)) return bad(p.full_name+' ('+pad(p.code)+') ya entró a las '+hm(came.get(p.id)));
+    if(!reg.has(p.id) && !confirm(p.full_name+' ('+pad(p.code)+') no está apuntado a esta actividad.'+(act.capacity&&bk.length>=act.capacity?' El aforo está completo.':'')+' ¿Dejarle entrar igualmente?')) return;
+    try{ await run(sb.rpc('admin_checkin',{p_code:code,p_activity:act.id})); doorLast=`<b style="color:#2e7d32">✓ ${esc(p.full_name)} (${pad(p.code)}) puede pasar</b>`+(reg.has(p.id)?'':' · sin reserva'); toast('✓ '+p.full_name); vAct(); }catch{}
+  };
+  $('#dgo').onclick=go; $('#dc').onkeydown=e=>{ if(e.key==='Enter') go(); }; if(innerWidth>820) $('#dc').focus();
+  $('#dqr').onclick=()=>scanQR(txt=>{ const m=String(txt).match(/(\d+)(?!.*\d)/); if(!m){ toast('QR no válido',true); return; } $('#dc').value=String(parseInt(m[1],10)); go(); });
+}
 
 /* ---------- ficha visual de barranco ---------- */
 const ROMAN={I:'#F5C400',II:'#F28C1B',III:'#E5473B',IV:'#0E9AA7',V:'#6FAE3E',VI:'#8E3FA8'};
@@ -692,7 +753,7 @@ async function vBarr(){
   const grs = await run(sb.from('groups').select('activity_id'));
   const gc={}; grs.forEach(g=>gc[g.activity_id]=(gc[g.activity_id]||0)+1);
   $('#main').innerHTML = `
-  <div class="row"><h2 style="margin:0;flex:1">Barrancos</h2><button class="b red" id="newb">+ Nuevo barranco</button></div>
+  <div class="row"><h2 style="margin:0">Barrancos</h2>${barrTabsHtml()}<button class="b red" id="newb" style="margin-left:auto">+ Nuevo barranco</button></div>
   <div class="card hide" id="fc"><h2 id="ft">Nuevo barranco</h2>
     <form id="bf"><input type="hidden" name="id">
       <h4 class="sh">Importar desde InfoBarrancos</h4>
@@ -785,7 +846,7 @@ async function vBarr(){
       <div class="bc-f">${[a.duration_min&&fmtDur(a.duration_min),(i.rapeles&&i.rapeles.length)&&i.rapeles.length+' rápeles',t.g&&t.g+' grupos'].filter(Boolean).join(' · ')}</div></div>`; }).join('')||'<div class="card mut">Ningún barranco con ese filtro.</div>'}</div>`;
     const qi=$('#bq'); qi.oninput=()=>{ barrQ=qi.value; const pos=qi.selectionStart; drawList(); const n=$('#bq'); n.focus(); n.setSelectionRange(pos,pos); };
   };
-  drawList();
+  drawList(); bindBarrTabs();
   $('#newb').onclick=()=>open(null); $('#cl').onclick=()=>$('#fc').classList.add('hide');
   $('#dl').onclick=async()=>{ if(await delAct(cur.id)) vBarr(); };
   f.onsubmit=async e=>{ e.preventDefault(); INFO.parkings=parkParse($('#parks').value); INFO.secuencia=$('#seq').value.trim(); f.dataset.info=JSON.stringify(INFO); await saveAct(f,'barranco'); vBarr(); };
@@ -859,7 +920,10 @@ const SALIDA_MARGEN=30, VUELTA_MARGEN=60; // minutos de cortesía antes de avisa
 const waNum = p => { let d=String(p||'').replace(/\D/g,''); if(d.length===9) d='34'+d; return d; };
 const waLink = (p,t) => { const n=waNum(p); return n ? `https://wa.me/${n}?text=${encodeURIComponent(t)}` : ''; };
 const fmtDur = m => { m=Math.max(0,Math.round(m)); const h=Math.floor(m/60), r=m%60; return h ? h+' h'+(r?' '+r+' min':'') : r+' min'; };
-let live=null, dondeFilter='', segView='barr';
+let barrMode='gest';
+const barrTabsHtml=()=>`<div class="seg" style="margin:0"><button data-bm="gest" class="${barrMode==='gest'?'on':''}">Gestión y plazas</button><button data-bm="seg" class="${barrMode==='seg'?'on':''}">Seguimiento en vivo</button></div>`;
+const bindBarrTabs=()=>document.querySelectorAll('[data-bm]').forEach(b=>b.onclick=()=>{ barrMode=b.dataset.bm; show('barr'); });
+let live=null, dondeFilter='';
 async function vDonde(){
   const [grs,mem,acts,bAll] = await Promise.all([
     run(sb.from('groups').select('id,size,status,slot_at,started_at,finished_at,activity:activities(id,title,starts_at,ends_at,duration_min),leader:participants!leader_id(full_name,code,phone)')),
@@ -898,30 +962,8 @@ async function vDonde(){
     <div class="row" style="margin:8px 0 0">${btns(x)}${(x.late||x.noshow)?wa(x):''}</div></div>`;
   const late=list.filter(x=>x.late), noshow=list.filter(x=>x.noshow);
   const col = (st,title) => { const it=list.filter(x=>x.g.status===st&&!x.late&&!x.noshow); return `<div class="kcol"><h3>${title} <span class="mut">${list.filter(x=>x.g.status===st).length}</span></h3>${it.map(x=>gcard(x)).join('')||'<div class="mut">—</div>'}</div>`; };
-  const head = `<h2 style="margin:0">Seguimiento</h2>
-    <div class="seg"><button data-v="barr" class="${segView==='barr'?'on':''}">Barrancos</button><button data-v="act" class="${segView==='act'?'on':''}">Charlas y actividades</button></div>`;
-  const bindSeg = () => document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{ segView=b.dataset.v; vDonde(); });
-  if(segView==='act'){
-    const act = acts.find(a=>a.id===dondeFilter) || acts[0];
-    if(!act){ $('#main').innerHTML = head + '<div class="card mut">Todavía no hay charlas ni actividades en el Programa.</div>'; bindSeg(); return; }
-    dondeFilter = act.id;
-    const [bk,ck] = await Promise.all([
-      run(sb.from('bookings').select('participant:participants(id,full_name,code)').eq('activity_id',act.id)),
-      run(sb.from('checkins').select('participant_id,at').eq('activity_id',act.id))
-    ]);
-    const came = new Map(ck.map(x=>[x.participant_id,x.at]));
-    $('#main').innerHTML = head + `<div class="chips">${acts.map(a=>`<button class="chip ${a.id===act.id?'on':''}" data-act="${a.id}"><small>${fdt(a.starts_at)}</small><b>${esc(a.title)}</b></button>`).join('')}</div>
-    <div class="stats"><div class="stat"><b>${bk.length}</b>Apuntados</div><div class="stat"><b>${ck.length}</b>Han llegado</div><div class="stat"><b>${bk.filter(b=>!came.has(b.participant.id)).length}</b>Faltan</div></div>
-    <div class="card"><div class="row"><input id="ck" type="number" min="1" placeholder="Código" style="width:130px"><button class="b red" id="ckb">Registrar llegada</button></div>
-    <div class="scroll"><table class="rt"><thead><tr><th>Código</th><th>Nombre</th><th>Llegada</th></tr></thead><tbody>
-    ${bk.map(b=>`<tr><td class="c-code" data-l="Cód.">${pad(b.participant.code)}</td><td class="c-name">${esc(b.participant.full_name)}</td><td data-l="Llegada">${came.has(b.participant.id)?'<span class="tag aceptado">✓ '+hm(came.get(b.participant.id))+'</span>':'<span class="mut">—</span>'}</td></tr>`).join('')||'<tr><td colspan="3" class="mut">Nadie apuntado todavía</td></tr>'}
-    </tbody></table></div></div>
-    <div class="mut">Vista provisional: la afinaremos cuando esté cerrado el programa del fin de semana.</div>`;
-    bindSeg();
-    document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ dondeFilter=c.dataset.act; vDonde(); });
-    $('#ckb').onclick = async () => { const c=+$('#ck').value; if(!c) return; await run(sb.rpc('admin_checkin',{p_code:c,p_activity:act.id})); toast('Llegada registrada: '+pad(c)); vDonde(); };
-    return;
-  }
+  const head = `<div class="row" style="margin:0 0 12px"><h2 style="margin:0">Barrancos</h2>${barrTabsHtml()}</div>`;
+  const bindSeg = bindBarrTabs;
   $('#main').innerHTML = `
   ${head}
   <div class="mut" style="margin-bottom:12px">Se actualiza solo cada 30 s. Avisa si un grupo pasa del tiempo previsto (+${VUELTA_MARGEN} min) o si no ha salido ${SALIDA_MARGEN} min después de su hora.</div>
@@ -934,16 +976,10 @@ async function vDonde(){
   ${late.length?`<h3 class="ah red">Sin llegar a su hora</h3>${late.map(x=>gcard(x,'late').replace('<div class="gh">',`<div class="gh"><span class="why">Pasado ${fmtDur((now-x.deadline)/60000)}</span>`)).join('')}`:''}
   ${noshow.length?`<h3 class="ah amber">Sin salir</h3>${noshow.map(x=>gcard(x,'noshow').replace('<div class="gh">',`<div class="gh"><span class="why">Debían salir a las ${hm(x.g.activity.starts_at)}</span>`)).join('')}`:''}
   <div class="kan">${col('apuntado','Apuntados')}${col('en_ruta','En ruta')}${col('finalizado','Finalizados')}</div>
-  ${!grs.length?'<div class="card mut">Todavía no hay grupos de barranco apuntados.</div>':''}
-  <div class="card" style="margin-top:20px"><h2>Asistencia a charlas y actividades</h2>
-    <div class="row"><select id="as" style="flex:1;min-width:220px">${acts.map(a=>`<option value="${a.id}">${KIND[a.kind]} · ${esc(a.title)} · ${fdt(a.starts_at)}</option>`).join('')||'<option value="">Sin actividades</option>'}</select>
-    <input id="ck" type="number" min="1" placeholder="Código" style="width:110px"><button class="b red" id="ckb">Registrar llegada</button></div>
-    <div class="mut">Por ahora, con el código del participante. El escáner de QR llegará aquí.</div></div>`;
+  ${!grs.length?'<div class="card mut">Todavía no hay grupos de barranco apuntados.</div>':''}`;
   bindSeg();
   $('#main').onclick = async e => { const b=e.target.closest('[data-g]'); if(!b) return;
     await run(sb.rpc('group_set_status',{p_group:b.dataset.g,p_status:b.dataset.s})); toast('Grupo actualizado'); vDonde(); };
-  $('#ckb').onclick = async () => { const c=+$('#ck').value; if(!c) return;
-    await run(sb.rpc('admin_checkin',{p_code:c,p_activity:$('#as').value||null})); toast('Llegada registrada: '+pad(c)); $('#ck').value=''; };
 }
 
 /* ---------- registro ---------- */
