@@ -5,7 +5,6 @@ const CAT={
   alojamiento:['Alojamiento','#8e3fa8','<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],
   comer:['Comer y beber','#e07a10','<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"/>'],
   super:['Supermercados','#3b8a3e','<path d="M3 4h3l2 11h10l2-8H7M9 20h.01M17 20h.01"/>'],
-  carniceria:['Carnicería','#b23a3a','<path d="M4 20L13 11M13 11l6-6 2 2-6 6zM6 18l-2 2"/>'],
   panaderia:['Panaderías','#c28a1b','<path d="M4 12a8 5 0 0 1 16 0v6H4z"/>'],
   gasolinera:['Gasolineras','#0e9aa7','<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>'],
   parking:['Parkings','#4a5568','<text x="12" y="17" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" stroke="none" font-family="Arial">P</text>'],
@@ -27,13 +26,17 @@ const CSS=`
 .pcm-chip svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pcm-chip b{font-weight:600;color:#6e6e73;font-size:13px}
 .pcm-chip.off{opacity:.4}
-.pcm-map{height:62vh;min-height:380px;border-radius:16px;border:1px solid #e3e3e8;overflow:hidden;z-index:0;box-shadow:0 4px 18px rgba(0,0,0,.08)}
+.pcm-map{isolation:isolate;position:relative;height:60vh;min-height:380px;max-height:640px;border-radius:16px;border:1px solid #e3e3e8;overflow:hidden;z-index:0;box-shadow:0 4px 18px rgba(0,0,0,.08)}
+.pcm-map .leaflet-tile-pane{filter:saturate(.45) contrast(.92) brightness(1.06)}
+.pcm-map .leaflet-control-zoom{border:0;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.pcm-map .leaflet-control-zoom a{border-radius:8px;color:#333}
 .pcm-pin{position:relative}
-.pcm-pin .d{position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--c);border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center}
-.pcm-pin .d svg{width:18px;height:18px;transform:rotate(45deg);fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.pcm-pin.sede .d{width:46px;height:46px;border-width:3px}
-.pcm-pin.sede .d svg{width:24px;height:24px;fill:#fff}
-.pcm-pin.sede::after{content:'';position:absolute;left:-6px;top:-6px;width:58px;height:58px;border-radius:50%;background:var(--c);opacity:.25;animation:pcmp 2s infinite;z-index:-1}
+.pcm-pin .d{position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--c);border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;transition:transform .15s}
+.pcm-pin:hover .d{transform:scale(1.15)}
+.pcm-pin .d svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pcm-pin.sede .d{width:44px;height:44px;border-width:3px}
+.pcm-pin.sede .d svg{width:22px;height:22px;fill:#fff}
+.pcm-pin.sede::after{content:'';position:absolute;left:-8px;top:-8px;width:60px;height:60px;border-radius:50%;background:var(--c);opacity:.25;animation:pcmp 2.2s infinite;z-index:-1}
 @keyframes pcmp{0%{transform:scale(.6);opacity:.4}100%{transform:scale(1.3);opacity:0}}
 .pcm-pin.off{opacity:.4}
 .leaflet-popup-content-wrapper{border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
@@ -78,14 +81,15 @@ async function mount(root, places, opts){
   if(sede) P.forEach(p=>p.d=hav(sede.lat,sede.lng,p.lat,p.lng)); P.sort((a,b)=>(a.d||0)-(b.d||0));
   root.innerHTML=(!opts.admin&&sede?`<div class="pcm-hq"><div><b>${esc(sede.name)}</b>Centro de mandos: acreditación y punto de encuentro.</div><a href="${dir(sede)}" target="_blank" rel="noopener">Cómo llegar</a></div>`:'')+
     `<div class="pcm-chips"></div><div class="pcm-map"></div><div class="pcm-list"></div>`+(opts.admin?'':'<p class="pcm-note">Mapa base © colaboradores de OpenStreetMap. Comprueba horarios antes de ir. Si falta algo importante, escríbenos.</p>');
+  if(opts.admin) root.querySelector('.pcm-map').style.height='420px';
   const mapEl=root.querySelector('.pcm-map'), chipsEl=root.querySelector('.pcm-chips'), listEl=root.querySelector('.pcm-list');
   const map=L.map(mapEl,{scrollWheelZoom:false,zoomControl:true}).setView([42.4437,0.0693],14);
   map.once('focus',()=>map.scrollWheelZoom.enable()); map.on('click',()=>map.scrollWheelZoom.enable());
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
   const layers={}, on=new Set(Object.keys(CAT));
   const pop=p=>`<div class="pcm-pp"><div class="h" style="background:${CAT[p.category][1]}">${CAT[p.category][0]}${p.visible===false?' · oculto':''}</div><div class="b"><b class="n">${esc(p.name)}</b>${p.description?`<p>${esc(p.description)}</p>`:''}${p.phone?`<a class="l" href="tel:${esc(String(p.phone).replace(/\s/g,''))}">${esc(p.phone)}</a>`:''}${safe(p.url)?`<a class="l" href="${esc(safe(p.url))}" target="_blank" rel="noopener">Más información</a>`:''}<div class="acts"><a class="go" href="${dir(p)}" target="_blank" rel="noopener">Cómo llegar</a><a class="gv" href="${view(p)}" target="_blank" rel="noopener">Ver en Google Maps</a></div></div></div>`;
-  const mk=p=>{ const sz=p.category==='sede'?46:34, off=p.visible===false;
-    const m=L.marker([p.lat,p.lng],{icon:L.divIcon({className:'pcm-pin '+p.category+(off?' off':''),html:`<div class="d" style="--c:${CAT[p.category][1]}">${icon(p.category)}</div>`,iconSize:[sz,sz],iconAnchor:[sz/2-(p.category==='sede'?0:0),sz]}),zIndexOffset:p.category==='sede'?1000:0}).bindTooltip(p.name,{direction:'top',offset:[0,-sz+4]});
+  const mk=p=>{ const sz=p.category==='sede'?44:30, off=p.visible===false;
+    const m=L.marker([p.lat,p.lng],{icon:L.divIcon({className:'pcm-pin '+p.category+(off?' off':''),html:`<div class="d" style="--c:${CAT[p.category][1]}">${icon(p.category)}</div>`,iconSize:[sz,sz],iconAnchor:[sz/2,sz/2]}),zIndexOffset:p.category==='sede'?1000:0}).bindTooltip(p.name,{direction:'top',offset:[0,-sz/2]});
     if(opts.admin&&opts.onPick) m.on('click',()=>opts.onPick(p)); else m.bindPopup(pop(p),{closeButton:true,maxWidth:280});
     return m; };
   P.forEach(p=>{ (layers[p.category]=layers[p.category]||L.layerGroup().addTo(map)).addLayer(mk(p)); });
