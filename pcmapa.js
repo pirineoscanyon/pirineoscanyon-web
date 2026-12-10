@@ -40,14 +40,14 @@ const CSS=`
 @keyframes pcmp{0%{transform:scale(.6);opacity:.4}100%{transform:scale(1.3);opacity:0}}
 .pcm-pin.off{opacity:.4}
 .leaflet-popup-content-wrapper{border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
-.leaflet-popup-content{margin:0;min-width:210px;font-family:inherit}
-.pcm-pp .h{padding:10px 14px;color:#fff;font-size:12px;letter-spacing:.04em;text-transform:uppercase;border-radius:14px 14px 0 0}
+.leaflet-popup-content{margin:0;min-width:210px;font-family:inherit}.leaflet-popup,.leaflet-popup-content-wrapper{will-change:auto;backface-visibility:hidden}
+.pcm-pp .h{padding:10px 14px;color:#fff;font-size:12px;letter-spacing:.04em;text-transform:uppercase;border-radius:14px 14px 0 0;font-weight:500}
 .pcm-pp .b{padding:10px 14px 14px}
-.pcm-pp b.n{display:block;font-size:17px;line-height:1.2;margin-bottom:4px}
+.pcm-pp{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}.pcm-pp b.n{display:block;font-size:17px;line-height:1.25;margin-bottom:4px;font-weight:500}
 .pcm-pp p{margin:4px 0;color:#555;font-size:14px}
 .pcm-pp a.l{display:block;margin-top:6px;color:#111;font-size:14px}
 .pcm-pp .acts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
-.pcm-pp .acts a{flex:1;text-align:center;text-decoration:none;border-radius:9px;padding:8px 10px;font-size:14px;font-weight:600;white-space:nowrap}
+.pcm-pp .acts a{flex:1;text-align:center;text-decoration:none;border-radius:9px;padding:8px 10px;font-size:14px;font-weight:500;white-space:nowrap}
 .pcm-pp .go{background:#AA132E;color:#fff}.pcm-pp .gv{background:#f1f1f4;color:#111}
 .pcm-hq{background:linear-gradient(135deg,#AA132E,#7d0d21);color:#fff;border-radius:16px;padding:14px 16px;margin-bottom:14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .pcm-hq b{font-size:18px;display:block}
@@ -88,7 +88,7 @@ async function mount(root, places, opts){
   if(opts.admin) root.querySelector('.pcm-map').style.height='420px';
   const mapEl=root.querySelector('.pcm-map'), chipsEl=root.querySelector('.pcm-chips'), listEl=root.querySelector('.pcm-list');
   const map=L.map(mapEl,{scrollWheelZoom:false,zoomControl:true}).setView([42.4437,0.0693],14);
-  map.once('focus',()=>map.scrollWheelZoom.enable()); map.on('click',()=>map.scrollWheelZoom.enable());
+  map.options.zoomAnimation=true;map.once('focus',()=>map.scrollWheelZoom.enable()); map.on('click',()=>map.scrollWheelZoom.enable());
   var E='https://server.arcgisonline.com/ArcGIS/rest/services/',A='Tiles © Esri';
   var claro=L.tileLayer(E+'Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,attribution:A}),
       calles=L.tileLayer(E+'World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:A}),
