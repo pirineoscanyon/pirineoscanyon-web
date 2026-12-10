@@ -262,15 +262,15 @@ input:focus-visible,button:focus-visible{outline:3px solid #e8a0ad;outline-offse
 <script>
 var V=document.getElementById('v'),OUT=document.getElementById('out'),EM='patri@correo.com';
 function qr(t){var q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true});}
-var TAB='Inicio',PROF={cut:'unisex',size:'M',menu:'no_vegetariano',gf:false,all:'',cons:false,phone:''};
-var CUT={unisex:'Unisex',hombre:'Hombre',mujer:'Mujer'};
+var TAB='Inicio',PROF={cut:'hombre',size:'M',menu:'no_vegetariano',gf:false,all:'',cons:false,phone:''};
+var CUT={hombre:'Hombre',mujer:'Mujer'};
 var IC={"Inicio": "<path d=\"M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z\"/>", "Programa": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>", "Barrancos": "<path d=\"M3 20l6-11 4 6 3-4 5 9z\"/>", "Mapa": "<path d=\"M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.5\"/>"};
 function nav(){return '<aside class="side"><img src="/logo-dark.svg" alt="Pirineos Canyon" class="slogo"><div class="hl">Área del participante</div><nav>'+TABS.map(function(t){return '<button data-t="'+t+'"'+(t===TAB?' class="on"':'')+'>'+t+'</button>'}).join('')+'</nav><div class="sfoot"><span class="who">Patri Pasaban</span><button class="b ghost sm" id="exit">Salir</button></div></aside>'}
 function tabbar(){return '<nav id="tabbar">'+TABS.map(function(t){return '<button data-t="'+t+'"'+(t===TAB?' class="on"':'')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+IC[t]+'</svg>'+t+'</button>'}).join('')+'</nav>'}
 var TABS=['Inicio','Programa','Barrancos','Mapa'],CHECKIN=true,BK={};
 var S={
 insc:function(){var o=function(v,l,s){return '<option value="'+v+'"'+(s===v?' selected':'')+'>'+l+'</option>'};
-  return '<h1>Inscripción</h1><form class="pf" id="pf"><div class="two"><div><label for="pc">Corte de camiseta</label><select id="pc">'+o('unisex','Unisex',PROF.cut)+o('hombre','Hombre',PROF.cut)+o('mujer','Mujer',PROF.cut)+'</select></div><div><label for="ps">Talla</label><select id="ps">'+['XS','S','M','L','XL','XXL'].map(function(z){return o(z,z,PROF.size)}).join('')+'</select></div></div>'+
+  return '<h1>Inscripción</h1><form class="pf" id="pf"><div class="two"><div><label for="pc">Corte de camiseta</label><select id="pc">'+o('hombre','Hombre',PROF.cut)+o('mujer','Mujer',PROF.cut)+'</select></div><div><label for="ps">Talla</label><select id="ps">'+['XS','S','M','L','XL','XXL'].map(function(z){return o(z,z,PROF.size)}).join('')+'</select></div></div>'+
   '<label for="pm">Menú de la cena</label><select id="pm">'+o('no_vegetariano','No vegetariano',PROF.menu)+o('vegetariano','Vegetariano',PROF.menu)+'</select>'+
   '<label class="chk"><input type="checkbox" id="pg"'+(PROF.gf?' checked':'')+'><span>Necesito menú sin gluten</span></label>'+
   '<label for="pa">Alergias o intolerancias (opcional)</label><textarea id="pa" rows="2" placeholder="Ej.: frutos secos, lactosa…">'+esc(PROF.all)+'</textarea>'+
