@@ -73,11 +73,11 @@ async function mount(root, places, opts){
   const P=places.map(p=>Object.assign({},p,{category:cat(p),lat:+p.lat,lng:+p.lng}));
   const sede=P.find(p=>p.category==='sede'&&p.visible!==false);
   root.innerHTML=(!opts.admin&&sede?`<div class="pcm-hq"><div><b>${esc(sede.name)}</b>Centro de mandos: acreditación y punto de encuentro.</div><a href="${dir(sede)}" target="_blank" rel="noopener">Cómo llegar</a></div>`:'')+
-    `<div class="pcm-chips"></div><div class="pcm-map"></div><div class="pcm-list"></div>`+(opts.admin?'':'<p class="pcm-note">Mapa base © OpenStreetMap · © CARTO. Comprueba horarios antes de ir. Si falta algo importante, escríbenos.</p>');
+    `<div class="pcm-chips"></div><div class="pcm-map"></div><div class="pcm-list"></div>`+(opts.admin?'':'<p class="pcm-note">Mapa base © colaboradores de OpenStreetMap. Comprueba horarios antes de ir. Si falta algo importante, escríbenos.</p>');
   const mapEl=root.querySelector('.pcm-map'), chipsEl=root.querySelector('.pcm-chips'), listEl=root.querySelector('.pcm-list');
   const map=L.map(mapEl,{scrollWheelZoom:false,zoomControl:true}).setView([42.4437,0.0693],14);
   map.once('focus',()=>map.scrollWheelZoom.enable()); map.on('click',()=>map.scrollWheelZoom.enable());
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap · © CARTO'}).addTo(map);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
   const layers={}, on=new Set(Object.keys(CAT));
   const pop=p=>`<div class="pcm-pp"><div class="h" style="background:${CAT[p.category][1]}">${CAT[p.category][0]}${p.visible===false?' · oculto':''}</div><div class="b"><b class="n">${esc(p.name)}</b>${p.description?`<p>${esc(p.description)}</p>`:''}${p.phone?`<a class="l" href="tel:${esc(String(p.phone).replace(/\s/g,''))}">${esc(p.phone)}</a>`:''}${safe(p.url)?`<a class="l" href="${esc(safe(p.url))}" target="_blank" rel="noopener">Más información</a>`:''}<div class="acts"><a class="go" href="${dir(p)}" target="_blank" rel="noopener">Cómo llegar</a><a class="gv" href="${view(p)}" target="_blank" rel="noopener">Ver en Google Maps</a></div></div></div>`;
   const mk=p=>{ const sz=p.category==='sede'?46:34, off=p.visible===false;
@@ -91,7 +91,7 @@ async function mount(root, places, opts){
   const renderList=()=>{ if(opts.admin) return; listEl.innerHTML=cats.filter(k=>on.has(k)&&k!=='sede').map(k=>`<h3><i style="background:${CAT[k][1]}">${icon(k)}</i>${CAT[k][0]}</h3>`+P.filter(p=>p.category===k).map(p=>`<div class="pcm-it"><div class="n"><b>${esc(p.name)}</b>${p.description?`<small>${esc(p.description)}</small>`:''}</div><a href="${dir(p)}" target="_blank" rel="noopener">Cómo llegar</a></div>`).join('')).join(''); };
   chipsEl.onclick=e=>{ const b=e.target.closest('[data-c]'); if(!b) return; const k=b.dataset.c; if(on.has(k)){ on.delete(k); map.removeLayer(layers[k]); b.classList.add('off'); } else { on.add(k); layers[k].addTo(map); b.classList.remove('off'); } renderList(); };
   renderList();
-  if(P.length){ const b=L.latLngBounds(P.map(p=>[p.lat,p.lng])); map.fitBounds(b,{padding:[40,40],maxZoom:16}); }
+  if(P.length){ const vp=P.filter(p=>p.visible!==false); const b=L.latLngBounds((vp.length?vp:P).map(p=>[p.lat,p.lng])); map.fitBounds(b,{padding:[40,40],maxZoom:16}); }
   if(opts.onMapClick) map.on('click',ev=>opts.onMapClick(ev.latlng,map));
   setTimeout(()=>map.invalidateSize(),250);
   return {map,P,focus:(p)=>map.setView([p.lat,p.lng],17)};
