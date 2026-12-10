@@ -705,7 +705,7 @@ async function vMapa(){
   const shown=rows.filter(p=>mapF==='all'||p.category===mapF);
   const hidden=shown.filter(p=>!p.visible).length;
   $('#main').innerHTML=`<div class="row"><h2 style="margin:0;flex:1">Mapa de lugares de interés</h2><button class="b red" id="newp">+ Nuevo punto</button></div>
-  <div class="mut" style="margin-bottom:8px">Lo que marques como visible aparece en la página pública del mapa (pirineoscanyon.com/mapa). Los puntos importados de OpenStreetMap entran ocultos: revísalos y publícalos.</div>
+  <div class="mut" style="margin-bottom:8px">Lo que marques como visible lo verán solo los inscritos aceptados, dentro de su área privada (no hay página pública). Los puntos importados de OpenStreetMap entran ocultos: revísalos y publícalos. Todos llevan enlace automático a Google Maps.</div>
   <div class="chips"><button class="chip${mapF==='all'?' on':''}" data-mf="all">Todos <b>${rows.length}</b></button>${Object.entries(CAT).map(([k,v])=>`<button class="chip${mapF===k?' on':''}" data-mf="${k}"><span class="dot" style="background:${v[1]}"></span>${v[0]} <b>${rows.filter(p=>p.category===k).length}</b></button>`).join('')}</div>
   <div id="pm" class="pm"></div>
   <div class="card hide" id="fc"><h2 id="ft">Nuevo punto</h2>
@@ -715,16 +715,16 @@ async function vMapa(){
         <label>Categoría<select name="category">${Object.entries(CAT).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select></label>
         <label>Latitud<input name="lat" required inputmode="decimal" placeholder="42.4503"></label>
         <label>Longitud<input name="lng" required inputmode="decimal" placeholder="0.0629"></label>
-        <label>Enlace (Google Maps o web)<input name="url" type="url" placeholder="https://…"></label>
+        <label>Web del lugar (opcional)<input name="url" type="url" placeholder="https://…"></label>
         <label>Teléfono<input name="phone"></label>
       </div>
       <div class="mut">Consejo: con este formulario abierto, haz clic en el mapa y se rellenan latitud y longitud.</div>
       <label class="ta">Descripción (opcional)<textarea name="description" rows="2"></textarea></label>
-      <label class="chk"><input type="checkbox" name="visible"> Visible en el mapa público</label>
+      <label class="chk"><input type="checkbox" name="visible"> Visible para los inscritos</label>
       <div class="row" style="margin-top:12px"><button class="b red">Guardar</button><button type="button" class="b ghost" id="cl">Cancelar</button><button type="button" class="b ghost hide" id="dl">Borrar</button></div>
     </form></div>
   <div class="card"><div class="row" style="margin:0 0 8px"><b style="flex:1">${shown.length} puntos${mapF==='all'?'':' · '+CAT[mapF][0]}</b>${hidden?`<button class="b sm" id="pubs">Publicar los ${hidden} ocultos</button>`:''}</div>
-  <div id="plist">${shown.map(p=>`<div class="pl${p.visible?'':' off'}"><span class="dot" style="background:${CAT[p.category][1]}"></span><div class="pln"><b>${esc(p.name)}</b><small>${CAT[p.category][0]}${p.visible?'':' · oculto'}</small></div><button class="b sm ghost" data-pv="${p.id}">${p.visible?'Ocultar':'Publicar'}</button><button class="b sm ghost" data-pe="${p.id}">Editar</button></div>`).join('')||'<div class="mut">Sin puntos todavía.</div>'}</div></div>`;
+  <div id="plist">${shown.map(p=>`<div class="pl${p.visible?'':' off'}"><span class="dot" style="background:${CAT[p.category][1]}"></span><div class="pln"><b>${esc(p.name)}</b><small>${CAT[p.category][0]}${p.visible?'':' · oculto'}${p.phone?' · '+esc(p.phone):''} · <a href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}" target="_blank" rel="noopener">Google Maps</a></small></div><button class="b sm ghost" data-pv="${p.id}">${p.visible?'Ocultar':'Publicar'}</button><button class="b sm ghost" data-pe="${p.id}">Editar</button></div>`).join('')||'<div class="mut">Sin puntos todavía.</div>'}</div></div>`;
   const f=$('#pf'); let cur=null, tmp=null, map=null;
   const open=p=>{ cur=p; $('#fc').classList.remove('hide'); f.reset(); f.id.value=''; f.visible.checked=true; $('#dl').classList.toggle('hide',!p); $('#ft').textContent=p?'Editar punto':'Nuevo punto';
     if(p){ ['name','category','lat','lng','url','phone','description'].forEach(k=>f[k].value=p[k]??''); f.visible.checked=!!p.visible; if(map) map.setView([p.lat,p.lng],17); }
@@ -742,7 +742,7 @@ async function vMapa(){
     if(t.closest('#pubs')){ if(!confirm('¿Publicar '+hidden+' puntos ocultos?')) return; try{ await run(sb.from('places').update({visible:true}).in('id',shown.filter(p=>!p.visible).map(p=>p.id))); toast('Publicados'); vMapa(); }catch{} } };
   try{ await loadLeaflet(); }catch{ $('#pm').innerHTML='<div class="mut" style="padding:20px">No se ha podido cargar el mapa.</div>'; return; }
   map=L.map('pm',{scrollWheelZoom:false}).setView([42.4503,0.0629],14);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap · © CARTO'}).addTo(map);
   shown.forEach(p=>L.marker([p.lat,p.lng],{icon:pinIcon(p.category),opacity:p.visible?1:.45}).addTo(map).bindTooltip(p.name).on('click',()=>open(p)));
   map.on('click',ev=>{ if($('#fc').classList.contains('hide')) return; f.lat.value=ev.latlng.lat.toFixed(6); f.lng.value=ev.latlng.lng.toFixed(6); if(tmp) tmp.remove(); tmp=L.circleMarker(ev.latlng,{radius:8,color:'#AA132E'}).addTo(map); });
 }
