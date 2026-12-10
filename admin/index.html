@@ -403,12 +403,7 @@ async function vPart(){
     <div class="stat soft"><b>${all.filter(r=>r.kind==='colaborador').length}</b>Colaboradores</div>
     <div class="stat soft"><b>${all.filter(r=>r.kind==='invitado').length}</b>Invitados</div>
   </div>
-  ${(()=>{ const ac=all.filter(r=>r.status==='aceptado'), n=(c,z)=>ac.filter(r=>r.shirt_cut===c&&r.shirt_size===z).length, sin=ac.filter(r=>!r.shirt_cut||!r.shirt_size).length, cell=v=>v?`<b>${v}</b>`:'<span class="mut">·</span>';
-    return `<div class="card shirts"><div class="row" style="margin:0 0 6px"><h3 style="margin:0;flex:1">Camisetas</h3><span class="mut">${ac.length} aceptados</span></div>
-    <table class="st"><thead><tr><th>Talla</th><th>Hombre</th><th>Mujer</th><th>Total</th></tr></thead><tbody>
-    ${SIZES.map(z=>`<tr><td>${z}</td><td>${cell(n('hombre',z))}</td><td>${cell(n('mujer',z))}</td><td><b>${n('hombre',z)+n('mujer',z)||'·'}</b></td></tr>`).join('')}
-    <tr class="tot"><td>Total</td><td>${SIZES.reduce((t,z)=>t+n('hombre',z),0)}</td><td>${SIZES.reduce((t,z)=>t+n('mujer',z),0)}</td><td>${ac.length-sin}</td></tr></tbody></table>
-    ${sin?`<div class="mut" style="margin-top:8px">${sin} sin corte o talla indicados todavía.</div>`:''}</div>`; })()}
+
   <details class="card manual"><summary>Añadir a mano (invitaciones, colaboradores o plazas extra)</summary>
     <form id="np" class="row" style="margin-top:12px">
       <input name="full_name" required placeholder="Nombre y apellidos" style="flex:2;min-width:200px">
@@ -429,7 +424,13 @@ async function vPart(){
       <button class="b ghost" id="exp">Exportar CSV</button>
     </div>
     <div class="scroll"><table class="rt"><thead><tr><th>Código</th><th>Nombre</th><th>Correo</th><th>Tipo</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="pt"></tbody></table></div>
-  </div>`;
+  </div>
+  ${(()=>{ const ac=all.filter(r=>r.status==='aceptado'), n=(c,z)=>ac.filter(r=>r.shirt_cut===c&&r.shirt_size===z).length, sin=ac.filter(r=>!r.shirt_cut||!r.shirt_size).length, cell=v=>v?`<b>${v}</b>`:'<span class="mut">·</span>';
+    return `<details class="card shirts manual"><summary>Camisetas por talla <span class="mut">· ${ac.length} aceptados</span></summary><div style="margin-top:10px">
+    <table class="st"><thead><tr><th>Talla</th><th>Hombre</th><th>Mujer</th><th>Total</th></tr></thead><tbody>
+    ${SIZES.map(z=>`<tr><td>${z}</td><td>${cell(n('hombre',z))}</td><td>${cell(n('mujer',z))}</td><td><b>${n('hombre',z)+n('mujer',z)||'·'}</b></td></tr>`).join('')}
+    <tr class="tot"><td>Total</td><td>${SIZES.reduce((t,z)=>t+n('hombre',z),0)}</td><td>${SIZES.reduce((t,z)=>t+n('mujer',z),0)}</td><td>${ac.length-sin}</td></tr></tbody></table>
+    ${sin?`<div class="mut" style="margin-top:8px">${sin} sin corte o talla indicados todavía.</div>`:''}</div></details>`; })()}`;
   const who = r => `<span class="av">${initials(r.full_name)}</span><span style="display:inline-block;vertical-align:middle">${esc(r.full_name)}<div class="mut">${esc(r.phone||'')}</div></span>`;
   const draw = () => {
     const q = $('#q').value.toLowerCase(), s = $('#sf').value, kf = $('#kf')?$('#kf').value:'';
