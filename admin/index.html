@@ -308,6 +308,7 @@ select.kind{font-size:13px;padding:4px 6px;border-radius:8px}
       <button data-t="act">Actividades</button>
       <button data-t="cena">Cena</button>
       <button data-t="mapa">Mapa</button>
+      <button data-t="marc">Marcas</button>
       <button data-t="log">Historial</button>
     </nav>
     <div class="sfoot"><span class="who" id="who"></span><button class="b ghost sm" id="out">Salir</button></div>
@@ -323,6 +324,7 @@ select.kind{font-size:13px;padding:4px 6px;border-radius:8px}
 </nav>
 <div id="more"><div class="sheet">
   <button data-t="prog"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg> Programa</button>
+  <button data-t="marc"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5 5.5 5h13L20 9.5"/><path d="M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/><path d="M5.5 12.5V19h13v-6.5"/></svg> Marcas</button>
   <button data-t="mapa"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></svg> Mapa</button>
   <button data-t="cena"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2.2 1.5-3 4-3 7h3"/></svg> Cena / comensales</button>
   <button data-t="log"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg> Historial</button>
@@ -376,9 +378,58 @@ $('#nav').onclick = e => { const b=e.target.closest('button'); if(b) show(b.data
 $('#tabbar').onclick = e => { const b=e.target.closest('button'); if(!b) return; if(b.id==='moreb'){ $('#more').classList.add('open'); return; } show(b.dataset.t); };
 $('#more').onclick = e => { const b=e.target.closest('button'); $('#more').classList.remove('open'); if(b&&b.id==='out2'){ $('#out').click(); } else if(b&&b.dataset.t) show(b.dataset.t); };
 function show(t){
-  clearInterval(live); tab=t; document.querySelectorAll('#nav button,#tabbar button[data-t],#more button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); { const mb=$('#moreb'); if(mb) mb.classList.toggle('on',['prog','mapa','cena','log'].includes(t)); window.scrollTo(0,0); }
-  ({part:vPart,ci:vPart,prog:vProg,barr:()=>barrMode==='seg'?vDonde():vBarr(),act:vAct,mapa:vMapa,cena:vCena,log:vLog})[t]();
+  clearInterval(live); tab=t; document.querySelectorAll('#nav button,#tabbar button[data-t],#more button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); { const mb=$('#moreb'); if(mb) mb.classList.toggle('on',['prog','mapa','marc','cena','log'].includes(t)); window.scrollTo(0,0); }
+  ({part:vPart,ci:vPart,prog:vProg,barr:()=>barrMode==='seg'?vDonde():vBarr(),act:vAct,mapa:vMapa,marc:vMarc,cena:vCena,log:vLog})[t]();
   if(t==='barr'&&barrMode==='seg') live=setInterval(()=>{ if(tab==='barr' && barrMode==='seg' && !document.hidden) vDonde(); },30000);
+}
+
+/* ---------- marcas y colaboradores ---------- */
+const BK={marca:'Marca',colaborador:'Colaborador',patrocinador:'Patrocinador'};
+async function vMarc(){
+  const [brands,reps]=await Promise.all([run(sb.from('brands').select('*').order('name')),run(sb.from('participants').select('id,full_name,code,brand_id,status').not('brand_id','is',null))]);
+  const rb={}; reps.forEach(r=>(rb[r.brand_id]=rb[r.brand_id]||[]).push(r));
+  const st=k=>brands.filter(b=>b.kind===k).length;
+  $('#main').innerHTML=`<div class="row" style="margin:0"><h2 style="margin:0">Marcas y colaboradores</h2><button class="b red" id="newb" style="margin-left:auto">+ Nueva</button></div>
+  <div class="mut" style="margin-bottom:10px">Entidades con presencia en el evento: su stand, sus representantes (que entran como participantes con la marca) y si participan en el sorteo.</div>
+  <div class="stats"><div class="stat"><b>${brands.length}</b>Total</div><div class="stat"><b>${st('marca')}</b>Marcas</div><div class="stat"><b>${st('colaborador')}</b>Colaboradores</div><div class="stat"><b>${st('patrocinador')}</b>Patrocinadores</div></div>
+  <div class="card hide" id="fc"><h2 id="ft">Nueva marca</h2>
+    <form id="bf"><input type="hidden" name="id">
+      <div class="grid">
+        <label>Nombre<input name="name" required></label>
+        <label>Tipo<select name="kind">${Object.entries(BK).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
+        <label>Stand<input name="stand" placeholder="Ej. Stand 3"></label>
+        <label>Ubicación / notas del stand<input name="stand_notes" placeholder="Ej. Plaza del Palacio, junto a la entrada"></label>
+        <label>Web<input name="web" type="url" placeholder="https://…"></label>
+        <label>Instagram<input name="instagram" placeholder="@usuario"></label>
+        <label>Persona de contacto<input name="contact_name"></label>
+        <label>Correo de contacto<input name="contact_email" type="email"></label>
+        <label>Teléfono<input name="contact_phone"></label>
+        <label>Participa en el sorteo<select name="in_draw"><option value="true">Sí</option><option value="false">No</option></select></label>
+      </div>
+      <label class="ta">Notas internas<textarea name="notes" rows="2"></textarea></label>
+      <div id="repbox" class="hide" style="margin-top:12px"><b>Representantes</b>
+        <div id="replist" class="mut" style="margin:6px 0"></div>
+        <div class="row"><input id="repcode" inputmode="numeric" maxlength="3" placeholder="Código del participante" style="max-width:200px"><button type="button" class="b ghost" id="repadd">Añadir representante</button></div>
+        <div class="mut" style="margin-top:4px">El representante tiene que estar ya en Inscripciones (como colaborador o invitado). Se identifica por su código.</div>
+      </div>
+      <div class="row" style="margin-top:12px"><button class="b red">Guardar</button><button type="button" class="b ghost" id="cl">Cancelar</button><button type="button" class="b ghost hide" id="dl">Borrar</button></div>
+    </form></div>
+  <div id="blist">${brands.length?brands.map(b=>{const r=rb[b.id]||[];return `<div class="card" data-ed="${b.id}" style="cursor:pointer;margin-bottom:8px"><div class="row" style="margin:0"><b>${esc(b.name)}</b> <span class="tag">${BK[b.kind]||b.kind}</span>${b.in_draw?'':'<span class="tag">Fuera del sorteo</span>'}<span style="margin-left:auto" class="mut">${b.stand?esc(b.stand):'Sin stand'}</span></div><div class="mut">${b.stand_notes?esc(b.stand_notes)+' · ':''}${r.length} representante${r.length===1?'':'s'}${r.length?': '+r.map(x=>esc(x.full_name)).join(', '):''}</div></div>`}).join(''):'<div class="mut">Todavía no hay marcas ni colaboradores. Pulsa «+ Nueva».</div>'}</div>`;
+  const f=$('#bf'); let cur=null;
+  const paintReps=()=>{ const r=cur?(rb[cur.id]||[]):[]; $('#replist').innerHTML=r.length?r.map(x=>`<span class="tag" style="margin:0 6px 6px 0">${String(x.code||'').padStart(3,'0')} · ${esc(x.full_name)} <a href="#" data-rm="${x.id}" style="margin-left:4px">✕</a></span>`).join(''):'Sin representantes todavía.'; };
+  const open=b=>{ cur=b; $('#fc').classList.remove('hide'); f.reset(); f.id.value=''; $('#dl').classList.toggle('hide',!b); $('#repbox').classList.toggle('hide',!b); $('#ft').textContent=b?'Editar':'Nueva marca';
+    if(b){ for(const el of f.elements){ if(!el.name) continue; const v=b[el.name]; el.value=(el.name==='in_draw')?String(b.in_draw):(v??''); } paintReps(); } else f.in_draw.value='true';
+    $('#fc').scrollIntoView({behavior:'smooth',block:'start'}); };
+  $('#newb').onclick=()=>open(null);
+  $('#cl').onclick=()=>$('#fc').classList.add('hide');
+  $('#blist').onclick=e=>{ const el=e.target.closest('[data-ed]'); if(el) open(brands.find(x=>x.id===el.dataset.ed)); };
+  f.onsubmit=async e=>{ e.preventDefault(); const o={}; for(const el of f.elements){ if(!el.name||el.name==='id') continue; let v=el.value.trim(); if(el.name==='in_draw') v=(v==='true'); else if(v==='') v=null; o[el.name]=v; }
+    try{ await run(f.id.value?sb.from('brands').update(o).eq('id',f.id.value):sb.from('brands').insert(o)); toast('Guardado'); vMarc(); }catch{} };
+  $('#dl').onclick=async()=>{ if(!cur||!confirm('¿Borrar «'+cur.name+'»? Sus representantes siguen como participantes, solo pierden la marca.')) return; try{ await run(sb.from('brands').delete().eq('id',cur.id)); toast('Borrado'); vMarc(); }catch{} };
+  $('#repadd').onclick=async()=>{ if(!cur) return; const c=parseInt($('#repcode').value,10); if(!c) return toast('Escribe el código (número)',true);
+    try{ const p=await run(sb.from('participants').select('id,full_name,code,status,brand_id').eq('code',c).maybeSingle()); if(!p) return toast('No existe el código '+c,true); if(p.brand_id&&p.brand_id!==cur.id) return toast(p.full_name+' ya es representante de otra marca',true);
+      await run(sb.from('participants').update({brand_id:cur.id}).eq('id',p.id)); toast(p.full_name+' añadido'); const id=cur.id; await vMarc(); open((await run(sb.from('brands').select('*').eq('id',id).maybeSingle()))); }catch{} };
+  $('#replist').onclick=async e=>{ const a=e.target.closest('[data-rm]'); if(!a) return; e.preventDefault(); try{ await run(sb.from('participants').update({brand_id:null}).eq('id',a.dataset.rm)); toast('Quitado'); const id=cur.id; await vMarc(); open((await run(sb.from('brands').select('*').eq('id',id).maybeSingle()))); }catch{} };
 }
 
 /* ---------- participantes ---------- */
@@ -965,7 +1016,7 @@ let cenaF='all', cenaTab='rec', cenaLast='', cenaWin=[], cenaDrawn=null;
 async function vCena(){
   const acts = await run(sb.from('activities').select('*').eq('kind','cena').order('starts_at'));
   const a = acts[0];
-  const P = await run(sb.from('participants').select('id,full_name,code,status,kind,menu,gluten_free,allergies,cena').order('full_name'));
+  const P = await run(sb.from('participants').select('id,full_name,code,status,kind,menu,gluten_free,allergies,cena,brand_id,brand:brands(in_draw)').order('full_name'));
   const ck = a ? await run(sb.from('checkins').select('participant_id,at').eq('activity_id',a.id)) : [];
   const gan = a ? await run(sb.from('sorteo_ganadores').select('participant_id,prize').eq('activity_id',a.id).order('created_at')) : [];
   cenaWin = gan.map(g=>g.participant_id); gan.forEach(g=>{ const q=P.find(p=>p.id===g.participant_id); if(q) q._prize=g.prize; });
@@ -1012,7 +1063,7 @@ async function vCena(){
   } else {
     const dentro=com.filter(x=>came.has(x.id)), faltan=com.filter(x=>!came.has(x.id));
     const extra=[];
-    const pool=dentro.filter(x=>!cenaWin.includes(x.id));
+    const pool=dentro.filter(x=>!cenaWin.includes(x.id)&&!(x.brand&&x.brand.in_draw===false));
     body=!a?'':`
     <div class="stats ci"><div class="stat"><b>${com.length}</b>Comensales</div><div class="stat"><b>${dentro.length}</b>Han entrado</div><div class="stat"><b>${faltan.length}</b>Faltan por entrar</div>${extra.length?`<div class="stat bag"><b>${extra.length}</b>Sin reserva de cena</div>`:''}</div>
     <div class="card"><h2>Puerta de la cena</h2>
