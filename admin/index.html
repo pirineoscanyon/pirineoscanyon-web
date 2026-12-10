@@ -744,7 +744,7 @@ async function vMapa(){
     const pe=t.closest('[data-pe]'); if(pe) return open(rows.find(x=>x.id===pe.dataset.pe));
     const pv=t.closest('[data-pv]'); if(pv){ const p=rows.find(x=>x.id===pv.dataset.pv); try{ await run(sb.from('places').update({visible:!p.visible}).eq('id',p.id)); vMapa(); }catch{} return; }
     if(t.closest('#pubs')){ if(!confirm('¿Publicar '+hidden+' puntos ocultos?')) return; try{ await run(sb.from('places').update({visible:true}).in('id',shown.filter(p=>!p.visible).map(p=>p.id))); toast('Publicados'); vMapa(); }catch{} } };
-  try{ if(!window.PCMap) await new Promise((ok,ko)=>{ const sc=document.createElement('script'); sc.src='/pcmapa.js?v=19'; sc.onload=ok; sc.onerror=ko; document.head.appendChild(sc); });
+  try{ if(!window.PCMap) await new Promise((ok,ko)=>{ const sc=document.createElement('script'); sc.src='/pcmapa.js?v=20'; sc.onload=ok; sc.onerror=ko; document.head.appendChild(sc); });
     const pm=await PCMap.mount($('#pm'),shown,{admin:true,onPick:p=>open(rows.find(x=>x.id===p.id)),onMapClick:(ll,m)=>{ if($('#fc').classList.contains('hide')) return; f.lat.value=ll.lat.toFixed(6); f.lng.value=ll.lng.toFixed(6); if(tmp) tmp.remove(); tmp=L.circleMarker(ll,{radius:9,color:'#AA132E',weight:3}).addTo(m); map=m; }});
     map=pm.map;
     let hl=null;
