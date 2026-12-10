@@ -9,6 +9,7 @@ const CAT={
   gasolinera:['Gasolineras','#111111','<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M2 21h14M6.5 7h5v4h-5zM14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8.5L18.5 6"/>'],
   parking:['Parkings','#4a5568','<text x="12" y="17" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" stroke="none" font-family="Arial">P</text>'],
   furgo:['Furgos y caravanas','#8a6a2a','<path d="M2 7h12v9H2zM14 10h5l3 3v3h-8M6 18h.01M18 18h.01"/>'],
+  stand:['Stands','#0f766e','<path d="M4 9.5 5.5 5h13L20 9.5"/><path d="M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/><path d="M5.5 12.5V19h13v-6.5"/>'],
   pabellon:['Pabellón','#c2410c','<path d="M3 20V10l9-6 9 6v10M3 20h18M8 20v-6h8v6M3 10h18"/>'],
   bano:['Baños públicos','#2b7ea6','<text x="12" y="16" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" stroke="none" font-family="Arial">WC</text>']
 };
