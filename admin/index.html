@@ -203,6 +203,9 @@ a.b.sm{padding:3px 9px;font-size:13px;border-radius:8px}
 .stats.insc .stat.soft{border-left:4px solid #c7c7cc;background:#fafafa}
 details.manual{box-shadow:none;background:#fafafa}
 details.manual summary{cursor:pointer;font-weight:600;color:#444}
+details.addman{border:1.5px solid var(--red,#c8102e);border-left-width:5px;background:#fff}
+details.addman summary{cursor:pointer;font-weight:700;color:var(--red,#c8102e);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+details.addman .plus{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--red,#c8102e);color:#fff;align-items:center;justify-content:center;font-size:16px;line-height:1}
 select.kind{font-size:13px;padding:4px 6px;border-radius:8px}
 .seg{display:inline-flex;background:#eeeef1;border-radius:10px;padding:3px;margin:10px 0 16px}
 .seg button{border:0;background:none;padding:7px 18px;border-radius:8px;font:inherit;cursor:pointer;color:#555}
@@ -411,7 +414,7 @@ async function vPart(){
     <div class="stat soft"><b>${all.filter(r=>r.kind==='invitado').length}</b>Invitados</div>
   </div>
 
-  <details class="card manual"><summary>Añadir a mano (invitaciones, colaboradores o plazas extra)</summary>
+  <details class="card addman"><summary><span class="plus">+</span> Añadir persona a mano <span class="mut">· invitaciones, colaboradores o plazas extra</span></summary>
     <form id="np" class="row" style="margin-top:12px">
       <input name="full_name" required placeholder="Nombre y apellidos" style="flex:2;min-width:200px">
       <input name="email" type="email" required placeholder="Correo de inscripción" style="flex:2;min-width:200px">
