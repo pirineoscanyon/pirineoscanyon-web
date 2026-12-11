@@ -308,6 +308,7 @@ select.kind{font-size:13px;padding:4px 6px;border-radius:8px}
       <button data-t="act">Actividades</button>
       <button data-t="cena">Cena</button>
       <button data-t="mapa">Mapa</button>
+      <button data-t="avis">Avisos</button>
       <button data-t="log">Historial</button>
     </nav>
     <div class="sfoot"><span class="who" id="who"></span><button class="b ghost sm" id="out">Salir</button></div>
@@ -325,6 +326,7 @@ select.kind{font-size:13px;padding:4px 6px;border-radius:8px}
   <button data-t="prog"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg> Programa</button>
   <button data-t="mapa"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></svg> Mapa</button>
   <button data-t="cena"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2.2 1.5-3 4-3 7h3"/></svg> Cena / comensales</button>
+  <button data-t="avis"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10 20a2 2 0 0 0 4 0"/></svg> Avisos</button>
   <button data-t="log"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg> Historial</button>
   <button id="out2"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"/></svg> Salir</button>
 </div></div>
@@ -377,7 +379,7 @@ $('#tabbar').onclick = e => { const b=e.target.closest('button'); if(!b) return;
 $('#more').onclick = e => { const b=e.target.closest('button'); $('#more').classList.remove('open'); if(b&&b.id==='out2'){ $('#out').click(); } else if(b&&b.dataset.t) show(b.dataset.t); };
 function show(t){
   clearInterval(live); tab=t; document.querySelectorAll('#nav button,#tabbar button[data-t],#more button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); { const mb=$('#moreb'); if(mb) mb.classList.toggle('on',['prog','mapa','cena','log'].includes(t)); window.scrollTo(0,0); }
-  ({part:vPart,ci:vPart,prog:vProg,barr:()=>barrMode==='seg'?vDonde():vBarr(),act:vAct,mapa:vMapa,cena:vCena,log:vLog})[t]();
+  ({part:vPart,ci:vPart,prog:vProg,barr:()=>barrMode==='seg'?vDonde():vBarr(),act:vAct,mapa:vMapa,cena:vCena,avis:vAvis,log:vLog})[t]();
   if(t==='barr'&&barrMode==='seg') live=setInterval(()=>{ if(tab==='barr' && barrMode==='seg' && !document.hidden) vDonde(); },30000);
 }
 
@@ -1147,6 +1149,22 @@ async function vDonde(){
 }
 
 /* ---------- registro ---------- */
+async function vAvis(){
+  const rows=await run(sb.from('notices').select('*').order('created_at',{ascending:false}));
+  const LV={info:'Información',aviso:'Aviso',urgente:'Urgente'};
+  $('#main').innerHTML=`<div class="card"><h2>Avisos a participantes</h2><p class="mut">Los avisos activos aparecerán como banner en el área del participante (cambios de horario, caudal, etc.). Cualquiera de la organización puede crearlos, pausarlos o borrarlos.</p>
+  <form id="avf" class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><input name="title" placeholder="Título" required style="flex:2;min-width:180px"><select name="level"><option value="info">Información</option><option value="aviso">Aviso</option><option value="urgente">Urgente</option></select><textarea name="body" rows="2" placeholder="Texto (opcional)" style="flex:1 1 100%"></textarea><button class="b red" type="submit">Publicar aviso</button></form></div>
+  <div class="card"><div class="scroll"><table class="rt"><thead><tr><th>Aviso</th><th>Tipo</th><th>Cuándo</th><th>Estado</th><th></th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td class="c-name"><b>${esc(r.title)}</b>${r.body?'<div class="mut" style="font-weight:400">'+esc(r.body)+'</div>':''}</td><td>${LV[r.level]||esc(r.level)}</td><td style="font-size:12px">${fdt(r.created_at)}</td><td>${r.active?'Visible':'Pausado'}</td><td><button class="b sm ghost" data-av="t" data-id="${r.id}" data-a="${r.active?1:0}">${r.active?'Pausar':'Activar'}</button> <button class="b sm ghost" data-av="d" data-id="${r.id}">Borrar</button></td></tr>`).join('')||'<tr><td colspan="5" class="mut">Sin avisos todavía</td></tr>'}
+  </tbody></table></div></div>`;
+  $('#avf').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));const u=(await sb.auth.getUser()).data.user;
+    const r=await sb.from('notices').insert({title:d.title.trim(),body:(d.body||'').trim()||null,level:d.level,created_by:u?.email||null});
+    if(r.error){toast(r.error.message,true);return}toast('Aviso publicado');vAvis();};
+  $('#main').onclick=async e=>{const b=e.target.closest('[data-av]');if(!b)return;
+    if(b.dataset.av==='t'){const r=await sb.from('notices').update({active:b.dataset.a!=='1'}).eq('id',b.dataset.id);if(r.error){toast(r.error.message,true);return}}
+    else{if(!confirm('¿Borrar este aviso?'))return;const r=await sb.from('notices').delete().eq('id',b.dataset.id);if(r.error){toast(r.error.message,true);return}}
+    vAvis();};
+}
 async function vLog(){
   const rows = await run(sb.from('audit_log').select('*').order('at',{ascending:false}).limit(100));
   $('#main').innerHTML = `<div class="card"><h2>Historial de cambios</h2><p class="mut">Quién de la organización ha cambiado qué (por ejemplo, quién aceptó a cada participante). Sirve para aclarar dudas entre nosotros.</p><div class="scroll"><table class="rt lg"><thead><tr><th>Acción</th><th>Cuándo</th><th>Quién</th><th>Detalle</th></tr></thead><tbody>

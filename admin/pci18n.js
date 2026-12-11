@@ -98,7 +98,8 @@ var D=[
 ,
 ['Añadir a mi calendario','Add to my calendar','Adicionar ao meu calendário'],
 ['No tienes nada apuntado todavía','You have nothing signed up yet','Ainda não tens nada inscrito'],
-['Calendario descargado','Calendar downloaded','Calendário descarregado']
+['Calendario descargado','Calendar downloaded','Calendário descarregado'],
+['Aviso de la organización · ejemplo','Notice from the organisers · example','Aviso da organização · exemplo'],['Cambio de hora en la charla del sábado','Time change for Saturday\'s talk','Mudança de hora na palestra de sábado'],['Así verás los avisos que publique la organización.','This is how you will see notices published by the organisers.','É assim que verás os avisos publicados pela organização.']
 ];
 var IDX={};D.forEach(function(r){IDX[r[0]]={en:r[1],pt:r[2]}});
 
