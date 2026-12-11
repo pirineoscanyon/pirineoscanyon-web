@@ -466,6 +466,6 @@ var sb=supabase.createClient('https://ckbxfcnmcbplngawqlnr.supabase.co','sb_publ
 sb.auth.getSession().then(function(r){if(!r.data.session){deny();return;}return sb.rpc('is_admin').then(function(q){if(q.data===true)start();else deny();});}).catch(deny);
 </script>
 
-<script src="/admin/pci18n.js?v=1"></script>
+<script src="/admin/pci18n.js?v=2"></script>
 </body>
 </html>
