@@ -1,0 +1,192 @@
+/* Pirineos Canyon · idiomas del área del participante (ES / EN / PT)
+   Traduce los textos de la interfaz al dibujarse. El contenido que viene de la
+   base de datos (títulos, reseñas, descripciones) se muestra como se escribió. */
+(function(){
+'use strict';
+var LANGS=['es','en','pt'],LANG='es';
+try{var s=localStorage.getItem('pcLang');if(LANGS.indexOf(s)>=0)LANG=s;else{var n=(navigator.language||'es').slice(0,2).toLowerCase();if(LANGS.indexOf(n)>=0)LANG=n}}catch(e){}
+
+/* exactos: [es, en, pt] */
+var D=[
+['Salir','Log out','Sair'],
+['Inscripción','Registration','Inscrição'],
+['Pirineos Canyon 2027 · 11–13 de junio · Boltaña. Rellena tus datos para reservar tu plaza. Cuando la organización confirme tu pago te enviaremos un correo para entrar a tu área privada.','Pirineos Canyon 2027 · 11–13 June · Boltaña. Fill in your details to book your place. Once the organisation confirms your payment we will email you access to your private area.','Pirineos Canyon 2027 · 11–13 de junho · Boltaña. Preenche os teus dados para reservares o teu lugar. Quando a organização confirmar o teu pagamento, enviaremos um e-mail para acederes à tua área privada.'],
+['Nombre','First name','Nome'],
+['Apellidos','Surname','Apelidos'],
+['DNI / NIE','ID card / NIE','DNI / NIE'],
+['Móvil','Mobile','Telemóvel'],
+['Correo electrónico','Email','E-mail'],
+['Corte de camiseta','T-shirt cut','Corte da t-shirt'],
+['Hombre','Men','Homem'],['Mujer','Women','Mulher'],
+['Talla','Size','Tamanho'],
+['Menú de la cena','Dinner menu','Menu do jantar'],
+['No vegetariano','Non-vegetarian','Não vegetariano'],['Vegetariano','Vegetarian','Vegetariano'],
+['Alergias o intolerancias (opcional)','Allergies or intolerances (optional)','Alergias ou intolerâncias (opcional)'],
+['Necesito menú sin gluten','I need a gluten-free menu','Preciso de menu sem glúten'],
+['sin gluten','gluten-free','sem glúten'],
+['Precio de inscripción','Registration price','Preço da inscrição'],
+['Por definir','To be set','A definir'],
+['La talla y el menú no se podrán cambiar después de inscribirte.','Size and menu cannot be changed after you register.','O tamanho e o menu não podem ser alterados depois da inscrição.'],
+['Inscribirme','Register','Inscrever-me'],
+['tu@correo.com','you@email.com','tu@email.com'],
+['Ej.: frutos secos','E.g. nuts','Ex.: frutos secos'],
+['Primer correo, cuando se acepta el pago:','First email, when the payment is accepted:','Primeiro e-mail, quando o pagamento é aceite:'],
+['De:','From:','De:'],['Asunto:','Subject:','Assunto:'],
+['Inscripción aceptada','Registration accepted','Inscrição aceite'],
+['Hemos recibido tu pago y tu inscripción a Pirineos Canyon 2027 está aceptada. Ya tienes acceso a tu área privada, con el programa, los barrancos y el mapa de Boltaña.','We have received your payment and your registration for Pirineos Canyon 2027 is accepted. You now have access to your private area, with the schedule, the canyons and the map of Boltaña.','Recebemos o teu pagamento e a tua inscrição no Pirineos Canyon 2027 está aceite. Já tens acesso à tua área privada, com o programa, os canyons e o mapa de Boltaña.'],
+['Entra con este mismo correo. No necesitas contraseña.','Log in with this same email. You do not need a password.','Entra com este mesmo e-mail. Não precisas de palavra-passe.'],
+['Iniciar sesión','Log in','Iniciar sessão'],
+['Entrar','Enter','Entrar'],
+['Revisa tu correo','Check your email','Verifica o teu e-mail'],
+['Te hemos enviado un enlace de acceso a','We have sent an access link to','Enviámos uma ligação de acesso para'],
+['. Ábrelo desde este mismo dispositivo.','. Open it on this same device.','. Abre-a neste mesmo dispositivo.'],
+['¿No llega? Mira en spam. El enlace caduca en 1 hora.','Not arriving? Check your spam folder. The link expires in 1 hour.','Não chega? Vê o spam. A ligação expira numa hora.'],
+['Usar otro correo','Use another email','Usar outro e-mail'],
+['Segundo correo, tras pedir el acceso:','Second email, after requesting access:','Segundo e-mail, depois de pedires o acesso:'],
+['Tu enlace de acceso','Your access link','A tua ligação de acesso'],
+['Pulsa el botón para entrar a tu área privada.','Press the button to enter your private area.','Carrega no botão para entrares na tua área privada.'],
+['El enlace funciona una sola vez y caduca en 1 hora. Si no lo has pedido tú, ignora este correo.','The link works only once and expires in 1 hour. If you did not request it, ignore this email.','A ligação só funciona uma vez e expira numa hora. Se não a pediste, ignora este e-mail.'],
+['Área del participante','Participant area','Área do participante'],
+['Inicio','Home','Início'],['Programa','Schedule','Programa'],['Barrancos','Canyons','Canyons'],['Mapa','Map','Mapa'],
+['Tu código','Your code','O teu código'],
+['Check-in','Check-in','Check-in'],
+['Viernes 11','Friday 11','Sexta 11'],['Sábado 12','Saturday 12','Sábado 12'],['Domingo 13','Sunday 13','Domingo 13'],
+['Palacio de Congresos de Boltaña','Boltaña Congress Hall','Palácio de Congressos de Boltaña'],
+['Palacio de Congresos','Congress Hall','Palácio de Congressos'],
+['Cena','Dinner','Jantar'],['Cena del sábado','Saturday dinner','Jantar de sábado'],
+['Pabellón de Boltaña','Boltaña Sports Hall','Pavilhão de Boltaña'],
+['Camiseta','T-shirt','T-shirt'],
+['Pulsa una charla o actividad para ver el detalle y apuntarte.','Tap a talk or activity to see the details and sign up.','Toca numa palestra ou atividade para veres o detalhe e te inscreveres.'],
+['Vie','Fri','Sex'],['Sáb','Sat','Sáb'],['Dom','Sun','Dom'],
+['Actividad','Activity','Atividade'],['Charla','Talk','Palestra'],['Barranco','Canyon','Canyon'],
+['Apuntado ✓','Signed up ✓','Inscrito ✓'],
+['Sin actividades este día.','No activities this day.','Sem atividades neste dia.'],
+['entradas','entry times','entradas'],
+['Turnos por definir','Slots to be defined','Turnos por definir'],['Turnos por definir.','Slots to be defined.','Turnos por definir.'],
+['Buscar barranco…','Search canyon…','Pesquisar canyon…'],
+['Ningún barranco con ese filtro.','No canyon matches that filter.','Nenhum canyon com esse filtro.'],
+['Todos','All','Todos'],
+['Alojamiento','Accommodation','Alojamento'],['Comer y beber','Food & drink','Comer e beber'],['Supermercados','Supermarkets','Supermercados'],['Panaderías','Bakeries','Padarias'],['Gasolineras','Petrol stations','Postos de combustível'],['Parkings','Car parks','Estacionamentos'],['Furgos y caravanas','Vans & caravans','Autocaravanas'],['Pabellón','Sports hall','Pavilhão'],['Baños públicos','Public toilets','Casas de banho públicas'],
+['Claro','Light','Claro'],['Calles','Streets','Ruas'],['Satélite','Satellite','Satélite'],['Dibujo','Drawing','Desenho'],
+['Dibujo con datos © OpenStreetMap','Drawing with data © OpenStreetMap','Desenho com dados © OpenStreetMap'],
+['Cómo llegar','Directions','Como chegar'],
+['← Todos los barrancos','← All canyons','← Todos os canyons'],
+['Descenso','Descent','Descida'],['Desnivel','Elevation drop','Desnível'],['Rápeles','Rappels','Rapéis'],['Rápel máx.','Max. rappel','Rapel máx.'],['Retorno','Return','Regresso'],
+['Track en Wikiloc','Wikiloc track','Percurso no Wikiloc'],['Vídeo','Video','Vídeo'],['Reseña original','Original description','Descrição original'],
+['Reseña','Description','Descrição'],['Acceso en coche','Access by car','Acesso de carro'],['Aproximación y retorno','Approach and return','Aproximação e regresso'],
+['📍 Abrir parking en Google Maps','📍 Open parking in Google Maps','📍 Abrir estacionamento no Google Maps'],
+['Topografía: Barranquismo.net, vía','Topography: Barranquismo.net, via','Topografia: Barranquismo.net, via'],
+['Datos y texto adaptados de InfoBarrancos (docuwiki.infobarrancos.es), CC BY-SA 4.0. Topografía redibujada a partir de la original de Barranquismo.net.','Data and text adapted from InfoBarrancos (docuwiki.infobarrancos.es), CC BY-SA 4.0. Topography redrawn from the original by Barranquismo.net.','Dados e texto adaptados de InfoBarrancos (docuwiki.infobarrancos.es), CC BY-SA 4.0. Topografia redesenhada a partir da original de Barranquismo.net.'],
+['Mi turno y mi grupo','My slot and group','O meu turno e grupo'],
+['1. Elige tu hora de entrada. Después podrás añadir a tu grupo.','1. Choose your entry time. Then you can add your group.','1. Escolhe a tua hora de entrada. Depois poderás adicionar o teu grupo.'],
+['Reservar turno','Book slot','Reservar turno'],
+['Turno confirmado:','Slot confirmed:','Turno confirmado:'],
+['Te hemos enviado un correo de confirmación.','We have sent you a confirmation email.','Enviámos-te um e-mail de confirmação.'],
+['Tu grupo','Your group','O teu grupo'],
+['+ Añadir persona','+ Add person','+ Adicionar pessoa'],
+['Guardar grupo','Save group','Guardar grupo'],
+['Quitar mi turno','Cancel my slot','Cancelar o meu turno'],
+['Los turnos se abren tras el check-in.','Slots open after check-in.','Os turnos abrem depois do check-in.'],
+['Elige primero un turno.','Choose a slot first.','Escolhe primeiro um turno.'],
+['Los códigos tienen 3 cifras, por ejemplo 007.','Codes have 3 digits, for example 007.','Os códigos têm 3 algarismos, por exemplo 007.'],
+['Hay códigos repetidos.','There are repeated codes.','Há códigos repetidos.'],
+['Completa','Full','Completo'],['Apuntarme','Sign me up','Inscrever-me'],['Quitarme','Remove me','Remover-me'],['Cerrar','Close','Fechar'],
+['Ya no estás apuntado','You are no longer signed up','Já não estás inscrito'],
+['Grupo quitado','Group removed','Grupo removido'],
+['Grupo guardado ✓','Group saved ✓','Grupo guardado ✓'],
+['Turno reservado. Te hemos enviado un correo de confirmación','Slot booked. We have sent you a confirmation email','Turno reservado. Enviámos-te um e-mail de confirmação'],
+,
+['Añadir a mi calendario','Add to my calendar','Adicionar ao meu calendário'],
+['No tienes nada apuntado todavía','You have nothing signed up yet','Ainda não tens nada inscrito'],
+['Calendario descargado','Calendar downloaded','Calendário descarregado']
+];
+var IDX={};D.forEach(function(r){IDX[r[0]]={en:r[1],pt:r[2]}});
+
+/* con variables: [regex, en, pt] */
+var R=[
+[/^Hola, (.+)$/,'Hi, $1','Olá, $1'],
+[/^(Hombre|Mujer) · talla (\S+)$/,function(m,l){return[T1(m[1]),'size '+m[2]]},null],
+[/^Alergias: (.+)$/,'Allergies: $1','Alergias: $1'],
+[/^quedan (\d+) de (\d+)$/,'$1 of $2 left','restam $1 de $2'],
+[/^Quedan (\d+) de (\d+) plazas$/,'$1 of $2 places left','Restam $1 de $2 lugares'],
+[/^(\d+) rápeles$/,'$1 rappels','$1 rapéis'],
+[/^(\d+) m del Palacio$/,'$1 m from the Congress Hall','$1 m do Palácio de Congressos'],
+[/^([\d.,]+ km) del Palacio$/,'$1 from the Congress Hall','$1 do Palácio de Congressos'],
+[/^(Vie|Sáb|Dom) (\d{2}:\d{2}–\d{2}:\d{2})$/,function(m){return[DAYAB[m[1]][LANG]+' '+m[2]]},null],
+[/^(Vie|Sáb|Dom) (\d+)$/,function(m){return[DAYAB[m[1]][LANG]+' '+m[2]]},null],
+[/^(viernes|sábado|domingo),? (\d+)$/i,function(m){var k=m[1].toLowerCase();return[DAYLONG[k][LANG]+' '+m[2]]},null],
+[/^caben (\d+) personas contigo$/,'room for $1 people including you','cabem $1 pessoas contigo'],
+[/^Código de la persona (\d+)$/,'Code of person $1','Código da pessoa $1'],
+[/^(\d+) de (\d+)$/,'$1 of $2','$1 de $2'],
+[/^No puedes reservar este turno porque coincide con «(.+)», a la que ya estás apuntado\. Para apuntarte a este, bórrate antes de la otra\.$/,'You cannot book this slot because it overlaps with “$1”, which you are already signed up for. To join this one, remove yourself from the other first.','Não podes reservar este turno porque coincide com «$1», em que já estás inscrito. Para te inscreveres neste, remove-te primeiro do outro.'],
+[/^No puedes apuntarte a «(.+)» porque coincide con «(.+)», a la que ya estás apuntado\. Para apuntarte a esta, bórrate antes de la otra\.$/,'You cannot sign up for “$1” because it overlaps with “$2”, which you are already signed up for. To join this one, remove yourself from the other first.','Não podes inscrever-te em «$1» porque coincide com «$2», em que já estás inscrito. Para te inscreveres nesta, remove-te primeiro da outra.'],
+[/^Inscripción aceptada · (.+)$/,'Registration accepted · $1','Inscrição aceite · $1']
+];
+var DAYAB={'Vie':{es:'Vie',en:'Fri',pt:'Sex'},'Sáb':{es:'Sáb',en:'Sat',pt:'Sáb'},'Dom':{es:'Dom',en:'Sun',pt:'Dom'}};
+var DAYLONG={'viernes':{es:'viernes',en:'Friday',pt:'sexta-feira'},'sábado':{es:'sábado',en:'Saturday',pt:'sábado'},'domingo':{es:'domingo',en:'Sunday',pt:'domingo'}};
+function T1(w){var r=IDX[w];return r?r[LANG]:w}
+
+function trCore(c){
+  var e=IDX[c];if(e)return e[LANG];
+  for(var i=0;i<R.length;i++){var m=c.match(R[i][0]);if(m){
+    var o=R[i][LANG==='en'?1:2];
+    if(typeof R[i][1]==='function'){var a=R[i][1](m);if(a.length===2)return a[0]+' · '+a[1];return a[0]}
+    return c.replace(R[i][0],o)}}
+  return c}
+function tr(str){
+  if(LANG==='es')return str;
+  var lead=str.match(/^\s*/)[0],trail=str.match(/\s*$/)[0],core=str.trim();
+  if(!core)return str;
+  var pre='',mm=core.match(/^([^\p{L}\d«“(]+)(.*)$/u);
+  var whole=trCore(core);if(whole!==core)return lead+whole+trail;
+  if(mm&&mm[2]){var w2=trCore(mm[2]);if(w2!==mm[2])return lead+mm[1]+w2+trail}
+  if(core.indexOf(' · ')>=0){
+    var parts=core.split(' · ').map(function(p){var m2=p.match(/^([^\p{L}\d«“(]+)(.*)$/u);var x=trCore(p);if(x!==p)return x;if(m2&&m2[2]){var y=trCore(m2[2]);if(y!==m2[2])return m2[1]+y}return p});
+    return lead+parts.join(' · ')+trail}
+  return str}
+
+/* aplicar al DOM */
+var ORIG=new WeakMap(),LASTV=new WeakMap(),AT=['placeholder','aria-label','title','alt'],busy=false,mo=null,tm=null;
+function roots(){var r=[];['.phone','#dlg','#toast'].forEach(function(s){var e=document.querySelector(s);if(e)r.push(e)});return r}
+function node(n){
+  var cur=n.nodeValue,o=ORIG.get(n);
+  if(o===undefined||LASTV.get(n)!==cur){o=cur;ORIG.set(n,o)}
+  var v=tr(o);if(v!==cur)n.nodeValue=v;LASTV.set(n,v)}
+function attrs(el){
+  AT.forEach(function(a){if(!el.hasAttribute||!el.hasAttribute(a))return;
+    var st=ORIG.get(el)||{};var cur=el.getAttribute(a),s=st[a];
+    if(!s||s.last!==cur){s={o:cur,last:cur};st[a]=s;ORIG.set(el,st)}
+    var v=tr(s.o);if(v!==cur)el.setAttribute(a,v);s.last=v})}
+function apply(){
+  busy=true;if(mo)mo.disconnect();
+  try{roots().forEach(function(r){
+    var w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT),n,list=[];
+    while(n=w.nextNode()){var p=n.parentElement;if(p&&p.tagName!=='SCRIPT'&&p.tagName!=='STYLE'&&!p.closest('.pcm-map,.leaflet-container'))list.push(n)}
+    list.forEach(node);
+    r.querySelectorAll('[placeholder],[aria-label],[title],[alt]').forEach(attrs);
+    sel(r)})}
+  finally{busy=false;observe()}}
+function observe(){if(!mo)mo=new MutationObserver(function(){if(busy)return;clearTimeout(tm);tm=setTimeout(apply,30)});
+  roots().forEach(function(r){mo.observe(r,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:AT})})}
+
+/* selector de idioma */
+var css=document.createElement('style');
+css.textContent='.lng{display:inline-flex;gap:3px;margin-left:auto;margin-right:8px;align-items:center}.lng button{background:none!important;border:1px solid #666!important;color:#fff!important;border-radius:6px!important;padding:2px 7px!important;font:600 11px/1.4 inherit!important;cursor:pointer}.lng button.on{background:#fff!important;color:#111!important;border-color:#fff!important}.sfoot .lng{margin:0 0 8px}';
+document.head.appendChild(css);
+function sel(r){
+  var hosts=[].slice.call(r.querySelectorAll('header,.sfoot'));
+  hosts.forEach(function(h){if(h.querySelector('.lng'))return;
+    var d=document.createElement('span');d.className='lng';d.setAttribute('role','group');d.setAttribute('aria-label','Idioma');
+    d.innerHTML=LANGS.map(function(l){return '<button type="button" data-lng="'+l+'"'+(l===LANG?' class="on"':'')+'>'+l.toUpperCase()+'</button>'}).join('');
+    var first=h.classList.contains('sfoot')?h.firstChild:h.querySelector('button');
+    h.insertBefore(d,first||null)})}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-lng]');if(!b)return;
+  LANG=b.dataset.lng;try{localStorage.setItem('pcLang',LANG)}catch(x){}
+  document.documentElement.lang=LANG;
+  document.querySelectorAll('.lng button').forEach(function(x){x.classList.toggle('on',x.dataset.lng===LANG)});
+  apply()});
+window.pcLang={get:function(){return LANG},t:tr,apply:apply};
+document.documentElement.lang=LANG;
+if(document.readyState!=='loading')apply();else document.addEventListener('DOMContentLoaded',apply);
+setTimeout(apply,400);
+})();
