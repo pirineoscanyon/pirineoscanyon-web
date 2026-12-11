@@ -963,14 +963,23 @@ async function vBarr(){
 }
 
 /* ---------- cena ---------- */
+/* ---------- sorteo verificable ---------- */
+const sha256=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const poolList=codes=>[...codes].map(c=>String(c).padStart(3,'0')).sort().join(',');
+async function drawCalc(codes,seed){
+  const list=poolList(codes), n=list?list.split(',').length:0; if(!n) return null;
+  const poolHash=await sha256(list), h=await sha256(seed+'|'+poolHash+'|'+n);
+  const idx=Number(BigInt('0x'+h)%BigInt(n)); return {list,n,poolHash,h,idx,winner:list.split(',')[idx]};
+}
+const proofText=(c,seed)=>'SORTEO PIRINEOS CANYON 2027\nSemilla: '+seed+'\nBombo ('+c.n+' códigos): '+c.list+'\nHuella del bombo (SHA-256): '+c.poolHash+'\nResultado = SHA-256(semilla|huella|'+c.n+') = '+c.h+'\nPosición = resultado mod '+c.n+' = '+c.idx+' (empezando en 0)\nGanador: '+c.winner;
 let cenaF='all', cenaTab='rec', cenaLast='', cenaWin=[], cenaDrawn=null;
 async function vCena(){
   const acts = await run(sb.from('activities').select('*').eq('kind','cena').order('starts_at'));
   const a = acts[0];
   const P = await run(sb.from('participants').select('id,full_name,code,status,kind,menu,gluten_free,allergies,cena').order('full_name'));
   const ck = a ? await run(sb.from('checkins').select('participant_id,at').eq('activity_id',a.id)) : [];
-  const gan = a ? await run(sb.from('sorteo_ganadores').select('participant_id,prize').eq('activity_id',a.id).order('created_at')) : [];
-  cenaWin = gan.map(g=>g.participant_id); gan.forEach(g=>{ const q=P.find(p=>p.id===g.participant_id); if(q) q._prize=g.prize; });
+  const gan = a ? await run(sb.from('sorteo_ganadores').select('*').eq('activity_id',a.id).order('created_at')) : [];
+  cenaWin = gan.map(g=>g.participant_id); gan.forEach(g=>{ const q=P.find(p=>p.id===g.participant_id); if(q){ q._prize=g.prize; q._proof=g.proof||null; } });
   const came = new Map(ck.map(x=>[x.participant_id,x.at]));
   const al=x=>!!(x.allergies&&x.allergies.trim()), V=x=>x.menu==='vegetariano', N=x=>x.menu==='no_vegetariano', S=x=>!V(x)&&!N(x);
   const com = P.filter(x=>x.status==='aceptado');
@@ -1022,9 +1031,14 @@ async function vCena(){
       <div id="dmsg" class="door-msg ${cenaLast?'':'mut'}">${cenaLast||'Escanea el QR o escribe el código. Solo entran comensales con inscripción aceptada.'}</div></div>
     <div class="card"><h2>Sorteo entre los presentes</h2>
       <div class="mut">Participan los que han entrado a la cena (${pool.length} en el bombo${cenaWin.length?', ganadores anteriores excluidos':''}).</div>
-      <div class="row" style="margin-top:10px"><input id="prz" placeholder="Premio (opcional)" style="flex:1;min-width:150px"><button class="b red" id="draw" ${pool.length?'':'disabled'}>Sortear</button></div>
+      <div class="row" style="margin-top:10px"><input id="prz" placeholder="Premio (opcional)" style="flex:1;min-width:150px"><input id="seed" placeholder="Semilla pública (opcional)" style="flex:1;min-width:150px"><button class="b red" id="draw" ${pool.length?'':'disabled'}>Sortear</button></div>
+      <div class="mut" style="margin-top:6px">Sorteo verificable: el ganador sale de la semilla y de la lista de códigos del bombo, y cualquiera puede repetir la cuenta. Si dejas la semilla vacía se genera una al azar; si anuncias una antes (por ejemplo, un número público), escríbela aquí.</div>
       <div id="win" class="door-msg">${cenaDrawn||''}</div>
-      ${cenaWin.length?`<h3>Ganadores</h3>`+cenaWin.map(id=>{const x=P.find(p=>p.id===id);return `<div>${x.code?pad(x.code)+' · ':''}<b>${esc(x.full_name)}</b>${x._prize?' · '+esc(x._prize):''}</div>`}).join('')+`<div class="row" style="margin-top:8px"><button class="b sm ghost" id="wreset">Reiniciar sorteo</button></div>`:''}</div>
+      ${cenaWin.length?`<h3>Ganadores</h3>`+cenaWin.map(id=>{const x=P.find(p=>p.id===id);return `<div>${x.code?pad(x.code)+' · ':''}<b>${esc(x.full_name)}</b>${x._prize?' · '+esc(x._prize):''}${x._proof?`<details style="margin:2px 0 6px"><summary class="mut" style="cursor:pointer">Comprobante</summary><pre style="white-space:pre-wrap;word-break:break-all;font-size:12px;background:#f5f5f5;padding:8px;border-radius:8px">${esc(x._proof)}</pre></details>`:''}</div>`}).join('')+`<div class="row" style="margin-top:8px"><button class="b sm ghost" id="wreset">Reiniciar sorteo</button></div>`:''}
+      <details style="margin-top:10px"><summary class="mut" style="cursor:pointer">Verificar un sorteo</summary>
+        <div class="row" style="margin-top:8px"><input id="vseed" placeholder="Semilla" style="flex:1;min-width:150px"></div>
+        <textarea id="vlist" rows="2" placeholder="Códigos del bombo separados por comas, por ejemplo 001,002,005" style="width:100%;margin-top:6px"></textarea>
+        <div class="row" style="margin-top:6px"><button class="b sm ghost" id="vgo" type="button">Calcular ganador</button></div><div id="vout" class="door-msg mut"></div></details></div>
     <div class="card"><h2>Presentes y pendientes</h2><div class="scroll"><table class="rt"><thead><tr><th>Cód.</th><th>Nombre</th><th>Entrada</th></tr></thead><tbody>
       ${com.map(x=>`<tr><td class="c-code" data-l="Cód.">${x.code?pad(x.code):''}</td><td class="c-name">${esc(x.full_name)}</td><td data-l="Entrada">${came.has(x.id)?'<span class="tag aceptado">✓ '+hm(came.get(x.id))+'</span>':'<span class="mut">—</span>'}</td></tr>`).join('')||'<tr><td colspan="3" class="mut">Sin comensales</td></tr>'}
       </tbody></table></div></div>`;
@@ -1054,7 +1068,12 @@ async function vCena(){
     };
     $('#dgo').onclick=go; $('#dc').onkeydown=e=>{ if(e.key==='Enter') go(); };
     $('#dqr').onclick=()=>scanQR(txt=>{ const m=String(txt).match(/(\d+)(?!.*\d)/); if(!m){ toast('QR no válido',true); return; } $('#dc').value=String(parseInt(m[1],10)); go(); });
-    $('#draw').onclick=async()=>{ if(!pool.length) return; const r=new Uint32Array(1); crypto.getRandomValues(r); const w=pool[r[0]%pool.length]; const pr=$('#prz').value.trim(); w._prize=pr; cenaDrawn=`<span style="font-size:26px;color:#AA132E"><b>${w.code?pad(w.code)+' · ':''}${esc(w.full_name)}</b></span>${pr?'<div class="mut">'+esc(pr)+'</div>':''}`; try{ await run(sb.from('sorteo_ganadores').insert({activity_id:a.id,participant_id:w.id,prize:pr||null})); }catch{ return; } vCena(); };
+    $('#draw').onclick=async()=>{ if(!pool.length) return; const byCode=new Map(pool.filter(x=>x.code).map(x=>[String(x.code).padStart(3,'0'),x])); const codes=[...byCode.keys()]; if(!codes.length) return;
+      let seed=($('#seed').value||'').trim(); if(!seed){ const r=new Uint8Array(16); crypto.getRandomValues(r); seed=[...r].map(b=>b.toString(16).padStart(2,'0')).join(''); }
+      const c=await drawCalc(codes,seed); const w=byCode.get(c.winner); const pr=$('#prz').value.trim(); w._prize=pr; const proof=proofText(c,seed);
+      cenaDrawn=`<span style="font-size:26px;color:#AA132E"><b>${w.code?pad(w.code)+' · ':''}${esc(w.full_name)}</b></span>${pr?'<div class="mut">'+esc(pr)+'</div>':''}<details open style="margin-top:8px"><summary class="mut">Comprobante del sorteo</summary><pre style="white-space:pre-wrap;word-break:break-all;font-size:12px;background:#f5f5f5;padding:8px;border-radius:8px;text-align:left">${esc(proof)}</pre></details>`;
+      try{ let r=await sb.from('sorteo_ganadores').insert({activity_id:a.id,participant_id:w.id,prize:pr||null,proof}); if(r.error&&/proof/i.test(r.error.message)) r=await sb.from('sorteo_ganadores').insert({activity_id:a.id,participant_id:w.id,prize:pr||null}); if(r.error){ toast(r.error.message,true); return; } }catch{ return; } vCena(); };
+    $('#vgo').onclick=async()=>{ const seed=($('#vseed').value||'').trim(), codes=($('#vlist').value||'').split(/[,\s;]+/).filter(Boolean); const o=$('#vout'); if(!seed||!codes.length){ o.textContent='Escribe la semilla y la lista de códigos.'; return; } const c=await drawCalc(codes,seed); o.innerHTML='Ganador: <b>'+c.winner+'</b> (posición '+c.idx+' de '+c.n+')<br><span class="mut" style="font-size:12px">Huella del bombo: '+c.poolHash+'</span>'; };
     if($('#wreset')) $('#wreset').onclick=async()=>{ if(confirm('¿Reiniciar el sorteo? Se borra la lista de ganadores y vuelven al bombo.')){ try{ await run(sb.from('sorteo_ganadores').delete().eq('activity_id',a.id)); }catch{ return; } cenaDrawn=null; vCena(); } };
   }
 }
