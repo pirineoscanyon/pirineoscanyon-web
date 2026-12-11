@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Landing con inscripciones abiertas · vista de prueba</title>
+<meta name="theme-color" content="#111111">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'Barlow Condensed';font-weight:500;font-display:swap;src:url(/barlow-condensed-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:600;font-display:swap;src:url(/barlow-condensed-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:700;font-display:swap;src:url(/barlow-condensed-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(/barlow-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(/barlow-latin-500-normal.woff2) format('woff2')}
+:root{--red:#AA132E;--ink:#111;--paper:#F4F2EE;--mute:#9AA0A9;--line:rgba(244,242,238,.16)}
+*{box-sizing:border-box;margin:0}
+html{background:var(--ink)}
+body{font-family:Barlow,system-ui,sans-serif;color:var(--paper);background:var(--ink);min-height:100svh;display:flex;flex-direction:column}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+.main,.band,.legal{position:relative;z-index:1}
+.main{flex:1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.left{padding:clamp(24px,4vw,56px);border-right:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;gap:32px}
+.logo{width:min(100%,380px);height:auto;display:block}
+.loc{text-shadow:0 1px 8px #111;display:flex;align-items:center;gap:.5em;font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:clamp(1.5rem,2.4vw,2rem);margin-bottom:14px}
+.loc svg{width:1.3em;height:1.3em;fill:var(--red);flex:none}
+.left p{max-width:30ch;color:#D6D9DE;text-shadow:0 1px 8px #111,0 0 18px #111;line-height:1.5;font-size:1.05rem}
+.right{padding:clamp(24px,4vw,56px);display:flex;flex-direction:column;justify-content:center}
+.date{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:clamp(3.4rem,10.5vw,9rem);line-height:1;text-transform:uppercase;letter-spacing:-.01em;margin-bottom:clamp(24px,3.5vw,44px)}
+.date .l1{display:block;margin-bottom:.1em}
+.date em{font-style:normal;color:#fff;background:var(--red);padding:.02em .12em;margin-left:-.12em;display:inline-block;line-height:1.05;transition:background .2s}
+.datebtn:hover .date em{background:#c4163a}
+.timer{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(17,17,17,.55);font-family:'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}
+.timer>div{padding:clamp(14px,2.2vw,28px) 0;text-align:center;position:relative}
+.timer>div+div::before{content:":";position:absolute;left:-.32em;top:clamp(14px,2.2vw,28px);font-size:clamp(2.2rem,5.6vw,5rem);line-height:1;font-weight:600;color:var(--red);width:.64em;text-align:center}
+.timer b{display:block;font-size:clamp(2.2rem,5.6vw,5rem);font-weight:700;line-height:1}
+.timer small{display:block;margin-top:10px;font-size:clamp(.7rem,1.2vw,.9rem);letter-spacing:.2em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.band{background:var(--red);display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:16px 48px;padding:16px 20px}
+.btn{display:inline-flex;align-items:center;gap:.6em;background:#fff;color:var(--red);text-decoration:none;padding:14px 30px;border-radius:999px;border:2px solid #fff;font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:1.1rem;transition:background .2s,color .2s,border-color .2s}
+.btn svg{width:1.2em;height:1.2em;fill:currentColor}
+.btn:hover,.btn:focus-visible{background:var(--ink);color:#fff;border-color:var(--ink);outline:none}
+.btn:focus-visible{box-shadow:0 0 0 3px #fff}
+.legal{background:#0b0b0b;color:var(--mute);font-size:.8rem;text-align:center;padding:12px 16px}
+.legal a{color:var(--mute)}.legal a:hover{color:#fff}
+@media(max-width:760px){
+ .main{grid-template-columns:1fr}
+ .left{border-right:0;border-bottom:1px solid var(--line)}
+ .logo{width:min(100%,260px)}
+}
+.loc a{color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:.5em;border-bottom:1px solid transparent;transition:border-color .2s}
+.loc a:hover,.loc a:focus-visible{border-color:var(--red);outline:none}
+.loc a::after{content:"↗";font-size:.9em;color:var(--mute)}
+.datebtn{all:unset;display:block;cursor:pointer;color:inherit}
+.datebtn:focus-visible .date{outline:3px solid #5BAFD6;outline-offset:6px}
+.datewrap{position:relative;margin-bottom:clamp(24px,3.5vw,44px)}
+.datewrap .date{margin-bottom:0}
+.addcal{display:inline-flex;align-items:center;gap:.5em;margin-top:14px;font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.16em;text-transform:uppercase;font-size:.95rem;color:var(--mute)}
+.addcal::before{content:"+";display:inline-grid;place-items:center;width:1.4em;height:1.4em;border:1.5px solid currentColor;border-radius:50%;line-height:1}
+.datebtn .date{transition:transform .2s}.datebtn:hover .date{transform:translateX(4px)}
+.calmenu{position:absolute;left:0;top:100%;z-index:5;margin-top:6px;display:none;flex-direction:column;background:#0b0b0b;border:1px solid var(--line);border-radius:18px;padding:8px;min-width:260px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+.calmenu.open{display:flex}
+.orgs{display:flex;flex-direction:column;align-items:center;gap:12px}
+.orgs-row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.orgs-t{font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.2em;text-transform:uppercase;font-size:.95rem;color:#fff}
+.org{background:var(--paper);border-radius:14px;padding:8px 12px;display:flex;align-items:center;transition:transform .2s,box-shadow .2s}
+.org img{height:56px;width:auto;display:block}
+.org:hover,.org:focus-visible{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.5);outline:none}
+.org:focus-visible{box-shadow:0 0 0 3px #fff}
+.btn-ig{margin-top:22px;background:var(--red);color:#fff;border-color:var(--red)}
+.btn-ig:hover,.btn-ig:focus-visible{background:#fff;color:var(--red);border-color:#fff}
+.calmenu a{color:#fff;text-decoration:none;padding:12px 16px;border-radius:12px;font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.1em;text-transform:uppercase;font-size:1.05rem}
+.calmenu a:hover,.calmenu a:focus-visible{background:var(--red);outline:none}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}.btn-cta{margin-top:22px;background:var(--red);color:#fff;border-color:var(--red)}.btn-cta:hover,.btn-cta:focus-visible{background:#fff;color:var(--red);border-color:#fff}.ctas .btn-ig{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}body.lock>*:not(#gate):not(script):not(style){display:none!important}#gate{margin:18vh auto 0;max-width:420px;text-align:center;color:#9AA0A9;position:relative;z-index:1}.tagv{position:relative;z-index:2;background:#AA132E;color:#fff;text-align:center;font-size:.8rem;padding:6px 10px}</style>
+</head>
+<body class="lock">
+<div id="gate">Comprobando acceso…</div>
+<div class="tagv">Vista de prueba · página oculta para la organización · no está publicada en pirineoscanyon.com</div>
+<canvas id="bg" aria-hidden="true"></canvas>
+<main class="main">
+  <section class="left">
+    <img class="logo" src="/logo-dark.svg" alt="Pirineos Canyon" width="380" height="216">
+    <div>
+      <div class="loc"><a href="https://www.google.com/maps/search/?api=1&amp;query=Bolta%C3%B1a%2C+Huesca" target="_blank" rel="noopener" aria-label="Ver Boltaña en Google Maps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Boltaña · Huesca</a></div>
+      <p>Encuentro de barranquismo en el Pirineo aragonés. ¡Inscripciones abiertas! Reserva tu plaza.</p>
+      <div class="ctas"><a class="btn btn-cta" href="/admin/inscripcion.html">Inscribirme</a>
+      <a class="btn btn-ig" href="https://www.instagram.com/pirineoscanyon/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.3A4.7 4.7 0 1 0 12 16.7 4.7 4.7 0 0 0 12 7.3zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6zM17.2 6.1a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zM12 3c-2.4 0-2.8 0-3.7.1-2.6.1-4.1 1.6-4.2 4.2C4 8.2 4 8.6 4 12s0 3.8.1 4.7c.1 2.6 1.6 4.1 4.2 4.2.9.1 1.3.1 3.7.1s2.8 0 3.7-.1c2.6-.1 4.1-1.6 4.2-4.2.1-.9.1-1.3.1-4.7s0-3.8-.1-4.7c-.1-2.6-1.6-4.1-4.2-4.2C14.8 3 14.4 3 12 3zm0 1.8c2.4 0 2.7 0 3.6.1 1.7.1 2.5.9 2.6 2.6.1.9.1 1.2.1 3.6s0 2.7-.1 3.6c-.1 1.7-.9 2.5-2.6 2.6-.9.1-1.2.1-3.6.1s-2.7 0-3.6-.1c-1.7-.1-2.5-.9-2.6-2.6C5.7 14.7 5.7 14.4 5.7 12s0-2.7.1-3.6c.1-1.7.9-2.5 2.6-2.6.9-.1 1.2-.1 3.6-.1z"/></svg>Síguenos en Instagram</a></div>
+    </div>
+  </section>
+  <section class="right" role="timer" aria-live="off" aria-label="Cuenta atrás hasta el 11 de junio de 2027">
+    <div class="datewrap">
+      <button class="datebtn" id="datebtn" aria-label="Añadir 11 al 13 de junio de 2027 al calendario" title="Añadir al calendario" aria-haspopup="true" aria-expanded="false" aria-controls="calmenu">
+        <span class="date" style="display:block"><span class="l1">11–13</span><em>junio</em> 2027</span>
+      </button>
+      <div class="calmenu" id="calmenu" role="menu">
+        <a role="menuitem" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Pirineos+Canyon+2027&amp;dates=20270611/20270614&amp;details=Encuentro+de+barranquismo+en+el+Pirineo+arag%C3%B3n%C3%A9s.+https%3A%2F%2Fpirineoscanyon.com&amp;location=Bolta%C3%B1a%2C+Huesca">Google Calendar</a>
+        <a role="menuitem" href="/pirineos-canyon-2027.ics" download>Apple / iPhone / Outlook (.ics)</a>
+      </div>
+    </div>
+    <div class="timer">
+      <div><b id="d">---</b><small>días</small></div>
+      <div><b id="h">--</b><small>horas</small></div>
+      <div><b id="m">--</b><small>min</small></div>
+      <div><b id="s">--</b><small>seg</small></div>
+    </div>
+  </section>
+</main>
+<div class="band">
+  <div class="orgs">
+    <span class="orgs-t">Organizan</span>
+    <div class="orgs-row">
+      <a class="org" href="https://clubcas.com/" target="_blank" rel="noopener" aria-label="CAS Canyon, Club Atlético Sobrarbe"><img src="/logo-cas.png" alt="CAS Canyon, Club Atlético Sobrarbe" height="56"></a>
+      <a class="org" href="https://www.clubnabain.es/" target="_blank" rel="noopener" aria-label="Club de Montaña Nabaín"><img src="/logo-nabain.png" alt="Club de Montaña Nabaín" height="56"></a>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var b=document.getElementById("datebtn"),m=document.getElementById("calmenu");
+  function set(o){m.classList.toggle("open",o);b.setAttribute("aria-expanded",o)}
+  b.addEventListener("click",function(e){e.stopPropagation();set(!m.classList.contains("open"))});
+  document.addEventListener("click",function(e){if(!m.contains(e.target))set(false)});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"){set(false);b.focus()}});
+})();
+(function(){
+  var c=document.getElementById("bg"),x=c.getContext("2d"),W,H,D,mx=.5,t0=performance.now();
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function size(){D=Math.min(devicePixelRatio||1,2);W=c.width=innerWidth*D;H=c.height=innerHeight*D}
+  addEventListener("resize",size);size();
+  addEventListener("pointermove",function(e){mx=e.clientX/innerWidth});
+  var N=34;
+  function frame(now){
+    var t=reduce?0:(now-t0)/1000;
+    x.clearRect(0,0,W,H);
+    var px=(mx-.5)*60*D;
+    for(var i=0;i<N;i++){
+      var k=i/(N-1),base=H*(.18+k*.86),amp=(10+k*38)*D,ph=i*.55;
+      x.beginPath();
+      for(var X=-20;X<=W+20;X+=16*D){
+        var u=X/W,y=base
+          +Math.sin(u*5+t*.55+ph)*amp
+          +Math.sin(u*11-t*.8+ph*1.7)*amp*.35
+          +Math.sin(u*2.2+t*.25)*amp*.9;
+        X===-20?x.moveTo(X+px*k,y):x.lineTo(X+px*k,y);
+      }
+      var a=.14+k*.5;
+      x.strokeStyle=(i%9===4)?"rgba(170,19,46,"+Math.min(a+.3,.95)+")":"rgba(91,175,214,"+a+")";
+      x.lineWidth=(i%9===4?2.6:1.4)*D;
+      x.stroke();
+    }
+    if(!reduce)requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+(function(){
+  var T=new Date("2027-06-11T00:00:00+02:00").getTime();
+  var two=function(n){return String(n).padStart(2,"0")};
+  function tick(){
+    var t=T-Date.now();
+    if(t<=0){d.textContent="0";h.textContent=m.textContent=s.textContent="00";return clearInterval(iv)}
+    var S=Math.floor(t/1000);
+    d.textContent=Math.floor(S/86400);
+    h.textContent=two(Math.floor(S%86400/3600));
+    m.textContent=two(Math.floor(S%3600/60));
+    s.textContent=two(S%60);
+  }
+  tick();var iv=setInterval(tick,1000);
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+var sb=supabase.createClient('https://ckbxfcnmcbplngawqlnr.supabase.co','sb_publishable_32IfkuMvhWYIlxnhf_fyxA_pxWaMjFs');
+function deny(){document.getElementById('gate').innerHTML='Esta página es solo para la organización.<br><a href="/admin/" style="color:#fff">Entrar al panel</a>'}
+function start(){document.body.classList.remove('lock');document.getElementById('gate').remove()}
+sb.auth.getSession().then(function(r){if(!r.data.session){deny();return}return sb.rpc('is_admin').then(function(q){if(q.data===true)start();else deny()})}).catch(deny);
+</script>
+</body>
+</html>

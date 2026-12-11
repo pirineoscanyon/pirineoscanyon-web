@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#111111">
+<title>Inscripción · vista de prueba</title><link rel="icon" type="image/png" href="/favicon.png">
+<style>
+@font-face{font-family:'Barlow Condensed';font-weight:500;font-display:swap;src:url(/barlow-condensed-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:600;font-display:swap;src:url(/barlow-condensed-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:700;font-display:swap;src:url(/barlow-condensed-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(/barlow-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(/barlow-latin-500-normal.woff2) format('woff2')}
+:root{--red:#AA132E;--ink:#111;--paper:#F4F2EE;--mute:#9AA0A9;--line:rgba(244,242,238,.16)}
+*{box-sizing:border-box;margin:0}
+html{background:var(--ink)}
+body{font-family:Barlow,system-ui,sans-serif;color:var(--paper);background:var(--ink);min-height:100svh;display:flex;flex-direction:column}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+.main,.band,.legal{position:relative;z-index:1}
+.main{flex:1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.left{padding:clamp(24px,4vw,56px);border-right:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;gap:32px}
+.logo{width:min(100%,380px);height:auto;display:block}
+.loc{text-shadow:0 1px 8px #111;display:flex;align-items:center;gap:.5em;font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:clamp(1.5rem,2.4vw,2rem);margin-bottom:14px}
+.loc svg{width:1.3em;height:1.3em;fill:var(--red);flex:none}
+.left p{max-width:30ch;color:#D6D9DE;text-shadow:0 1px 8px #111,0 0 18px #111;line-height:1.5;font-size:1.05rem}
+.right{padding:clamp(24px,4vw,56px);display:flex;flex-direction:column;justify-content:center}
+.date{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:clamp(3.4rem,10.5vw,9rem);line-height:1;text-transform:uppercase;letter-spacing:-.01em;margin-bottom:clamp(24px,3.5vw,44px)}
+.date .l1{display:block;margin-bottom:.1em}
+.date em{font-style:normal;color:#fff;background:var(--red);padding:.02em .12em;margin-left:-.12em;display:inline-block;line-height:1.05;transition:background .2s}
+.datebtn:hover .date em{background:#c4163a}
+.timer{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(17,17,17,.55);font-family:'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}
+.timer>div{padding:clamp(14px,2.2vw,28px) 0;text-align:center;position:relative}
+.timer>div+div::before{content:":";position:absolute;left:-.32em;top:clamp(14px,2.2vw,28px);font-size:clamp(2.2rem,5.6vw,5rem);line-height:1;font-weight:600;color:var(--red);width:.64em;text-align:center}
+.timer b{display:block;font-size:clamp(2.2rem,5.6vw,5rem);font-weight:700;line-height:1}
+.timer small{display:block;margin-top:10px;font-size:clamp(.7rem,1.2vw,.9rem);letter-spacing:.2em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.band{background:var(--red);display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:16px 48px;padding:16px 20px}
+.btn{display:inline-flex;align-items:center;gap:.6em;background:#fff;color:var(--red);text-decoration:none;padding:14px 30px;border-radius:999px;border:2px solid #fff;font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:1.1rem;transition:background .2s,color .2s,border-color .2s}
+.btn svg{width:1.2em;height:1.2em;fill:currentColor}
+.btn:hover,.btn:focus-visible{background:var(--ink);color:#fff;border-color:var(--ink);outline:none}
+.btn:focus-visible{box-shadow:0 0 0 3px #fff}
+.legal{background:#0b0b0b;color:var(--mute);font-size:.8rem;text-align:center;padding:12px 16px}
+.legal a{color:var(--mute)}.legal a:hover{color:#fff}
+@media(max-width:760px){
+ .main{grid-template-columns:1fr}
+ .left{border-right:0;border-bottom:1px solid var(--line)}
+ .logo{width:min(100%,260px)}
+}
+.loc a{color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:.5em;border-bottom:1px solid transparent;transition:border-color .2s}
+.loc a:hover,.loc a:focus-visible{border-color:var(--red);outline:none}
+.loc a::after{content:"↗";font-size:.9em;color:var(--mute)}
+.datebtn{all:unset;display:block;cursor:pointer;color:inherit}
+.datebtn:focus-visible .date{outline:3px solid #5BAFD6;outline-offset:6px}
+.datewrap{position:relative;margin-bottom:clamp(24px,3.5vw,44px)}
+.datewrap .date{margin-bottom:0}
+.addcal{display:inline-flex;align-items:center;gap:.5em;margin-top:14px;font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.16em;text-transform:uppercase;font-size:.95rem;color:var(--mute)}
+.addcal::before{content:"+";display:inline-grid;place-items:center;width:1.4em;height:1.4em;border:1.5px solid currentColor;border-radius:50%;line-height:1}
+.datebtn .date{transition:transform .2s}.datebtn:hover .date{transform:translateX(4px)}
+.calmenu{position:absolute;left:0;top:100%;z-index:5;margin-top:6px;display:none;flex-direction:column;background:#0b0b0b;border:1px solid var(--line);border-radius:18px;padding:8px;min-width:260px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+.calmenu.open{display:flex}
+.orgs{display:flex;flex-direction:column;align-items:center;gap:12px}
+.orgs-row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.orgs-t{font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.2em;text-transform:uppercase;font-size:.95rem;color:#fff}
+.org{background:var(--paper);border-radius:14px;padding:8px 12px;display:flex;align-items:center;transition:transform .2s,box-shadow .2s}
+.org img{height:56px;width:auto;display:block}
+.org:hover,.org:focus-visible{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.5);outline:none}
+.org:focus-visible{box-shadow:0 0 0 3px #fff}
+.btn-ig{margin-top:22px;background:var(--red);color:#fff;border-color:var(--red)}
+.btn-ig:hover,.btn-ig:focus-visible{background:#fff;color:var(--red);border-color:#fff}
+.calmenu a{color:#fff;text-decoration:none;padding:12px 16px;border-radius:12px;font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.1em;text-transform:uppercase;font-size:1.05rem}
+.calmenu a:hover,.calmenu a:focus-visible{background:var(--red);outline:none}
+
+.wrap{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:clamp(20px,4vw,48px) 20px 40px}
+.phone{display:block}
+.phone>header{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+.phone>header img{width:min(52%,240px);height:auto;display:block}
+h1{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;font-size:clamp(2.6rem,8vw,4.2rem);line-height:1;margin-bottom:12px}
+h1 em{font-style:normal;background:var(--red);color:#fff;padding:.02em .14em;margin-left:-.14em}
+.lead{color:#D6D9DE;line-height:1.5;margin-bottom:22px;max-width:56ch}
+form{display:flex;flex-direction:column;gap:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:block;font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:.95rem;color:#fff;margin-bottom:6px}
+input,select{width:100%;font:inherit;color:var(--paper);background:rgba(17,17,17,.65);border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-size:1rem}
+select option{color:#111}
+input::placeholder{color:#6d737c}
+input:focus,select:focus{outline:none;border-color:#fff;box-shadow:0 0 0 3px rgba(170,19,46,.7)}
+.chk{display:flex;gap:10px;align-items:center;font-family:Barlow,sans-serif;letter-spacing:0;text-transform:none;font-weight:400;font-size:1rem;margin:0}
+.chk input{width:auto}
+.price{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(17,17,17,.55);padding:16px 18px;margin-top:6px}
+.price .k{font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.price .v{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:2.2rem}
+.fine{color:var(--mute);font-size:.9rem;margin:2px 0 0}
+.send{align-self:flex-start;margin-top:8px;background:var(--red);color:#fff;border-color:var(--red);cursor:pointer}
+.send:hover,.send:focus-visible{background:#fff;color:var(--red);border-color:#fff}
+.done{border:1px solid var(--line);background:rgba(17,17,17,.6);padding:24px}
+.lng{margin-left:auto}[hidden]{display:none!important}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+body.lock>*:not(#gate):not(script):not(style){display:none!important}#gate{margin:18vh auto 0;max-width:420px;text-align:center;color:#9AA0A9;position:relative;z-index:1}.tagv{position:relative;z-index:2;background:#AA132E;color:#fff;text-align:center;font-size:.8rem;padding:6px 10px}</style></head>
+<body class="lock"><div id="gate">Comprobando acceso…</div>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="tagv">Vista de prueba · página oculta para la organización · no está publicada en pirineoscanyon.com</div>
+<div class="wrap"><div class="phone"><header><img src="/logo-dark.svg" alt="Pirineos Canyon" width="240" height="136"></header>
+<h1 id="ttl">Inscripción</h1><p class="lead">Pirineos Canyon 2027 · 11–13 de junio · Boltaña. Rellena tus datos para reservar tu plaza. Cuando la organización confirme tu pago te enviaremos un correo para entrar a tu área privada.</p><form id="pf"><div class="two"><div><label for="pn">Nombre</label><input id="pn" type="text" required autocomplete="given-name"></div><div><label for="pl">Apellidos</label><input id="pl" type="text" required autocomplete="family-name"></div></div><div class="two"><div><label for="pd">DNI / NIE</label><input id="pd" type="text" required autocomplete="off"></div><div><label for="pt">Móvil</label><input id="pt" type="tel" required autocomplete="tel"></div></div><div><label for="pe">Correo electrónico</label><input id="pe" type="email" required autocomplete="email" placeholder="tu@correo.com"></div><div class="two"><div><label for="pc">Corte de camiseta</label><select id="pc" required><option value="hombre">Hombre</option><option value="mujer">Mujer</option></select></div><div><label for="ps">Talla</label><select id="ps" required><option value="XS">XS</option><option value="S">S</option><option value="M">M</option><option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option></select></div></div><div class="two"><div><label for="pm">Menú de la cena</label><select id="pm" required><option value="no_vegetariano">No vegetariano</option><option value="vegetariano">Vegetariano</option></select></div><div><label for="pa">Alergias o intolerancias (opcional)</label><input id="pa" placeholder="Ej.: frutos secos"></div></div><label class="chk"><input type="checkbox" id="pg"><span>Necesito menú sin gluten</span></label><div class="price"><span class="k">Precio de inscripción</span><span class="v">Por definir</span></div><p class="fine">La talla y el menú no se podrán cambiar después de inscribirte.</p><button class="btn send" type="submit">Inscribirme</button></form><div class="done" id="done" hidden><h1>Inscripción recibida</h1><p class="lead">Hemos recibido tu inscripción a Pirineos Canyon 2027. Tu plaza queda reservada cuando la organización confirme tu pago.</p><p class="lead">Te avisaremos por correo a <b id="em"></b>. Hasta entonces no podrás entrar al área privada.</p><p class="fine">¿Dudas con el pago? Escribe a la organización.</p></div></div></div>
+<script>(function(){
+  var c=document.getElementById("bg"),x=c.getContext("2d"),W,H,D,mx=.5,t0=performance.now();
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function size(){D=Math.min(devicePixelRatio||1,2);W=c.width=innerWidth*D;H=c.height=innerHeight*D}
+  addEventListener("resize",size);size();
+  addEventListener("pointermove",function(e){mx=e.clientX/innerWidth});
+  var N=34;
+  function frame(now){
+    var t=reduce?0:(now-t0)/1000;
+    x.clearRect(0,0,W,H);
+    var px=(mx-.5)*60*D;
+    for(var i=0;i<N;i++){
+      var k=i/(N-1),base=H*(.18+k*.86),amp=(10+k*38)*D,ph=i*.55;
+      x.beginPath();
+      for(var X=-20;X<=W+20;X+=16*D){
+        var u=X/W,y=base
+          +Math.sin(u*5+t*.55+ph)*amp
+          +Math.sin(u*11-t*.8+ph*1.7)*amp*.35
+          +Math.sin(u*2.2+t*.25)*amp*.9;
+        X===-20?x.moveTo(X+px*k,y):x.lineTo(X+px*k,y);
+      }
+      var a=.14+k*.5;
+      x.strokeStyle=(i%9===4)?"rgba(170,19,46,"+Math.min(a+.3,.95)+")":"rgba(91,175,214,"+a+")";
+      x.lineWidth=(i%9===4?2.6:1.4)*D;
+      x.stroke();
+    }
+    if(!reduce)requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+document.getElementById('pf').onsubmit=function(e){e.preventDefault();document.getElementById('em').textContent=document.getElementById('pe').value;this.hidden=true;document.getElementById('ttl').hidden=true;document.querySelector('.lead').hidden=true;document.getElementById('done').hidden=false;scrollTo(0,0)};
+</script>
+<script src="/admin/pci18n.js?v=3"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+var sb=supabase.createClient('https://ckbxfcnmcbplngawqlnr.supabase.co','sb_publishable_32IfkuMvhWYIlxnhf_fyxA_pxWaMjFs');
+function deny(){document.getElementById('gate').innerHTML='Esta página es solo para la organización.<br><a href="/admin/" style="color:#fff">Entrar al panel</a>'}
+function start(){document.body.classList.remove('lock');document.getElementById('gate').remove()}
+sb.auth.getSession().then(function(r){if(!r.data.session){deny();return}return sb.rpc('is_admin').then(function(q){if(q.data===true)start();else deny()})}).catch(deny);
+</script>
+</body></html>
