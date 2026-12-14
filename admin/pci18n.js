@@ -113,6 +113,12 @@ var D=[
 ['Pedir un enlace nuevo','Request a new link','Pedir uma nova ligação'],
 ['Tu sesión ha expirado','Your session has expired','A tua sessão expirou'],
 ['Por seguridad hemos cerrado tu sesión. Vuelve a entrar con tu correo.','For security we have closed your session. Sign in again with your email.','Por segurança terminámos a tua sessão. Volta a entrar com o teu e-mail.'],
+['Ver mi pase sin conexión','View my pass offline','Ver o meu passe sem ligação'],
+['Comprobando conexión…','Checking connection…','A verificar a ligação…'],
+['Este pase se guarda en tu móvil y funciona sin cobertura. Enséñalo en el check-in, en las actividades y en la cena.','This pass is saved on your phone and works without coverage. Show it at check-in, at activities and at dinner.','Este passe fica guardado no teu telemóvel e funciona sem cobertura. Mostra-o no check-in, nas atividades e no jantar.'],
+['Con conexión · pase guardado','Online · pass saved','Com ligação · passe guardado'],
+['Sin conexión · pase guardado','Offline · pass saved','Sem ligação · passe guardado'],
+['Volver a mi área privada','Back to my private area','Voltar à minha área privada'],
 ['Calendario descargado','Calendar downloaded','Calendário descarregado'],
 ['Aviso de la organización · ejemplo','Notice from the organisers · example','Aviso da organização · exemplo'],['Cambio de hora en la charla del sábado','Time change for Saturday\'s talk','Mudança de hora na palestra de sábado'],['Así verás los avisos que publique la organización.','This is how you will see notices published by the organisers.','É assim que verás os avisos publicados pela organização.']
 ];
