@@ -4,14 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pirineos Canyon 2027 · 11 al 13 de junio · Boltaña</title>
-<meta name="description" content="Pirineos Canyon 2027: encuentro de barranquismo en Boltaña (Huesca), 11 al 13 de junio de 2027.">
-<meta property="og:title" content="Pirineos Canyon 2027 · 11–13 junio · Boltaña">
-<meta property="og:description" content="Encuentro de barranquismo en el Pirineo.">
+<meta id="mdesc" name="description" content="Pirineos Canyon 2027: encuentro de barranquismo en Boltaña (Huesca), 11 al 13 de junio de 2027.">
+<meta id="ogt" property="og:title" content="Pirineos Canyon 2027 · 11–13 junio · Boltaña">
+<meta id="ogd" property="og:description" content="Encuentro de barranquismo en el Pirineo.">
 <meta property="og:image" content="https://pirineoscanyon.com/logo-dark.png">
 <link rel="canonical" href="https://pirineoscanyon.com/">
 <meta property="og:url" content="https://pirineoscanyon.com/">
 <meta property="og:type" content="website">
-<meta property="og:locale" content="es_ES">
+<meta id="ogl" property="og:locale" content="es_ES">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="pt_PT">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Event","name":"Pirineos Canyon 2027","description":"Encuentro de barranquismo en el Pirineo aragonés.","startDate":"2027-06-11","endDate":"2027-06-13","eventStatus":"https://schema.org/EventScheduled","eventAttendanceMode":"https://schema.org/OfflineEventAttendanceMode","location":{"@type":"Place","name":"Boltaña","address":{"@type":"PostalAddress","addressLocality":"Boltaña","addressRegion":"Huesca","addressCountry":"ES"}},"image":["https://pirineoscanyon.com/logo-dark.png"],"url":"https://pirineoscanyon.com/","organizer":[{"@type":"Organization","name":"CAS Canyon (Club Atlético Sobrarbe)","url":"https://clubcas.com/"},{"@type":"Organization","name":"Club de Montaña Nabaín","url":"https://www.clubnabain.es/"}]}
@@ -83,40 +85,45 @@ body{font-family:Barlow,system-ui,sans-serif;color:var(--paper);background:var(-
 .btn-ig:hover,.btn-ig:focus-visible{background:#fff;color:var(--red);border-color:#fff}
 .calmenu a{color:#fff;text-decoration:none;padding:12px 16px;border-radius:12px;font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.1em;text-transform:uppercase;font-size:1.05rem}
 .calmenu a:hover,.calmenu a:focus-visible{background:var(--red);outline:none}
+.lang{position:fixed;top:14px;right:14px;z-index:6;display:flex;gap:4px;background:rgba(17,17,17,.7);border:1px solid var(--line);border-radius:999px;padding:4px;backdrop-filter:blur(6px)}
+.lang button{border:0;background:none;color:#cfd2d8;font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.12em;font-size:.95rem;padding:6px 12px;border-radius:999px;cursor:pointer}
+.lang button:hover,.lang button:focus-visible{color:#fff;outline:none;background:rgba(255,255,255,.12)}
+.lang button[aria-pressed=true]{background:var(--red);color:#fff}
 </style>
 </head>
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
+<nav class="lang" aria-label="Idioma / Language"><button data-l="es" aria-pressed="true">ES</button><button data-l="en" aria-pressed="false">EN</button><button data-l="pt" aria-pressed="false">PT</button></nav>
 <main class="main">
   <section class="left">
     <img class="logo" src="logo-dark.svg" alt="Pirineos Canyon" width="380" height="216">
     <div>
-      <div class="loc"><a href="https://www.google.com/maps/search/?api=1&amp;query=Bolta%C3%B1a%2C+Huesca" target="_blank" rel="noopener" aria-label="Ver Boltaña en Google Maps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Boltaña · Huesca</a></div>
-      <p>Encuentro de barranquismo en el Pirineo aragonés. Programa, barrancos e inscripciones, muy pronto.</p>
-      <a class="btn btn-ig" href="https://www.instagram.com/pirineoscanyon/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.3A4.7 4.7 0 1 0 12 16.7 4.7 4.7 0 0 0 12 7.3zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6zM17.2 6.1a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zM12 3c-2.4 0-2.8 0-3.7.1-2.6.1-4.1 1.6-4.2 4.2C4 8.2 4 8.6 4 12s0 3.8.1 4.7c.1 2.6 1.6 4.1 4.2 4.2.9.1 1.3.1 3.7.1s2.8 0 3.7-.1c2.6-.1 4.1-1.6 4.2-4.2.1-.9.1-1.3.1-4.7s0-3.8-.1-4.7c-.1-2.6-1.6-4.1-4.2-4.2C14.8 3 14.4 3 12 3zm0 1.8c2.4 0 2.7 0 3.6.1 1.7.1 2.5.9 2.6 2.6.1.9.1 1.2.1 3.6s0 2.7-.1 3.6c-.1 1.7-.9 2.5-2.6 2.6-.9.1-1.2.1-3.6.1s-2.7 0-3.6-.1c-1.7-.1-2.5-.9-2.6-2.6C5.7 14.7 5.7 14.4 5.7 12s0-2.7.1-3.6c.1-1.7.9-2.5 2.6-2.6.9-.1 1.2-.1 3.6-.1z"/></svg>Síguenos en Instagram</a>
+      <div class="loc"><a href="https://www.google.com/maps/search/?api=1&amp;query=Bolta%C3%B1a%2C+Huesca" target="_blank" rel="noopener" aria-label="Ver Boltaña en Google Maps" data-ia="maps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Boltaña · Huesca</a></div>
+      <p data-i="tag">Encuentro de barranquismo en el Pirineo aragonés. Programa, barrancos e inscripciones, muy pronto.</p>
+      <a class="btn btn-ig" href="https://www.instagram.com/pirineoscanyon/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.3A4.7 4.7 0 1 0 12 16.7 4.7 4.7 0 0 0 12 7.3zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6zM17.2 6.1a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zM12 3c-2.4 0-2.8 0-3.7.1-2.6.1-4.1 1.6-4.2 4.2C4 8.2 4 8.6 4 12s0 3.8.1 4.7c.1 2.6 1.6 4.1 4.2 4.2.9.1 1.3.1 3.7.1s2.8 0 3.7-.1c2.6-.1 4.1-1.6 4.2-4.2.1-.9.1-1.3.1-4.7s0-3.8-.1-4.7c-.1-2.6-1.6-4.1-4.2-4.2C14.8 3 14.4 3 12 3zm0 1.8c2.4 0 2.7 0 3.6.1 1.7.1 2.5.9 2.6 2.6.1.9.1 1.2.1 3.6s0 2.7-.1 3.6c-.1 1.7-.9 2.5-2.6 2.6-.9.1-1.2.1-3.6.1s-2.7 0-3.6-.1c-1.7-.1-2.5-.9-2.6-2.6C5.7 14.7 5.7 14.4 5.7 12s0-2.7.1-3.6c.1-1.7.9-2.5 2.6-2.6.9-.1 1.2-.1 3.6-.1z"/></svg><span data-i="ig">Síguenos en Instagram</span></a>
     </div>
   </section>
-  <section class="right" role="timer" aria-live="off" aria-label="Cuenta atrás hasta el 11 de junio de 2027">
+  <section class="right" role="timer" aria-live="off" aria-label="Cuenta atrás hasta el 11 de junio de 2027" data-ia="timer">
     <div class="datewrap">
-      <button class="datebtn" id="datebtn" aria-label="Añadir 11 al 13 de junio de 2027 al calendario" title="Añadir al calendario" aria-haspopup="true" aria-expanded="false" aria-controls="calmenu">
-        <span class="date" style="display:block"><span class="l1">11–13</span><em>junio</em> 2027</span>
+      <button class="datebtn" id="datebtn" aria-label="Añadir 11 al 13 de junio de 2027 al calendario" title="Añadir al calendario" data-ia="cal" data-it="calt" aria-haspopup="true" aria-expanded="false" aria-controls="calmenu">
+        <span class="date" style="display:block"><span class="l1">11–13</span><em data-i="mes">junio</em> 2027</span>
       </button>
       <div class="calmenu" id="calmenu" role="menu">
-        <a role="menuitem" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Pirineos+Canyon+2027&amp;dates=20270611/20270614&amp;details=Encuentro+de+barranquismo+en+el+Pirineo+arag%C3%B3n%C3%A9s.+https%3A%2F%2Fpirineoscanyon.com&amp;location=Bolta%C3%B1a%2C+Huesca">Google Calendar</a>
+        <a role="menuitem" id="gcal" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Pirineos+Canyon+2027&amp;dates=20270611/20270614&amp;details=Encuentro+de+barranquismo+en+el+Pirineo+arag%C3%B3n%C3%A9s.+https%3A%2F%2Fpirineoscanyon.com&amp;location=Bolta%C3%B1a%2C+Huesca">Google Calendar</a>
         <a role="menuitem" href="pirineos-canyon-2027.ics" download>Apple / iPhone / Outlook (.ics)</a>
       </div>
     </div>
     <div class="timer">
-      <div><b id="d">---</b><small>días</small></div>
-      <div><b id="h">--</b><small>horas</small></div>
-      <div><b id="m">--</b><small>min</small></div>
-      <div><b id="s">--</b><small>seg</small></div>
+      <div><b id="d">---</b><small data-i="u_dias">días</small></div>
+      <div><b id="h">--</b><small data-i="u_horas">horas</small></div>
+      <div><b id="m">--</b><small data-i="u_min">min</small></div>
+      <div><b id="s">--</b><small data-i="u_seg">seg</small></div>
     </div>
   </section>
 </main>
 <div class="band">
   <div class="orgs">
-    <span class="orgs-t">Organizan</span>
+    <span class="orgs-t" data-i="org">Organizan</span>
     <div class="orgs-row">
       <a class="org" href="https://clubcas.com/" target="_blank" rel="noopener" aria-label="CAS Canyon, Club Atlético Sobrarbe"><img src="logo-cas.png" alt="CAS Canyon, Club Atlético Sobrarbe" height="56"></a>
       <a class="org" href="https://www.clubnabain.es/" target="_blank" rel="noopener" aria-label="Club de Montaña Nabaín"><img src="logo-nabain.png" alt="Club de Montaña Nabaín" height="56"></a>
@@ -186,6 +193,38 @@ body{font-family:Barlow,system-ui,sans-serif;color:var(--paper);background:var(-
   var w=innerWidth,k="sb_publishable_32IfkuMvhWYIlxnhf_fyxA_pxWaMjFs";
   fetch("https://ckbxfcnmcbplngawqlnr.supabase.co/rest/v1/rpc/log_visit",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json",apikey:k,Authorization:"Bearer "+k},body:JSON.stringify({p_path:location.pathname,p_ref:r,p_source:s,p_lang:(navigator.language||"").slice(0,10),p_device:w<700?"móvil":w<1100?"tablet":"ordenador",p_w:w})}).catch(function(){});
 }catch(e){}})();
+</script>
+<script>
+(function(){
+  var D={
+  es:{tag:"Encuentro de barranquismo en el Pirineo aragonés. Programa, barrancos e inscripciones, muy pronto.",ig:"Síguenos en Instagram",mes:"junio",u_dias:"días",u_horas:"horas",u_min:"min",u_seg:"seg",org:"Organizan",
+    maps:"Ver Boltaña en Google Maps",timer:"Cuenta atrás hasta el 11 de junio de 2027",cal:"Añadir 11 al 13 de junio de 2027 al calendario",calt:"Añadir al calendario",
+    title:"Pirineos Canyon 2027 · 11 al 13 de junio · Boltaña",desc:"Pirineos Canyon 2027: encuentro de barranquismo en Boltaña (Huesca), 11 al 13 de junio de 2027.",ogt:"Pirineos Canyon 2027 · 11–13 junio · Boltaña",ogd:"Encuentro de barranquismo en el Pirineo.",loc:"es_ES",gd:"Encuentro de barranquismo en el Pirineo aragonés."},
+  en:{tag:"Canyoning gathering in the Aragonese Pyrenees. Programme, canyons and registration, coming soon.",ig:"Follow us on Instagram",mes:"June",u_dias:"days",u_horas:"hours",u_min:"min",u_seg:"sec",org:"Organised by",
+    maps:"See Boltaña on Google Maps",timer:"Countdown to 11 June 2027",cal:"Add 11–13 June 2027 to your calendar",calt:"Add to calendar",
+    title:"Pirineos Canyon 2027 · 11–13 June · Boltaña",desc:"Pirineos Canyon 2027: canyoning gathering in Boltaña (Huesca, Spain), 11–13 June 2027.",ogt:"Pirineos Canyon 2027 · 11–13 June · Boltaña",ogd:"Canyoning gathering in the Pyrenees.",loc:"en_GB",gd:"Canyoning gathering in the Aragonese Pyrenees."},
+  pt:{tag:"Encontro de canyoning nos Pirenéus aragoneses. Programa, canyons e inscrições, em breve.",ig:"Segue-nos no Instagram",mes:"junho",u_dias:"dias",u_horas:"horas",u_min:"min",u_seg:"seg",org:"Organização",
+    maps:"Ver Boltaña no Google Maps",timer:"Contagem decrescente até 11 de junho de 2027",cal:"Adicionar 11 a 13 de junho de 2027 ao calendário",calt:"Adicionar ao calendário",
+    title:"Pirineos Canyon 2027 · 11 a 13 de junho · Boltaña",desc:"Pirineos Canyon 2027: encontro de canyoning em Boltaña (Huesca, Espanha), 11 a 13 de junho de 2027.",ogt:"Pirineos Canyon 2027 · 11–13 junho · Boltaña",ogd:"Encontro de canyoning nos Pirenéus.",loc:"pt_PT",gd:"Encontro de canyoning nos Pirenéus aragoneses."}};
+  var g=document.getElementById("gcal"),base=g.getAttribute("href");
+  function set(l){
+    var d=D[l]||D.es;
+    document.documentElement.lang=l;
+    document.querySelectorAll("[data-i]").forEach(function(e){e.textContent=d[e.getAttribute("data-i")]});
+    document.querySelectorAll("[data-ia]").forEach(function(e){e.setAttribute("aria-label",d[e.getAttribute("data-ia")])});
+    document.querySelectorAll("[data-it]").forEach(function(e){e.setAttribute("title",d[e.getAttribute("data-it")])});
+    document.title=d.title;
+    document.getElementById("mdesc").content=d.desc;document.getElementById("ogt").content=d.ogt;document.getElementById("ogd").content=d.ogd;document.getElementById("ogl").content=d.loc;
+    g.setAttribute("href",base.replace(/details=[^&]*/,"details="+encodeURIComponent(d.gd+" https://pirineoscanyon.com")));
+    document.querySelectorAll(".lang button").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-l")===l)});
+  }
+  var l="es";
+  try{var q=new URLSearchParams(location.search).get("lang"),sv=localStorage.getItem("pcLangWeb");
+    var nv=(navigator.language||"").slice(0,2).toLowerCase();
+    l=D[q]?q:D[sv]?sv:D[nv]?nv:"es";}catch(e){}
+  if(l!=="es")set(l);
+  document.querySelector(".lang").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var k=b.getAttribute("data-l");try{localStorage.setItem("pcLangWeb",k)}catch(x){}set(k)});
+})();
 </script>
 </body>
 </html>
