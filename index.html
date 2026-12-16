@@ -176,5 +176,16 @@ body{font-family:Barlow,system-ui,sans-serif;color:var(--paper);background:var(-
   tick();var iv=setInterval(tick,1000);
 })();
 </script>
+<script>
+(function(){try{
+  if(localStorage.getItem("pcNoCount"))return;
+  var u=navigator.userAgent||"";if(/bot|crawl|spider|slurp|preview|headless|lighthouse/i.test(u)||navigator.webdriver)return;
+  var q=new URLSearchParams(location.search),s=(q.get("ref")||q.get("utm_source")||"").slice(0,60),r="";
+  try{r=document.referrer?new URL(document.referrer).hostname.replace(/^www\./,""):""}catch(e){}
+  if(r==="pirineoscanyon.com")r="";
+  var w=innerWidth,k="sb_publishable_32IfkuMvhWYIlxnhf_fyxA_pxWaMjFs";
+  fetch("https://ckbxfcnmcbplngawqlnr.supabase.co/rest/v1/rpc/log_visit",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json",apikey:k,Authorization:"Bearer "+k},body:JSON.stringify({p_path:location.pathname,p_ref:r,p_source:s,p_lang:(navigator.language||"").slice(0,10),p_device:w<700?"móvil":w<1100?"tablet":"ordenador",p_w:w})}).catch(function(){});
+}catch(e){}})();
+</script>
 </body>
 </html>
