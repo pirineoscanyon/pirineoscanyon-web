@@ -18,7 +18,15 @@ nav{display:flex;flex-direction:column;gap:2px}
 nav button{border:0;background:none;text-align:left;padding:11px 14px;border-radius:9px;font:inherit;font-size:15px;color:#c7c7cc;cursor:pointer;border-left:3px solid transparent}
 nav button:hover{background:#1f1f22;color:#fff}
 nav button.on{background:#26262a;color:#fff;font-weight:600;border-left-color:var(--red)}
-.ph{margin:-4px 0 14px;color:var(--mut);font-size:14px;line-height:1.4;max-width:70ch}
+.phd{margin-bottom:6px}
+.ph-top{display:flex;align-items:center;gap:12px;justify-content:space-between;min-height:42px;flex-wrap:wrap}
+.ph-top h1{margin:0;font-size:26px;letter-spacing:-.02em;font-weight:700}
+.ph-sub{margin:4px 0 0;color:var(--mut);font-size:14.5px;max-width:68ch}
+.phd .ph-top button.b{font-weight:600;padding:10px 18px;border-radius:10px;white-space:nowrap}
+.phd .seg{display:flex;gap:26px;background:none;padding:0;border-radius:0;margin:18px 0 18px;border-bottom:1px solid var(--line);overflow-x:auto}
+.phd .seg button{border:0;background:none;box-shadow:none;border-radius:0;padding:10px 0 11px;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap;font-size:15px}
+.phd .seg button.on{background:none;box-shadow:none;color:var(--ink);font-weight:700;border-bottom-color:var(--red)}
+@media(max-width:820px){.ph-top h1{font-size:22px}}
 .ng{font-size:10.5px;text-transform:uppercase;letter-spacing:.12em;color:#6f6f76;padding:16px 14px 5px}
 .sysl{margin-top:auto;display:flex;flex-direction:column;padding-top:10px}
 .sysl .ng{padding:6px 14px 4px}
@@ -413,18 +421,33 @@ mapa:'Lo que verán los participantes en el mapa. Toca un punto para editarlo.',
 avis:'Mensajes que verán los participantes en su área. Publica o retira avisos.',
 vis:'Cuánta gente entra en la landing y desde dónde.',
 log:'Registro de quién cambió qué y cuándo.'};
+const TT={part:'Inscripciones',ci:'Check-in',prog:'Calendario',barr:'Barrancos',act:'Actividades',cena:'Cena',mapa:'Mapa',vis:'Visitas web',avis:'Avisos',log:'Historial de cambios'};
 function addHint(){
-  const m=$('#main'); if(!m||!m.firstElementChild) return;
-  const sub=(m.querySelector('.seg button.on')||{}).textContent;
-  const k=PH[tab+'|'+sub]?tab+'|'+sub:tab, txt=PH[k];
-  const ex=m.querySelector('.ph'); if(ex&&ex.dataset.k===k) return; if(ex) ex.remove(); if(m.dataset.hk===k&&!ex&&m.querySelector('h2+.mut,.row+.mut')) return;
-  if(!txt) return;
-  const h=m.querySelector('h2'); if(!h) return;
-  const el=document.createElement('p'); el.className='ph'; el.dataset.k=k; el.textContent=txt;
-  const host=h.closest('.row')||h.parentElement;
-  const anchor=(host===m||host.classList.contains('card')||host.classList.contains('seg'))?h:host;
-  if(anchor.nextElementSibling&&anchor.nextElementSibling.classList.contains('mut')){ el.remove?.(); m.dataset.hk=k; return; }
-  anchor.after(el);
+  const m=$('#main'); if(!m||!m.firstElementChild||m.firstElementChild.classList.contains('phd')) return;
+  const h=[...m.querySelectorAll('h2')].find(x=>!x.closest('.hide')&&!x.closest('#fc')); if(!h) return;
+  const sub0=(m.querySelector('.seg button.on')||{}).textContent;
+  const key=PH[tab+'|'+sub0]?tab+'|'+sub0:tab;
+  const inRow=h.closest('.row'); const row=inRow||(h.parentElement===m?h:null);
+  const card=(!inRow&&h.parentElement!==m)?h.parentElement:null;
+  // subtítulo existente
+  let subEl=null, n=(row||h).nextElementSibling; if(n&&n.classList.contains('mut')) subEl=n;
+  if(!subEl&&card){ const q=h.nextElementSibling; if(q&&q.matches('p.mut')) subEl=q; }
+  const btn=(inRow||card||m).querySelector(':scope > button.b.red, :scope > .row > button.b.red')||(inRow&&inRow.querySelector('button.b.red'));
+  const tabs=(inRow||card||m).querySelector(':scope > .seg')||(inRow&&inRow.querySelector('.seg'));
+  const vp=card&&card.querySelector('.vp');
+  let eb=null; if(!btn&&tab==='cena'){ eb=[...m.querySelectorAll('button')].find(x=>x.textContent.trim()==='Editar cena'); if(eb){ eb.className='b red'; } }
+  const d=document.createElement('div'); d.className='phd';
+  const top=document.createElement('div'); top.className='ph-top';
+  const t=document.createElement('h1'); t.textContent=TT[tab]||h.textContent; top.append(t);
+  if(btn){ btn.style.marginLeft=''; top.append(btn); } else if(eb) top.append(eb); else if(vp) top.append(vp);
+  const p=document.createElement('p'); p.className='ph-sub';
+  p.textContent=subEl?subEl.textContent:(PH[key]||''); 
+  d.append(top); if(p.textContent) d.append(p);
+  if(tabs) d.append(tabs); else { const g=document.createElement('div'); g.style.height='16px'; d.append(g); }
+  // limpiar originales
+  if(subEl) subEl.remove();
+  if(card){ h.remove(); } else if(row){ if(row.tagName==='H2'||!row.children.length||[...row.children].every(c=>c===h)) row.remove(); else h.remove(); }
+  m.prepend(d);
 }
 new MutationObserver(()=>{ clearTimeout(addHint.t); addHint.t=setTimeout(addHint,60); }).observe(document.getElementById('main'),{childList:true,subtree:true});
 
@@ -1223,7 +1246,7 @@ async function vVis(){
   $('#main').innerHTML=`<style>.vb{display:grid;grid-template-columns:minmax(80px,32%) 1fr auto;gap:10px;align-items:center;margin:7px 0;font-size:14px}.vk{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vk::first-letter{text-transform:uppercase}.vt{background:#f0f0f2;border-radius:6px;height:12px;overflow:hidden}.vt i{display:block;height:100%;background:#AA132E;border-radius:6px}.vn{font-variant-numeric:tabular-nums;color:#666;white-space:nowrap}.vn b{color:#111}.vchart{width:100%;height:170px;display:block}.vax{display:flex;justify-content:space-between;font-size:12px;color:#666;margin-top:4px}.vg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}.vp{display:flex;gap:6px;flex-wrap:wrap}.vp button.on{background:#111;color:#fff}</style>
   <div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h2 style="margin:0">Visitas a la landing</h2><div class="vp">${PB.map(([v,l])=>`<button class="b sm ghost ${v===visP?'on':''}" data-vp="${v}">${l}</button>`).join('')}</div></div>
   <p class="mut">Cada carga de pirineoscanyon.com cuenta una visita. No se guarda la IP ni se usan cookies, y las visitas hechas desde este panel no se cuentan. Cuenta visitas a la página, no personas distintas.</p>
-  <div class="stats"><div class="stat"><b>${hoy}</b>hoy${ayer?` (ayer ${ayer})`:''}</div><div class="stat"><b>${N}</b>${visP?'últimos '+visP+' días':'en total'}</div><div class="stat"><b>${(N/Math.max(1,D)).toLocaleString('es-ES',{minimumFractionDigits:0,maximumFractionDigits:N/Math.max(1,D)<1?2:N/Math.max(1,D)<10?1:0})}</b>media al día</div><div class="stat"><b>${rows.length}</b>total histórico</div></div>
+  <div class="stats"><div class="stat"><b>${hoy}</b>hoy${ayer?` (ayer ${ayer})`:''}</div><div class="stat"><b>${N}</b>${visP?'últimos '+visP+' días':'en total'}</div><div class="stat"><b>${(N/Math.max(1,D)).toLocaleString('es-ES',{maximumFractionDigits:N/Math.max(1,D)<10?1:0,minimumFractionDigits:N/Math.max(1,D)<1&&N?2:0})}</b>media al día</div><div class="stat"><b>${rows.length}</b>total histórico</div></div>
   ${N?chart:'<p class="mut">Todavía no hay visitas registradas.</p>'}${best&&mx>0?`<p class="mut" style="margin-top:6px">Mejor día: ${best.split('-').reverse().join('/')} con ${mx} ${mx===1?'visita':'visitas'}.</p>`:''}</div>
   <div class="vg"><div class="card"><h2>De dónde llegan</h2>${bars(cnt(visSrc),10)}</div><div class="card"><h2>Dispositivo</h2>${bars(cnt(r=>r.device))}<h2 style="margin-top:18px">Idioma del navegador</h2>${bars(cnt(r=>(r.lang||'').slice(0,2).toLowerCase()))}</div></div>
   ${refs.length?`<div class="card"><h2>Enlaces con marca</h2><p class="mut">Los que llevan <code>?ref=</code> en la dirección, por ejemplo pirineoscanyon.com/?ref=instagram</p>${bars(refs)}</div>`:''}
