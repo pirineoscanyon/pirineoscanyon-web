@@ -417,12 +417,14 @@ function addHint(){
   const m=$('#main'); if(!m||!m.firstElementChild) return;
   const sub=(m.querySelector('.seg button.on')||{}).textContent;
   const k=PH[tab+'|'+sub]?tab+'|'+sub:tab, txt=PH[k];
-  const ex=m.querySelector(':scope .ph, .ph'); if(ex&&ex.dataset.k===k) return; if(ex) ex.remove();
+  const ex=m.querySelector('.ph'); if(ex&&ex.dataset.k===k) return; if(ex) ex.remove(); if(m.dataset.hk===k&&!ex&&m.querySelector('h2+.mut,.row+.mut')) return;
   if(!txt) return;
   const h=m.querySelector('h2'); if(!h) return;
   const el=document.createElement('p'); el.className='ph'; el.dataset.k=k; el.textContent=txt;
   const host=h.closest('.row')||h.parentElement;
-  if(host===m||host.classList.contains('card')||host.classList.contains('seg')) h.after(el); else host.after(el);
+  const anchor=(host===m||host.classList.contains('card')||host.classList.contains('seg'))?h:host;
+  if(anchor.nextElementSibling&&anchor.nextElementSibling.classList.contains('mut')){ el.remove?.(); m.dataset.hk=k; return; }
+  anchor.after(el);
 }
 new MutationObserver(()=>{ clearTimeout(addHint.t); addHint.t=setTimeout(addHint,60); }).observe(document.getElementById('main'),{childList:true,subtree:true});
 
