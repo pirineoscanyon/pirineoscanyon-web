@@ -395,13 +395,13 @@ async function init(){
   $('#login').classList.add('hide'); $('#app').classList.remove('hide');
   const { data:me } = await sb.from('admins').select('name').ilike('email',session.user.email).maybeSingle();
   $('#who').textContent = (me && me.name) || session.user.email;
-  show('part');
+  { const h0=(location.hash||'').slice(1); show(TT[h0]?h0:'part'); }
 }
 $('.side').onclick = e => { const b=e.target.closest('button[data-t]'); if(b) show(b.dataset.t); };
 $('#tabbar').onclick = e => { const b=e.target.closest('button'); if(!b) return; if(b.id==='moreb'){ $('#more').classList.add('open'); return; } show(b.dataset.t); };
 $('#more').onclick = e => { const b=e.target.closest('button'); $('#more').classList.remove('open'); if(b&&b.id==='out2'){ $('#out').click(); } else if(b&&b.dataset.t) show(b.dataset.t); };
 function show(t){
-  clearInterval(live); tab=t; document.querySelectorAll('#nav button,.sysl button,#tabbar button[data-t],#more button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); { const mb=$('#moreb'); if(mb) mb.classList.toggle('on',['prog','mapa','cena','vis','avis','log'].includes(t)); window.scrollTo(0,0); }
+  clearInterval(live); tab=t; try{history.replaceState(null,'','#'+t)}catch(e){} document.querySelectorAll('#nav button,.sysl button,#tabbar button[data-t],#more button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); { const mb=$('#moreb'); if(mb) mb.classList.toggle('on',['prog','mapa','cena','vis','avis','log'].includes(t)); window.scrollTo(0,0); }
   ({part:vPart,ci:vPart,prog:vProg,barr:()=>barrMode==='seg'?vDonde():vBarr(),act:vAct,mapa:vMapa,cena:vCena,vis:vVis,avis:vAvis,log:vLog})[t]();
   if(t==='barr'&&barrMode==='seg') live=setInterval(()=>{ if(tab==='barr' && barrMode==='seg' && !document.hidden) vDonde(); },30000);
 }
@@ -1244,14 +1244,14 @@ async function vVis(){
   const PB=[[7,'7 días'],[30,'30 días'],[90,'90 días'],[0,'Todo']];
   const refs=cnt(r=>r.source?('?ref='+r.source.toLowerCase()):'').filter(x=>x[0]!=='—');
   $('#main').innerHTML=`<style>.vb{display:grid;grid-template-columns:minmax(80px,32%) 1fr auto;gap:10px;align-items:center;margin:7px 0;font-size:14px}.vk{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vk::first-letter{text-transform:uppercase}.vt{background:#f0f0f2;border-radius:6px;height:12px;overflow:hidden}.vt i{display:block;height:100%;background:#AA132E;border-radius:6px}.vn{font-variant-numeric:tabular-nums;color:#666;white-space:nowrap}.vn b{color:#111}.vchart{width:100%;height:170px;display:block}.vax{display:flex;justify-content:space-between;font-size:12px;color:#666;margin-top:4px}.vg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}.vp{display:flex;gap:6px;flex-wrap:wrap}.vp button.on{background:#111;color:#fff}</style>
-  <div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h2 style="margin:0">Visitas a la landing</h2><div class="vp">${PB.map(([v,l])=>`<button class="b sm ghost ${v===visP?'on':''}" data-vp="${v}">${l}</button>`).join('')}</div></div>
+  <div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h2 style="margin:0">Visitas a la landing</h2><div class="vp"><button class="b sm ghost" id="vrf" title="Volver a cargar las visitas">↻ Actualizar</button> ${PB.map(([v,l])=>`<button class="b sm ghost ${v===visP?'on':''}" data-vp="${v}">${l}</button>`).join('')}</div></div>
   <p class="mut">Cada carga de pirineoscanyon.com cuenta una visita. No se guarda la IP ni se usan cookies, y las visitas hechas desde este panel no se cuentan. Cuenta visitas a la página, no personas distintas.</p>
   <div class="stats"><div class="stat"><b>${hoy}</b>hoy${ayer?` (ayer ${ayer})`:''}</div><div class="stat"><b>${N}</b>${visP?'últimos '+visP+' días':'en total'}</div><div class="stat"><b>${(N/Math.max(1,D)).toLocaleString('es-ES',{maximumFractionDigits:(N/Math.max(1,D)<1&&N)?2:(N/Math.max(1,D)<10?1:0),minimumFractionDigits:N/Math.max(1,D)<1&&N?2:0})}</b>media al día</div><div class="stat"><b>${rows.length}</b>total histórico</div></div>
   ${N?chart:'<p class="mut">Todavía no hay visitas registradas.</p>'}${best&&mx>0?`<p class="mut" style="margin-top:6px">Mejor día: ${best.split('-').reverse().join('/')} con ${mx} ${mx===1?'visita':'visitas'}.</p>`:''}</div>
   <div class="vg"><div class="card"><h2>De dónde llegan</h2>${bars(cnt(visSrc),10)}</div><div class="card"><h2>Dispositivo</h2>${bars(cnt(r=>r.device))}<h2 style="margin-top:18px">Idioma del navegador</h2>${bars(cnt(r=>(r.lang||'').slice(0,2).toLowerCase()))}</div></div>
   ${refs.length?`<div class="card"><h2>Enlaces con marca</h2><p class="mut">Los que llevan <code>?ref=</code> en la dirección, por ejemplo pirineoscanyon.com/?ref=instagram</p>${bars(refs)}</div>`:''}
   <div class="card"><h2>Últimas visitas</h2><div class="scroll"><table class="rt"><thead><tr><th>Cuándo</th><th>Origen</th><th>Dispositivo</th><th>Idioma</th></tr></thead><tbody>${rows.slice(0,30).map(r=>`<tr><td style="font-size:13px">${fdt(r.at)}</td><td>${esc(visSrc(r))}</td><td>${esc(r.device||'')}</td><td>${esc((r.lang||'').toLowerCase())}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">Sin visitas todavía</td></tr>'}</tbody></table></div></div>`;
-  $('#main').onclick=e=>{const b=e.target.closest('[data-vp]');if(b){visP=+b.dataset.vp;vVis()}};
+  $('#main').onclick=e=>{if(e.target.closest('#vrf')){vVis();return}const b=e.target.closest('[data-vp]');if(b){visP=+b.dataset.vp;vVis()}};
 }
 async function vAvis(){
   const rows=await run(sb.from('notices').select('*').order('created_at',{ascending:false}));
