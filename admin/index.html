@@ -18,6 +18,7 @@ nav{display:flex;flex-direction:column;gap:2px}
 nav button{border:0;background:none;text-align:left;padding:11px 14px;border-radius:9px;font:inherit;font-size:15px;color:#c7c7cc;cursor:pointer;border-left:3px solid transparent}
 nav button:hover{background:#1f1f22;color:#fff}
 nav button.on{background:#26262a;color:#fff;font-weight:600;border-left-color:var(--red)}
+.ph{margin:-4px 0 14px;color:var(--mut);font-size:14px;line-height:1.4;max-width:70ch}
 .ng{font-size:10.5px;text-transform:uppercase;letter-spacing:.12em;color:#6f6f76;padding:16px 14px 5px}
 .sysl{margin-top:auto;display:flex;flex-direction:column;padding-top:10px}
 .sysl .ng{padding:6px 14px 4px}
@@ -396,6 +397,34 @@ function show(t){
   ({part:vPart,ci:vPart,prog:vProg,barr:()=>barrMode==='seg'?vDonde():vBarr(),act:vAct,mapa:vMapa,cena:vCena,vis:vVis,avis:vAvis,log:vLog})[t]();
   if(t==='barr'&&barrMode==='seg') live=setInterval(()=>{ if(tab==='barr' && barrMode==='seg' && !document.hidden) vDonde(); },30000);
 }
+
+
+/* ---------- ayuda contextual bajo el título ---------- */
+const PH={part:'Todas las personas apuntadas. Acepta o rechaza las pendientes, añade gente a mano y exporta la lista.',
+ci:'Para el día del evento: busca por nombre o código (o escanea el QR) y pulsa «Hacer check-in».',
+prog:'El fin de semana por días. Toca una actividad para editarla; las que no tienen fecha salen abajo.',
+'barr|Gestión y plazas':'Una ficha por barranco con su cupo. Toca una para editar plazas, horarios y datos.',
+'barr|Seguimiento en vivo':'Quién está dentro de cada barranco ahora mismo.',
+'act|Gestión y programa':'Crea y edita las actividades y consulta quién se ha apuntado.',
+'act|Control de acceso':'Puerta de cada actividad: deja entrar escaneando el QR o buscando a la persona.',
+'cena|Recuento y menús':'Cuántas personas cenan y qué menú ha elegido cada una.',
+'cena|Entrada y sorteo':'Control de entrada a la cena y sorteo.',
+mapa:'Lo que verán los participantes en el mapa. Toca un punto para editarlo.',
+avis:'Mensajes que verán los participantes en su área. Publica o retira avisos.',
+vis:'Cuánta gente entra en la landing y desde dónde.',
+log:'Registro de quién cambió qué y cuándo.'};
+function addHint(){
+  const m=$('#main'); if(!m||!m.firstElementChild) return;
+  const sub=(m.querySelector('.seg button.on')||{}).textContent;
+  const k=PH[tab+'|'+sub]?tab+'|'+sub:tab, txt=PH[k];
+  const ex=m.querySelector(':scope .ph, .ph'); if(ex&&ex.dataset.k===k) return; if(ex) ex.remove();
+  if(!txt) return;
+  const h=m.querySelector('h2'); if(!h) return;
+  const el=document.createElement('p'); el.className='ph'; el.dataset.k=k; el.textContent=txt;
+  const host=h.closest('.row')||h.parentElement;
+  if(host===m||host.classList.contains('card')||host.classList.contains('seg')) h.after(el); else host.after(el);
+}
+new MutationObserver(()=>{ clearTimeout(addHint.t); addHint.t=setTimeout(addHint,60); }).observe(document.getElementById('main'),{childList:true,subtree:true});
 
 /* ---------- participantes ---------- */
 const SIZES=['XS','S','M','L','XL','XXL'];
