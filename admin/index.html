@@ -478,7 +478,7 @@ function openFicha(r){
   d.innerHTML=`<form method="dialog" id="ff">
     <div class="fh"><div><h2 style="margin:0">${v(r.full_name)}</h2><div class="mut">${r.code?'Código '+pad(r.code)+' · ':''}${PK[r.kind]||''} · <span class="tag ${st}">${st}</span> · Inscrito el ${new Date(r.created_at).toLocaleDateString('es-ES')}${r.checked_in_at?' · Check-in '+hm(r.checked_in_at):''}</div></div><button type="button" class="b ghost sm" data-x>Cerrar</button></div>
     <div class="fs">Datos personales</div>
-    <div class="fg">${fld('first_name','Nombre',fn,'text','required')}${fld('last_name','Apellidos',ln,'text','required')}${fld('dni','DNI / NIE',r.dni)}${fld('phone','Móvil',r.phone,'tel')}${fld('email','Correo',r.email,'email','required')}${r.kind==='colaborador'?fld('company','Marca / empresa',r.company):''}</div>
+    <div class="fg">${fld('first_name','Nombre',fn,'text','required')}${fld('last_name','Apellidos',ln,'text','required')}${fld('dni','DNI / NIE',r.dni)}${fld('phone','Móvil',r.phone,'tel')}${fld('email_ro','Correo (no editable)',r.email,'email','disabled')}${r.kind==='colaborador'?fld('company','Marca / empresa',r.company):''}</div>
     <div class="fs">Camiseta y cena</div>
     <div class="fg"><label class="fk"><span>Corte</span><select name="shirt_cut">${opt('','—',r.shirt_cut)}${opt('hombre','Hombre',r.shirt_cut)}${opt('mujer','Mujer',r.shirt_cut)}</select></label>
       <label class="fk"><span>Talla</span><select name="shirt_size"><option value="">—</option>${SIZES.map(z=>`<option ${z===r.shirt_size?'selected':''}>${z}</option>`).join('')}</select></label>
@@ -496,7 +496,7 @@ function openFicha(r){
   d.querySelector('[data-x]').onclick=()=>d.close();
   d.querySelectorAll('[data-sa]').forEach(b=>b.onclick=async()=>{ b.disabled=true; try{ await run(sb.rpc('admin_set_status',{p_id:r.id,p_status:b.dataset.sa})); toast('Estado actualizado'); d.close(); show(tab); }catch{ b.disabled=false; } });
   d.querySelector('#ff').onsubmit=async e=>{ e.preventDefault(); const f=new FormData(e.target), g=k=>(f.get(k)||'').toString().trim();
-    const upd={first_name:g('first_name'),last_name:g('last_name'),full_name:(g('first_name')+' '+g('last_name')).trim(),dni:nz(g('dni')),phone:nz(g('phone')),email:g('email'),shirt_cut:nz(g('shirt_cut')),shirt_size:nz(g('shirt_size')),menu:nz(g('menu')),gluten_free:f.get('gluten_free')==='on',allergies:nz(g('allergies')),emergency_first_name:nz(g('emergency_first_name')),emergency_last_name:nz(g('emergency_last_name')),emergency_phone:nz(g('emergency_phone'))};
+    const upd={first_name:g('first_name'),last_name:g('last_name'),full_name:(g('first_name')+' '+g('last_name')).trim(),dni:nz(g('dni')),phone:nz(g('phone')),shirt_cut:nz(g('shirt_cut')),shirt_size:nz(g('shirt_size')),menu:nz(g('menu')),gluten_free:f.get('gluten_free')==='on',allergies:nz(g('allergies')),emergency_first_name:nz(g('emergency_first_name')),emergency_last_name:nz(g('emergency_last_name')),emergency_phone:nz(g('emergency_phone'))};
     if(r.kind==='colaborador') upd.company=nz(g('company'));
     try{ await run(sb.from('participants').update(upd).eq('id',r.id)); toast('Ficha guardada'); d.close(); show(tab); }catch{} };
   d.showModal();
