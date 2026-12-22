@@ -356,6 +356,7 @@ dialog#fd{border:0;border-radius:14px;padding:0;width:min(720px,94vw);max-height
 .dnote{background:#fff7e6;border:1px solid #f0c869;color:#8a5300;border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:14px}
 .qcw #dqr{position:absolute;right:6px;top:6px;height:40px;padding:0 14px;font-size:14px;font-weight:600}.qcr #dgo{height:52px;font-size:16px;padding:0 22px}
 @media(max-width:600px){.qcr #dgo{width:100%}}
+#avd{border:0;border-radius:14px;padding:20px;max-width:520px;width:calc(100% - 32px)}#avd::backdrop{background:rgba(0,0,0,.4)}
 </style>
 </head>
 <body>
@@ -789,6 +790,33 @@ async function vProg(tabs,bindTabs){
 
 /* ---------- actividades (charlas, gymkana, talleres…) ---------- */
 let actTab='cal', pendingEdit=null, doorSel=null, doorLast='';
+
+/* ---------- aviso a apuntados al cambiar/cancelar una actividad ---------- */
+const whenTxt=iso=>{ const d=new Date(iso); const w=d.toLocaleDateString('es-ES',{weekday:'long',timeZone:TZ}); return w+' a las '+hm(d); };
+const dayTxt=iso=>new Date(iso).toLocaleDateString('es-ES',{weekday:'long',timeZone:TZ});
+const changeTxt=(a,b)=>dayTxt(a)===dayTxt(b)?`de las ${hm(a)} a las ${hm(b)} del ${dayTxt(a)}`:`del ${whenTxt(a)} al ${whenTxt(b)}`;
+function askNotify(o){
+  return new Promise(res=>{
+    let d=document.getElementById('avd'); if(!d){ d=document.createElement('dialog'); d.id='avd'; document.body.append(d); }
+    d.innerHTML=`<form method="dialog" id="avf2"><h2 style="margin:0 0 6px">${esc(o.head)}</h2>
+      <p class="mut" style="margin:0 0 12px">${o.intro}</p>
+      <label class="afl" style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--mut)">Título del aviso<input name="t" value="${esc(o.title)}" style="font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:8px"></label>
+      <label class="afl" style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--mut);margin-top:10px">Texto<textarea name="b" rows="3" style="font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:8px">${esc(o.body)}</textarea></label>
+      <p class="mut" style="font-size:12.5px;margin:10px 0 0">El aviso se publica en el área de los participantes. El correo a cada apuntado se enviará cuando esté conectado el servicio de correo.</p>
+      <div class="row" style="margin-top:14px"><button class="b red" value="yes">${esc(o.yes)}</button><button class="b ghost" value="no">${esc(o.no)}</button><button class="b ghost" value="x" type="button" id="avx">Cancelar</button></div></form>`;
+    const fin=v=>{ const f=d.querySelector('#avf2'); const r=v?{action:v,title:f.t.value.trim(),body:f.b.value.trim()}:null; if(d.open) d.close(); res(r); };
+    d.querySelector('#avx').onclick=()=>fin(null);
+    d.querySelectorAll('button[value]').forEach(b=>{ if(b.value!=='x') b.onclick=e=>{ e.preventDefault(); fin(b.value); }; });
+    d.oncancel=()=>res(null);
+    d.showModal();
+  });
+}
+async function publishNotice(title,body,level){
+  const u=(await sb.auth.getUser()).data.user;
+  const r=await sb.from('notices').insert({title,body:body||null,level,created_by:u&&u.email||null});
+  if(r.error){ toast('No se pudo publicar el aviso: '+r.error.message,true); return false; }
+  return true;
+}
 async function vAct(){
   const EDIT={actividad:'Actividad',acreditacion:'Check-in (acreditación)'};
   const SHORT={charla:'Actividad',actividad:'Actividad',acreditacion:'Check-in'};
@@ -873,9 +901,27 @@ async function vAct(){
   $('#afp').onchange=()=>{ const v=$('#afp').value; if(v==='__otro'){ if(placeMap.has(f.place.value)){ f.place.value=''; f.maps_url.value=''; } } else if(v===''){ f.place.value=''; f.maps_url.value=''; } else { f.place.value=v; f.maps_url.value=placeMap.get(v)||''; } apply(); if(v==='__otro') f.place.focus(); };
   $('#newa').onclick=()=>open(null);
   $('#cl').onclick=()=>$('#fc').classList.add('hide');
-  $('#dl').onclick=async()=>{ if(await delAct(cur.id)) vAct(); };
+  $('#dl').onclick=async()=>{ const n=bc[cur.id]||0;
+    if(n>0&&cur.visible!==false&&cur.starts_at){
+      const r=await askNotify({head:'Borrar actividad con apuntados',intro:`<b>${esc(cur.title)}</b> tiene <b>${n}</b> ${n===1?'persona apuntada':'personas apuntadas'}. Al borrarla se borran también sus reservas. ¿Quieres avisarles de la cancelación?`,title:'Actividad cancelada: '+cur.title,body:`Se cancela ${cur.title} (${whenTxt(cur.starts_at)}). Disculpad las molestias.`,yes:`Borrar y avisar (${n})`,no:'Borrar sin avisar'});
+      if(!r) return; await run(sb.from('activities').delete().eq('id',cur.id));
+      if(r.action==='yes'&&await publishNotice(r.title,r.body,'urgente')) toast('Borrada y aviso publicado'); else toast('Borrada'); vAct(); return; }
+    if(await delAct(cur.id)) vAct(); };
   $('#dp').onclick=()=>{ f.id.value=''; cur=null; f.elements.title.value=(f.elements.title.value+' (copia)').trim(); $('#dl').classList.add('hide'); $('#dp').classList.add('hide'); $('#ft').textContent='Nueva actividad (copia)'; prev(); f.elements.title.focus(); toast('Copia lista: cambia el día o la hora y guarda'); };
-  f.onsubmit=async e=>{ e.preventDefault(); apply(); if(!f.starts_at.value){ toast('Elige el día y la hora de inicio',true); return; } await saveAct(f); vAct(); };
+  f.onsubmit=async e=>{ e.preventDefault(); apply(); if(!f.starts_at.value){ toast('Elige el día y la hora de inicio',true); return; }
+    const n=cur?(bc[cur.id]||0):0; let notice=null;
+    if(cur&&n>0&&cur.visible!==false&&f.visible.value==='true'){
+      const t0=new Date(cur.starts_at).getTime(), t1=new Date(f.starts_at.value).getTime(), e0=cur.ends_at?new Date(cur.ends_at).getTime():0, e1=f.ends_at.value?new Date(f.ends_at.value).getTime():0;
+      const timeCh=t0!==t1||e0!==e1, placeCh=(cur.place||'').trim()!==f.place.value.trim();
+      if(timeCh||placeCh){
+        const ttl=f.elements.title.value.trim(), parts=[], what=[];
+        if(timeCh){ what.push('la hora'); parts.push(`${ttl} pasa ${changeTxt(cur.starts_at,new Date(f.starts_at.value).toISOString())}.`); }
+        if(placeCh){ what.push('el lugar'); parts.push(f.place.value.trim()?`Nuevo lugar: ${f.place.value.trim()}${cur.place?' (antes: '+cur.place+')':''}.`:'El lugar se confirmará próximamente.'); }
+        const r=await askNotify({head:'¿Avisar a los apuntados?',intro:`Has cambiado ${what.join(' y ')} de <b>${esc(ttl)}</b>. Hay <b>${n}</b> ${n===1?'persona apuntada':'personas apuntadas'}.`,title:'Cambio de '+(timeCh&&placeCh?'horario y lugar':timeCh?'horario':'lugar')+': '+ttl,body:parts.join(' '),yes:`Guardar y avisar (${n})`,no:'Guardar sin avisar'});
+        if(!r) return; if(r.action==='yes') notice={t:r.title,b:r.body,l:'aviso'};
+      }
+    }
+    await saveAct(f); if(notice&&await publishNotice(notice.t,notice.b,notice.l)) toast('Guardado y aviso publicado'); vAct(); };
   $('#alist').onclick=e=>{ const el=e.target.closest('[data-ed]'); if(el) open(acts.find(x=>x.id===el.dataset.ed)); };
   bindTabs();
   if(pendingEdit){ const id=pendingEdit; pendingEdit=null; open(id==='new'?null:acts.find(x=>x.id===id)||null); }
