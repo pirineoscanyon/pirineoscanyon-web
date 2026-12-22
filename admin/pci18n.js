@@ -24,6 +24,7 @@ var D=[
 ['Menú de la cena','Dinner menu','Menu do jantar'],
 ['No vegetariano','Non-vegetarian','Não vegetariano'],['Vegetariano','Vegetarian','Vegetariano'],
 ['Selecciona una opción','Select an option','Seleciona uma opção'],
+['Opcional · Ej.: frutos secos','Optional · E.g. nuts','Opcional · Ex.: frutos secos'],
 ['Alergias o intolerancias','Allergies or intolerances','Alergias ou intolerâncias'],
 ['Ej.: frutos secos (o «ninguna»)','E.g. nuts (or “none”)','Ex.: frutos secos (ou «nenhuma»)'],
 ['Alergias o intolerancias (opcional)','Allergies or intolerances (optional)','Alergias ou intolerâncias (opcional)'],
