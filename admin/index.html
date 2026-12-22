@@ -314,6 +314,7 @@ dialog#fd{border:0;border-radius:14px;padding:0;width:min(720px,94vw);max-height
 .fk{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#666}.fk input,.fk select{font-size:14px;color:#111;width:100%}.fk.chk{flex-direction:row;align-items:center;gap:8px;padding-top:18px;color:#111;font-size:14px}.fk.chk input{width:auto}
 .fa{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}a.fl{color:inherit;font-weight:600;text-decoration:underline;text-decoration-color:#bbb;text-underline-offset:3px}
 @media(max-width:600px){.fg{grid-template-columns:1fr}#ff{padding:14px}dialog#fd{width:96vw}}
+.rowf{cursor:pointer}.rowf:hover td{background:#faf6f7}.stats.insc .stat[data-st],.stats.insc .stat[data-kd]{cursor:pointer;transition:border-color .15s,box-shadow .15s}.stats.insc .stat[data-st]:hover,.stats.insc .stat[data-kd]:hover{border-color:#bbb}.stats.insc .stat.on{border-color:var(--red);box-shadow:0 0 0 2px rgba(170,19,46,.18)}
 </style>
 </head>
 <body>
@@ -532,13 +533,13 @@ async function vPart(){
   <h2 style="margin:0 0 4px">Inscripciones</h2>
   <div class="mut" style="margin-bottom:10px">Solicitudes recibidas y su paso hasta quedar aceptadas.</div>
   <div class="stats insc">
-    <div class="stat"><b>${all.length}</b>Solicitudes</div>
-    <div class="stat"><b>${c('pendiente')}</b>Pendientes de pago</div>
-    <div class="stat"><b>${c('pagado')}</b>Pagadas</div>
-    <div class="stat"><b>${c('aceptado')}</b>Aceptadas</div>
-    <div class="stat"><b>${c('rechazado')}</b>Rechazadas</div>
-    <div class="stat soft"><b>${all.filter(r=>r.kind==='colaborador').length}</b>Colaboradores</div>
-    <div class="stat soft"><b>${all.filter(r=>r.kind==='invitado').length}</b>Invitados</div>
+    <div class="stat" data-st="" title="Ver estas personas"><b>${all.length}</b>Solicitudes</div>
+    <div class="stat" data-st="pendiente" title="Ver estas personas"><b>${c('pendiente')}</b>Pendientes de pago</div>
+    <div class="stat" data-st="pagado" title="Ver estas personas"><b>${c('pagado')}</b>Pagadas</div>
+    <div class="stat" data-st="aceptado" title="Ver estas personas"><b>${c('aceptado')}</b>Aceptadas</div>
+    <div class="stat" data-st="rechazado" title="Ver estas personas"><b>${c('rechazado')}</b>Rechazadas</div>
+    <div class="stat soft" data-kd="colaborador" title="Ver estas personas"><b>${all.filter(r=>r.kind==='colaborador').length}</b>Colaboradores</div>
+    <div class="stat soft" data-kd="invitado" title="Ver estas personas"><b>${all.filter(r=>r.kind==='invitado').length}</b>Invitados</div>
   </div>
   <div class="aforo"><span><b>Aforo del evento</b> <span class="mut">· ${PLAZAS} plazas, cifra provisional</span></span><div class="bar"><i style="width:${Math.min(100,100*c('aceptado')/PLAZAS)}%"></i></div><span><b>${Math.max(0,PLAZAS-c('aceptado'))}</b> libres <span class="mut">· ${c('aceptado')} de ${PLAZAS} ocupadas (${Math.round(100*c('aceptado')/PLAZAS)}%)</span></span></div>
 
@@ -576,14 +577,13 @@ async function vPart(){
     const q = $('#q').value.toLowerCase(), s = $('#sf').value, kf = $('#kf')?$('#kf').value:'';
     const list = rows.filter(r => (!kf||r.kind===kf) && (!s || (CI ? (s==='falta'?!r.checked_in_at:!!r.checked_in_at) : r.status===s)) && (!q || (r.full_name+' '+r.email+' '+(r.code?pad(r.code):'')).toLowerCase().includes(q)));
     $('#pt').innerHTML = (CI ? list.map(r=>`
-      <tr><td class="c-code" data-l="Código">${pad(r.code)}</td><td class="c-name">${who(r)}</td><td data-l="Tipo"><span class="tag">${PK[r.kind]}</span></td><td data-l="Camiseta"><select class="kind" data-cid="${r.id}"><option value="">Corte</option><option value="hombre" ${r.shirt_cut==='hombre'?'selected':''}>Hombre</option><option value="mujer" ${r.shirt_cut==='mujer'?'selected':''}>Mujer</option></select> <select class="kind" data-sid="${r.id}"><option value="">Talla</option>${SIZES.map(z=>`<option ${z===r.shirt_size?'selected':''}>${z}</option>`).join('')}</select></td>
+      <tr class="rowf" data-rid="${r.id}"><td class="c-code" data-l="Código">${pad(r.code)}</td><td class="c-name">${who(r)}</td><td data-l="Tipo"><span class="tag">${PK[r.kind]}</span></td><td data-l="Camiseta"><select class="kind" data-cid="${r.id}"><option value="">Corte</option><option value="hombre" ${r.shirt_cut==='hombre'?'selected':''}>Hombre</option><option value="mujer" ${r.shirt_cut==='mujer'?'selected':''}>Mujer</option></select> <select class="kind" data-sid="${r.id}"><option value="">Talla</option>${SIZES.map(z=>`<option ${z===r.shirt_size?'selected':''}>${z}</option>`).join('')}</select></td>
       <td class="c-act">${r.checked_in_at?`<span class="tag aceptado">✓ ${hm(r.checked_in_at)}</span>${r.bag_given?' <span class="mut">bolsa entregada</span>':''} <button class="b sm ghost" data-ci="undo" data-id="${r.id}">Deshacer</button>`:`<button class="b sm red" data-ci="do" data-id="${r.id}">Check-in</button>`}</td></tr>`)
     : list.map(r=>`
-      <tr><td class="c-code" data-l="Código">${r.code?pad(r.code):'—'}</td><td class="c-name">${who(r)}</td><td class="c-mail">${esc(r.email)}</td>
+      <tr class="rowf" data-rid="${r.id}"><td class="c-code" data-l="Código">${r.code?pad(r.code):'—'}</td><td class="c-name">${who(r)}</td><td class="c-mail">${esc(r.email)}</td>
       <td data-l="Tipo"><select class="kind" data-kid="${r.id}">${Object.entries(PK).map(([k,v])=>`<option value="${k}" ${k===r.kind?'selected':''}>${v}</option>`).join('')}</select></td>
       <td data-l="Estado"><span class="tag ${r.status}">${r.status}</span></td>
       <td class="c-act">
-        <button class="b sm ghost" data-f="${r.id}">Ficha</button>
         ${r.kind==='participante'&&r.status==='pendiente'?`<button class="b sm" data-a="pagado" data-id="${r.id}">Marcar pagado</button>`:''}
         ${(r.kind==='participante'?r.status==='pagado':(r.status==='pendiente'||r.status==='pagado'))?`<button class="b sm red" data-a="aceptado" data-id="${r.id}">Aceptar</button>`:''}
         ${r.status!=='rechazado'&&r.status!=='aceptado'?`<button class="b sm ghost" data-a="rechazado" data-id="${r.id}">Rechazar</button>`:''}
@@ -591,6 +591,7 @@ async function vPart(){
       </td></tr>`)).join('') || `<tr><td colspan="${CI?5:6}" class="mut">Sin resultados</td></tr>`;
   };
   draw(); $('#q').oninput=draw; $('#sf').onchange=draw;
+  document.querySelectorAll('.stats.insc .stat[data-st],.stats.insc .stat[data-kd]').forEach(el=>el.onclick=()=>{ $('#sf').value=el.dataset.st||''; $('#kf').value=el.dataset.kd||''; $('#q').value=''; draw(); document.querySelectorAll('.stats.insc .stat').forEach(x=>x.classList.toggle('on',x===el)); $('#pt').closest('.card').scrollIntoView({behavior:'smooth',block:'start'}); });
   $('#pt').onchange = async e => {
     const co=e.target.closest('input[data-co]'); if(co){ try{ await run(sb.from('participants').update({company:co.value.trim()||null}).eq('id',co.dataset.co)); toast('Marca guardada'); }catch{} return; }
     const cu=e.target.closest('select[data-cid]');
@@ -601,7 +602,8 @@ async function vPart(){
     try{ await run(sb.rpc('admin_set_kind',{p_id:k.dataset.kid,p_kind:k.value})); toast('Tipo actualizado'); show(tab); }catch{} };
   if($('#kf')) $('#kf').onchange=draw;
   $('#pt').onclick = async e => {
-    const fb=e.target.closest('[data-f]'); if(fb){ e.preventDefault(); const rr=all.find(x=>String(x.id)===fb.dataset.f); if(rr) openFicha(rr); return; }
+    const fb=e.target.closest('a[data-f]'); if(fb){ e.preventDefault(); const rr=all.find(x=>String(x.id)===fb.dataset.f); if(rr) openFicha(rr); return; }
+    const tr=e.target.closest('tr[data-rid]'); if(tr && !e.target.closest('button,select,input,textarea,label,a')){ const rr=all.find(x=>String(x.id)===tr.dataset.rid); if(rr){ openFicha(rr); return; } }
     const ci=e.target.closest('button[data-ci]');
     if(ci){ ci.disabled=true; try{
       if(ci.dataset.ci==='do'){ await run(sb.rpc('admin_participant_checkin',{p_id:ci.dataset.id,p_bag:true})); toast('Check-in hecho y bolsa entregada'); }
