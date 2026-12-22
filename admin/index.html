@@ -399,6 +399,17 @@ table.rt tr:has(td[data-l="Entrada"]) td[data-l="Entrada"]{flex:1 1 auto;order:2
 table.rt tr:has(td[data-l="Entrada"]) td.c-act{flex:1 1 100%;order:3;border-top:0;padding-top:2px}
 table.rt tr:has(td[data-l="Entrada"]) td.c-act .b{min-height:36px;font-size:13px}
 }
+@media(max-width:820px){
+table.rt tr:has(td[data-l="Camiseta"]){display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:10px 12px;margin-bottom:8px}
+table.rt tr:has(td[data-l="Camiseta"]) td.c-name{flex:1 1 100%;order:1;padding-right:50px;font-size:15px}
+table.rt tr:has(td[data-l="Camiseta"]) td.c-code{top:10px;right:12px;font-size:13px}
+table.rt tr:has(td[data-l="Camiseta"]) td.c-code::before{display:none}
+table.rt tr:has(td[data-l="Camiseta"]) td[data-l="Tipo"],table.rt tr:has(td[data-l="Camiseta"]) td[data-l="Camiseta"]{order:2;flex:0 1 auto;white-space:nowrap}
+table.rt tr:has(td[data-l="Camiseta"]) td[data-l]::before{display:none}
+table.rt tr:has(td[data-l="Camiseta"]) td.c-act{order:3;flex:1 1 100%;flex-wrap:nowrap;align-items:center;gap:8px;padding-top:6px;margin-top:2px}
+table.rt tr:has(td[data-l="Camiseta"]) td.c-act .tag,table.rt tr:has(td[data-l="Camiseta"]) td.c-act .mut{white-space:nowrap;flex:none}
+table.rt tr:has(td[data-l="Camiseta"]) td.c-act .b{flex:1 1 0;min-height:36px;font-size:13px;white-space:nowrap}
+}
 </style>
 </head>
 <body>
