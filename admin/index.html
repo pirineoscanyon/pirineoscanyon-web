@@ -796,6 +796,7 @@ async function vAct(){
   <div class="card hide afc" id="fc"><h2 id="ft" style="margin:0 0 10px">Nueva actividad</h2>
     <div class="afw">
     <form id="af"><input type="hidden" name="id"><input type="hidden" name="kind" value="actividad"><input type="hidden" name="starts_at"><input type="hidden" name="ends_at"><input type="hidden" name="visible" value="true"><input type="hidden" name="capacity">
+      <div class="afsw"><input type="checkbox" class="tg" id="afck"><label for="afck">Es check-in</label></div>
       <label class="afl">Título<input name="title" required placeholder="Ej.: Taller de buenas prácticas en barrancos"></label>
       <div class="afr"><div><div class="afs">Día</div><div class="chs" id="afd">${DAYS.map(d=>`<button type="button" data-v="${d[0]}">${d[1]}</button>`).join('')}<button type="button" data-v="otro">Otro día</button></div><input type="date" id="afdo" class="hide" style="margin-top:8px;max-width:200px"></div>
         <label class="afl">Hora de inicio<input type="time" id="aft"></label></div>
@@ -805,7 +806,6 @@ async function vAct(){
       <details id="mo"><summary>Más opciones <span class="mut">· aforo, visibilidad y descripción</span></summary>
         <div style="display:flex;flex-direction:column;gap:14px;margin-top:12px">
           <div class="afsw"><input type="checkbox" class="tg" id="afnl" checked><label for="afnl">Sin límite de aforo</label><input type="number" id="afcap" min="1" class="hide" placeholder="Plazas" style="max-width:110px"></div>
-          <div class="afsw"><input type="checkbox" class="tg" id="afck"><label for="afck">Es el punto de check-in (acreditación)</label></div>
           <div class="afsw"><input type="checkbox" class="tg" id="afv" checked><label for="afv">Visible para los participantes</label></div>
           <label class="afl">Descripción<textarea name="description" rows="3"></textarea></label>
         </div></details>
@@ -853,7 +853,7 @@ async function vAct(){
     const pl=f.place.value.trim(); $('#afp').value=!pl?'':(placeMap.has(pl)?pl:'__otro');
     $('#afnl').checked=!f.capacity.value; $('#afcap').value=f.capacity.value;
     $('#afv').checked=f.visible.value!=='false';
-    $('#mo').open=!!(f.capacity.value||f.visible.value==='false'||f.description.value||f.kind.value==='acreditacion');
+    $('#mo').open=!!(f.capacity.value||f.visible.value==='false'||f.description.value);
     apply();
   };
   const open=a=>{ cur=a; $('#fc').classList.remove('hide'); f.reset(); f.id.value=''; if(a) fillForm(f,a); hydrate(a); $('#dl').classList.toggle('hide',!a); $('#dp').classList.toggle('hide',!a); $('#ft').textContent=a?(a.kind==='acreditacion'?'Editar check-in':'Editar actividad'):'Nueva actividad'; $('#fc').scrollIntoView({behavior:'smooth'}); };
