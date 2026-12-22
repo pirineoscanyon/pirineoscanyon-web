@@ -8,6 +8,8 @@ try{var s=localStorage.getItem('pcLang');if(LANGS.indexOf(s)>=0)LANG=s;else{var 
 
 /* exactos: [es, en, pt] */
 var D=[
+['Confirmar inscripción','Confirm registration','Confirmar inscrição'],
+['Pago','Payment','Pagamento'],
 ['Tipo de inscripción','Registration type','Tipo de inscrição'],
 ['Participante','Participant','Participante'],
 ['Colaborador (marca)','Partner (brand)','Colaborador (marca)'],
