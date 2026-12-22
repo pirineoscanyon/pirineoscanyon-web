@@ -272,6 +272,10 @@ input:focus-visible,button:focus-visible{outline:3px solid #e8a0ad;outline-offse
 .phone:not(.desk) .app .sfoot #exit,.phone:not(.desk) .app .sfoot .lng{display:none}
 .app #tabbar svg{color:#AA132E}.app #tabbar button.on svg{color:#e5473b}
 .phone:not(.desk) .app .hero{padding:14px 16px}
+.app details.dat{padding:0}.app details.dat summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--mut)}
+.app details.dat summary::-webkit-details-marker{display:none}.app details.dat summary::after{content:"";width:8px;height:8px;border-right:2px solid #AA132E;border-bottom:2px solid #AA132E;transform:rotate(45deg);transition:.15s;margin-right:4px}
+.app details.dat[open] summary::after{transform:rotate(-135deg)}
+.app details.dat .duo{padding:0 16px 14px;gap:8px 12px}.app details.dat .k{font-size:11px}.app details.dat .v{font-size:14px;margin-top:0}
 </style>
 <style>body.lock .steps,body.lock .phone{display:none}#gate{max-width:420px;margin:18vh auto 0;text-align:center;color:var(--mut)}</style>
 </head>
@@ -331,7 +335,7 @@ function homeBody(){savePase();var L=(window.pcLang&&window.pcLang.get())||'es',
  return avisoBar()+'<div class="hero"><div class="hi"><div class="k">Pirineos Canyon 2027</div><h1>Hola, Patri</h1><p>11–13 de junio · Boltaña</p></div><div class="cd"><b>'+dd+'</b><span>días</span></div></div>'
  +'<div class="hg"><div class="pass"><div class="lab">Tu código</div><div class="num">012</div><div class="nm">Patri Pasaban</div><div class="qr">'+qr('012')+'</div><a href="/admin/pase.html" class="btn sm ghost" style="display:inline-block;margin-top:10px;text-decoration:none">Ver mi pase sin conexión</a></div>'
  +'<div><div class="panel"><h3>Tu fin de semana</h3>'+tl('#e5473b','Check-in','Viernes 11 · 17:00–22:00','Palacio de Congresos de Boltaña')+tl('#F28C1B','Cena','Sábado 12 · 21:30','Pabellón de Boltaña')+'</div>'
- +'<div class="panel"><h3>Tus datos</h3><div class="duo">'+[['Camiseta',(CUT[PROF.cut]||'')+' · talla '+PROF.size],['Menú de la cena',(PROF.menu==='vegetariano'?'Vegetariano':'No vegetariano')+(PROF.gf?' · sin gluten':'')],['Alergias',PROF.all||'—'],['DNI / NIE','12345678Z'],['Móvil',PROF.phone||'—'],['Correo','patri.pasaban@ejemplo.com'],['Contacto de emergencia','Luis Pasaban · 600999888']].map(function(x){return '<div><div class="k">'+x[0]+'</div><div class="v">'+esc(x[1])+'</div></div>'}).join('')+'</div></div>'
+ +'<details class="panel dat"><summary>Tus datos</summary><div class="duo">'+[['Camiseta',(CUT[PROF.cut]||'')+' · talla '+PROF.size],['Menú de la cena',(PROF.menu==='vegetariano'?'Vegetariano':'No vegetariano')+(PROF.gf?' · sin gluten':'')],['Alergias',PROF.all||'—'],['DNI / NIE','12345678Z'],['Móvil',PROF.phone||'—'],['Correo','patri.pasaban@ejemplo.com'],['Contacto de emergencia','Luis Pasaban · 600999888']].map(function(x){return '<div><div class="k">'+x[0]+'</div><div class="v">'+esc(x[1])+'</div></div>'}).join('')+'</div></details>'
  +'<div class="panel"><h3>Ajustes</h3><div class="k">Idioma</div><div class="seg" role="group" aria-label="Idioma">'+lg+'</div><div style="height:12px"></div><button class="btn ghost sm" id="exit2" type="button">Cerrar sesión</button></div></div></div>'}
 var PH=document.querySelector('.phone');
 
