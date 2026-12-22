@@ -929,7 +929,7 @@ async function vAct(){
 }
 async function vDoor(acts,tabs,bindTabs,SHORT){
   const list=acts.filter(a=>a.kind!=='acreditacion'&&a.starts_at);
-  const stOf=a=>{ const n=Date.now(), s0=new Date(a.starts_at).getTime(), e0=a.ends_at?new Date(a.ends_at).getTime():s0+3600000; return n<s0-900000?'soon':n>e0?'done':'open'; };
+  const stOf=a=>{ const n=Date.now(), s0=new Date(a.starts_at).getTime(), e0=a.ends_at?new Date(a.ends_at).getTime():s0+3600000; return n<s0-1800000?'soon':n>e0?'done':'open'; };
   if(!doorSel||!list.find(a=>a.id===doorSel)){ const nx=list.find(a=>stOf(a)==='open')||list.find(a=>stOf(a)==='soon')||list[list.length-1]; doorSel=nx&&nx.id; }
   const act=list.find(a=>a.id===doorSel);
   if(!act){ $('#main').innerHTML=tabs+'<div class="card mut">Crea primero una actividad en "Gestión y programa".</div>'; bindTabs(); return; }
@@ -953,8 +953,8 @@ async function vDoor(acts,tabs,bindTabs,SHORT){
   ${extra.length?`<h3>Han entrado sin reserva</h3>`+extra.map(x=>`<div class="mut">${pad(x.participant.code)} · ${esc(x.participant.full_name)} · ${hm(x.at)}</div>`).join(''):''}</div>`;
   bindTabs();
   document.querySelectorAll('.dch[data-act]').forEach(c=>c.onclick=()=>{ doorSel=c.dataset.act; doorLast=''; vAct(); });
-  const paint=()=>{ const n=Date.now(); document.querySelectorAll('.dch').forEach(c=>{ const s0=+c.dataset.s,e0=+c.dataset.e,st=n<s0-900000?'soon':n>e0?'done':'open'; c.classList.remove('open','soon','done'); c.classList.add(st); c.querySelector('.dst').innerHTML=st==='open'?'<span class="dot"></span>Disponible ahora':st==='done'?'Terminada':'Abre a las '+hm(new Date(s0-900000)); });
-    const sc=document.querySelector('.dch.sel'), nt=$('#dnote'); if(sc&&nt){ const done=sc.classList.contains('done'), soon=sc.classList.contains('soon'); nt.classList.toggle('hide',!(done||soon)); nt.textContent=done?'Esta actividad ya ha terminado.':soon?'Esta actividad aún no ha empezado: la puerta abre a las '+hm(new Date(+sc.dataset.s-900000))+'.':''; } };
+  const paint=()=>{ const n=Date.now(); document.querySelectorAll('.dch').forEach(c=>{ const s0=+c.dataset.s,e0=+c.dataset.e,st=n<s0-1800000?'soon':n>e0?'done':'open'; c.classList.remove('open','soon','done'); c.classList.add(st); c.querySelector('.dst').innerHTML=st==='open'?'<span class="dot"></span>Disponible ahora':st==='done'?'Terminada':'Abre a las '+hm(new Date(s0-1800000)); });
+    const sc=document.querySelector('.dch.sel'), nt=$('#dnote'); if(sc&&nt){ const done=sc.classList.contains('done'), soon=sc.classList.contains('soon'); nt.classList.toggle('hide',!(done||soon)); nt.textContent=done?'Esta actividad ya ha terminado.':soon?'Esta actividad aún no ha empezado: la puerta abre a las '+hm(new Date(+sc.dataset.s-1800000))+'.':''; } };
   paint(); live=setInterval(()=>{ if(tab==='act'&&actTab==='door'&&!document.hidden) paint(); },30000);
   const go=async()=>{
     const v=$('#dc').value.trim(); if(!v) return; const code=parseInt(v,10);
