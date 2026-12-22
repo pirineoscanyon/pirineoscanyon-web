@@ -321,6 +321,24 @@ dialog#fd{border:0;border-radius:14px;padding:0;width:min(720px,94vw);max-height
 #ff .fg input:disabled,#ff .fg select:disabled{background:#f6f6f7;color:#222;opacity:1;-webkit-text-fill-color:#222;border-color:#e4e4e7}
 .fa [hidden]{display:none!important}
 .qcw{position:relative;flex:1;min-width:220px}.qcw input{width:100%;box-sizing:border-box;height:52px;font-size:17px;padding:0 160px 0 14px}.qcw #qrb{position:absolute;right:6px;top:6px;height:40px;padding:0 14px;font-size:14px;font-weight:600}.qcr #qcb{height:52px;font-size:16px;padding:0 22px}@media(max-width:600px){.qcr{flex-direction:column;align-items:stretch}.qcr #qcb{width:100%}.qcw{min-width:0}}
+.afc .afw{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start}
+@media(max-width:900px){.afc .afw{grid-template-columns:1fr}.afc .afpv{order:-1}}
+.afc #af{display:flex;flex-direction:column;gap:16px;max-width:none}
+.afc .afs{font-size:12px;color:var(--mut);margin-bottom:6px;font-weight:600}
+.afc .chs{display:flex;flex-wrap:wrap;gap:8px}
+.afc .chs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 16px;font:inherit;cursor:pointer;min-height:40px;color:var(--ink)}
+.afc .chs button.on{border-color:var(--red);background:#fdf3f5;color:var(--red);font-weight:600}
+.afc .afl{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--mut);font-weight:600}
+.afc input:not([type=checkbox]):not([type=hidden]),.afc select,.afc textarea{border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;font-size:16px;background:#fff;width:100%;box-sizing:border-box;color:var(--ink)}
+.afc .afr{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:start}
+@media(max-width:600px){.afc .afr{grid-template-columns:1fr}}
+.afc summary{cursor:pointer;font-weight:600;padding:4px 0}
+.afc .afsw{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink)}
+.afc .tg{appearance:none;-webkit-appearance:none;width:44px;height:26px;border-radius:13px;background:#c7c7cc;position:relative;cursor:pointer;flex:none;border:0;padding:0;margin:0}
+.afc .tg::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.afc .tg:checked{background:var(--red)}.afc .tg:checked::after{left:21px}
+.afc .afpv{background:#f7f7f9;border-radius:12px;padding:14px;position:sticky;top:12px}
+.afc .afpv .agi{cursor:default;margin:0}
 </style>
 </head>
 <body>
@@ -341,9 +359,8 @@ dialog#fd{border:0;border-radius:14px;padding:0;width:min(720px,94vw);max-height
       <button data-t="part" class="on">Inscripciones</button>
       <button data-t="ci">Check-in</button>
       <div class="ng">Programa</div>
-      <button data-t="prog">Calendario</button>
+      <button data-t="act">Programa</button>
       <button data-t="barr">Barrancos</button>
-      <button data-t="act">Actividades</button>
       <button data-t="cena">Cena</button>
       <button data-t="mapa">Mapa</button>
       <div class="ng">Comunicación</div>
@@ -358,12 +375,11 @@ dialog#fd{border:0;border-radius:14px;padding:0;width:min(720px,94vw);max-height
   <button data-t="part"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18 14.3c1.9.8 3 2.6 3 5.7"/></svg>Inscritos</button>
   <button data-t="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12.3 2.4 2.4 4.6-5"/></svg>Check-in</button>
   <button data-t="barr"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 19 6.5-11 4 6.5 2.5-4L21 19z"/></svg>Barrancos</button>
-  <button data-t="act"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 0 0 4v0a2 2 0 0 1 0 4v1.5A1.5 1.5 0 0 0 5.5 19h13a1.5 1.5 0 0 0 1.5-1.5V16a2 2 0 0 1 0-4v0a2 2 0 0 0 0-4V6.5A1.5 1.5 0 0 0 18.5 5h-13A1.5 1.5 0 0 0 4 6.5z"/><path d="M14 5v14" stroke-dasharray="2 2.4"/></svg>Actividades</button>
+  <button data-t="act"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 0 0 4v0a2 2 0 0 1 0 4v1.5A1.5 1.5 0 0 0 5.5 19h13a1.5 1.5 0 0 0 1.5-1.5V16a2 2 0 0 1 0-4v0a2 2 0 0 0 0-4V6.5A1.5 1.5 0 0 0 18.5 5h-13A1.5 1.5 0 0 0 4 6.5z"/><path d="M14 5v14" stroke-dasharray="2 2.4"/></svg>Programa</button>
   <button id="moreb"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/></svg>Más</button>
 </nav>
 <div id="more"><div class="sheet">
 <div class="mh">Programa</div>
-<button data-t="prog"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg> Programa</button>
 <button data-t="mapa"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></svg> Mapa</button>
 <button data-t="cena"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2.2 1.5-3 4-3 7h3"/></svg> Cena / comensales</button>
 <div class="mh">Comunicación</div>
@@ -422,6 +438,7 @@ $('.side').onclick = e => { const b=e.target.closest('button[data-t]'); if(b) sh
 $('#tabbar').onclick = e => { const b=e.target.closest('button'); if(!b) return; if(b.id==='moreb'){ $('#more').classList.add('open'); return; } show(b.dataset.t); };
 $('#more').onclick = e => { const b=e.target.closest('button'); $('#more').classList.remove('open'); if(b&&b.id==='out2'){ $('#out').click(); } else if(b&&b.dataset.t) show(b.dataset.t); };
 function show(t){
+  if(t==='prog'){ actTab='cal'; t='act'; }
   clearInterval(live); tab=t; try{history.replaceState(null,'','#'+t)}catch(e){} document.querySelectorAll('#nav button,.sysl button,#tabbar button[data-t],#more button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); { const mb=$('#moreb'); if(mb) mb.classList.toggle('on',['prog','mapa','cena','vis','avis','log'].includes(t)); window.scrollTo(0,0); }
   ({part:vPart,ci:vPart,prog:vProg,barr:()=>barrMode==='seg'?vDonde():vBarr(),act:vAct,mapa:vMapa,cena:vCena,vis:vVis,avis:vAvis,log:vLog})[t]();
   if(t==='barr'&&barrMode==='seg') live=setInterval(()=>{ if(tab==='barr' && barrMode==='seg' && !document.hidden) vDonde(); },30000);
@@ -434,7 +451,8 @@ ci:'Para el día del evento: busca por nombre o código (o escanea el QR) y puls
 prog:'El fin de semana por días. Toca una actividad para editarla; las que no tienen fecha salen abajo.',
 'barr|Gestión y plazas':'Una ficha por barranco con su cupo. Toca una para editar plazas, horarios y datos.',
 'barr|Seguimiento en vivo':'Quién está dentro de cada barranco ahora mismo.',
-'act|Gestión y programa':'Crea y edita las actividades y consulta quién se ha apuntado.',
+'act|Calendario':'El fin de semana por días, tal como lo ven los participantes. Toca una actividad para editarla.',
+'act|Actividades':'Crea y edita las actividades y consulta quién se ha apuntado.',
 'act|Control de acceso':'Puerta de cada actividad: deja entrar escaneando el QR o buscando a la persona.',
 'cena|Recuento y menús':'Cuántas personas cenan y qué menú ha elegido cada una.',
 'cena|Entrada y sorteo':'Control de entrada a la cena y sorteo.',
@@ -442,7 +460,7 @@ mapa:'Lo que verán los participantes en el mapa. Toca un punto para editarlo.',
 avis:'Mensajes que verán los participantes en su área. Publica o retira avisos.',
 vis:'Cuánta gente entra en la landing y desde dónde.',
 log:'Registro de quién cambió qué y cuándo.'};
-const TT={part:'Inscripciones',ci:'Check-in',prog:'Calendario',barr:'Barrancos',act:'Actividades',cena:'Cena',mapa:'Mapa',vis:'Visitas web',avis:'Avisos',log:'Historial de cambios'};
+const TT={part:'Inscripciones',ci:'Check-in',prog:'Calendario',barr:'Barrancos',act:'Programa',cena:'Cena',mapa:'Mapa',vis:'Visitas web',avis:'Avisos',log:'Historial de cambios'};
 function addHint(){
   const m=$('#main'); if(!m||!m.firstElementChild||m.firstElementChild.classList.contains('phd')) return;
   const h=[...m.querySelectorAll('h2')].find(x=>!x.closest('.hide')&&!x.closest('#fc')); if(!h) return;
@@ -714,7 +732,7 @@ function accordion(form){
     let n=h.nextSibling; h.remove(); while(n && !(n.nodeType===1&&(n.matches('h4.sh')||n===last))){ const nx=n.nextSibling; d.appendChild(n); n=nx; } });
 }
 let agDay=0;
-async function vProg(){
+async function vProg(tabs,bindTabs){
   const [acts,{bk,ck}] = await Promise.all([run(sb.from('activities').select('*').order('starts_at',{ascending:true,nullsFirst:false})),counts()]);
   const EDIT={acreditacion:'Check-in',charla:'Charla',actividad:'Actividad'};
   const label={...EDIT,cena:'Cena',barranco:'Barranco'};
@@ -733,8 +751,8 @@ async function vProg(){
   };
   const other=dated.filter(a=>!DAYS.some(d=>d[0]===dkey(a.starts_at))).concat(undated);
   $('#main').innerHTML = `
-  <div class="row"><h2 style="margin:0;flex:1">Programa</h2><button class="b red" id="newa">+ Nueva actividad</button></div>
-  <div class="mut" style="margin-bottom:10px">Aquí se ve todo el programa. Los barrancos y la cena salen en gris. Haz clic en una charla o actividad para editarla en Actividades.</div>
+  <div class="row" style="margin:0">${tabs}<button class="b red" id="newa" style="margin-left:auto">+ Nueva actividad</button></div>
+  <div class="mut" style="margin-bottom:10px">Aquí se ve todo el programa. Los barrancos y la cena salen en gris. Haz clic en una actividad para editarla; los barrancos y la cena te llevan a su pantalla.</div>
 
   <div class="agenda">
     <div class="dtabs">${DAYS.map((d,i)=>{const [n,num]=d[1].split(' ');return `<button type="button" class="dtab${i===agDay?' on':''}" data-ag="${i}"><small>${n.slice(0,3)}</small><b>${num}</b></button>`;}).join('')}</div>
@@ -743,8 +761,9 @@ async function vProg(){
   <div class="cal2"><div class="chead"><div></div>${DAYS.map(d=>{const [n,num]=d[1].split(' ');return `<div class="dh"><small>${n.slice(0,3)}</small><span>${num}</span></div>`;}).join('')}</div>
   <div class="cbody"><div class="gut">${Array.from({length:H1-H0},(_,i)=>`<div style="top:${i*PX}px">${String(H0+i).padStart(2,'0')}:00</div>`).join('')}</div>${DAYS.map(d=>col(d[0])).join('')}</div></div>
   ${other.length?`<div class="card" style="margin-top:16px"><h3 style="margin-top:0">Otras fechas o sin fecha</h3>${other.map(a=>`<div><a href="#" data-id="${a.id}" class="olink">${esc(a.title)}</a> <span class="mut">${label[a.kind]} · ${fdt(a.starts_at)}</span></div>`).join('')}</div>`:''}`;
+  bindTabs();
   $('#newa').onclick=()=>{ pendingEdit='new'; actTab='gest'; show('act'); };
-  $('#main').onclick=e=>{ if(e.target.closest('a.ml')) return; const tg=e.target.closest('[data-ag]'); if(tg){ agDay=+tg.dataset.ag; document.querySelectorAll('.dtab').forEach(x=>x.classList.toggle('on',+x.dataset.ag===agDay)); document.querySelectorAll('.aglist').forEach(x=>x.classList.toggle('on',+x.dataset.agl===agDay)); return; } const el=e.target.closest('[data-id]'); if(!el) return; e.preventDefault();
+  $('#main').onclick=e=>{ if(e.target.closest('a.ml')||e.target.closest('[data-at]')) return; const tg=e.target.closest('[data-ag]'); if(tg){ agDay=+tg.dataset.ag; document.querySelectorAll('.dtab').forEach(x=>x.classList.toggle('on',+x.dataset.ag===agDay)); document.querySelectorAll('.aglist').forEach(x=>x.classList.toggle('on',+x.dataset.agl===agDay)); return; } const el=e.target.closest('[data-id]'); if(!el) return; e.preventDefault();
     if(el.dataset.ro) return show(el.dataset.ro==='cena'?'cena':'barr');
     const a=acts.find(x=>x.id===el.dataset.id); if(a&&a.kind in EDIT){ pendingEdit=a.id; actTab='gest'; show('act'); } };
 }
@@ -752,42 +771,95 @@ async function vProg(){
 
 
 /* ---------- actividades (charlas, gymkana, talleres…) ---------- */
-let actTab='gest', pendingEdit=null, doorSel=null, doorLast='';
+let actTab='cal', pendingEdit=null, doorSel=null, doorLast='';
 async function vAct(){
   const EDIT={actividad:'Actividad',acreditacion:'Check-in (acreditación)'};
   const SHORT={charla:'Actividad',actividad:'Actividad',acreditacion:'Check-in'};
   const kindOpts=a=>Object.entries(a&&a.kind==='charla'?{charla:'Charla (antigua)',...EDIT}:EDIT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
   const acts=(await run(sb.from('activities').select('*').in('kind',['charla','actividad','acreditacion']).order('starts_at',{ascending:true,nullsFirst:false})));
-  const tabs=`<h2 style="margin:0">Actividades</h2><div class="seg"><button data-at="gest" class="${actTab==='gest'?'on':''}">Gestión y programa</button><button data-at="door" class="${actTab==='door'?'on':''}">Control de acceso</button></div>`;
+  const tabs=`<h2 style="margin:0">Programa</h2><div class="seg"><button data-at="cal" class="${actTab==='cal'?'on':''}">Calendario</button><button data-at="gest" class="${actTab==='gest'?'on':''}">Actividades</button><button data-at="door" class="${actTab==='door'?'on':''}">Control de acceso</button></div>`;
   const bindTabs=()=>document.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{ actTab=b.dataset.at; vAct(); });
+  if(actTab==='cal') return vProg(tabs,bindTabs);
   if(actTab==='door') return vDoor(acts,tabs,bindTabs,SHORT);
+  const placeMap=new Map(); acts.forEach(a=>{ if(a.place&&!placeMap.has(a.place)) placeMap.set(a.place,a.maps_url||''); });
   const bks=acts.length?await run(sb.from('bookings').select('activity_id').in('activity_id',acts.map(a=>a.id))):[];
   const bc={}; bks.forEach(b=>bc[b.activity_id]=(bc[b.activity_id]||0)+1);
   $('#main').innerHTML=`<div class="row" style="margin:0">${tabs}<button class="b red" id="newa" style="margin-left:auto">+ Nueva actividad</button></div>
   <div class="mut" style="margin-bottom:10px">Charlas, gymkana, talleres… todo son actividades: se diferencian por el nombre. Lo que crees aquí aparece automáticamente en el Programa.</div>
-  <div class="card hide" id="fc"><h2 id="ft">Nueva actividad</h2>
-    <form id="af"><input type="hidden" name="id">
-      <div class="grid">
-        <label>Tipo<select name="kind" required>${Object.entries(EDIT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
-        <label>Título<input name="title" required></label>
-        <label>Lugar<input name="place"></label>
-        <label>Enlace de Google Maps<input name="maps_url" type="url" placeholder="https://maps.app.goo.gl/…"></label>
-        <label>Inicio<input name="starts_at" type="datetime-local" required></label>
-        <label>Fin<input name="ends_at" type="datetime-local"></label>
-        <label>Aforo (vacío = sin límite)<input name="capacity" type="number" min="1"></label>
-        ${vis}
-      </div>
-      <label class="ta">Descripción<textarea name="description" rows="2"></textarea></label>
-      <div class="row" style="margin-top:12px"><button class="b red">Guardar</button><button type="button" class="b ghost" id="cl">Cancelar</button><button type="button" class="b ghost hide" id="dl">Borrar</button></div>
-    </form></div>
+  <div class="card hide afc" id="fc"><h2 id="ft" style="margin:0 0 14px">Nueva actividad</h2>
+    <div class="afw">
+    <form id="af"><input type="hidden" name="id"><input type="hidden" name="kind" value="actividad"><input type="hidden" name="starts_at"><input type="hidden" name="ends_at"><input type="hidden" name="visible" value="true"><input type="hidden" name="capacity">
+      <div><div class="afs">Tipo</div><div class="chs" id="afk"></div></div>
+      <label class="afl">Título<input name="title" required placeholder="Ej.: Taller de buenas prácticas en barrancos"></label>
+      <div><div class="afs">Día</div><div class="chs" id="afd">${DAYS.map(d=>`<button type="button" data-v="${d[0]}">${d[1]}</button>`).join('')}<button type="button" data-v="otro">Otro día</button></div><input type="date" id="afdo" class="hide" style="margin-top:8px;max-width:220px"></div>
+      <div class="afr"><label class="afl">Hora de inicio<input type="time" id="aft"></label>
+        <div><div class="afs">Duración</div><div class="chs" id="afu"></div><input type="time" id="afe" class="hide" style="margin-top:8px;max-width:160px" aria-label="Hora de fin"></div></div>
+      <div><div class="afs">Lugar</div><select id="afp"><option value="">Elige un lugar</option>${[...placeMap.keys()].map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('')}<option value="__otro">Otro lugar…</option></select>
+        <div id="afo" class="hide" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"><input name="place" placeholder="Nombre del lugar"><input name="maps_url" type="url" placeholder="Enlace de Google Maps (opcional)"></div></div>
+      <details id="mo"><summary>Más opciones <span class="mut">· aforo, visibilidad y descripción</span></summary>
+        <div style="display:flex;flex-direction:column;gap:14px;margin-top:12px">
+          <div class="afsw"><input type="checkbox" class="tg" id="afnl" checked><label for="afnl">Sin límite de aforo</label><input type="number" id="afcap" min="1" class="hide" placeholder="Plazas" style="max-width:110px"></div>
+          <div class="afsw"><input type="checkbox" class="tg" id="afv" checked><label for="afv">Visible para los participantes</label></div>
+          <label class="afl">Descripción<textarea name="description" rows="3"></textarea></label>
+        </div></details>
+      <div class="row" style="margin-top:4px"><button class="b red">Guardar</button><button type="button" class="b ghost" id="cl">Cancelar</button><button type="button" class="b ghost hide" id="dp">Duplicar</button><button type="button" class="b ghost hide" id="dl">Borrar</button></div>
+    </form>
+    <div class="afpv"><div class="afs">Así se verá en el calendario</div><div id="afprev"></div></div>
+    </div></div>
   <div id="alist">${acts.map(a=>`<div class="agi k-${a.kind}" data-ed="${a.id}"><div class="agt"><b>${a.starts_at?hm(a.starts_at):'—'}</b><small>${a.starts_at?fdt(a.starts_at).split(',')[0]:''}</small></div><div class="agb"><b>${esc(a.title)}</b><small>${SHORT[a.kind]}${a.place?' · '+esc(a.place):''} · ${bc[a.id]||0}${a.capacity?' / '+a.capacity:''} apuntados${a.visible?'':' · oculta'}</small></div></div>`).join('')||'<div class="card mut">Todavía no hay actividades. Crea la primera con "+ Nueva actividad".</div>'}</div>`;
   const f=$('#af'); let cur=null;
-  const open=a=>{ cur=a; $('#fc').classList.remove('hide'); f.kind.innerHTML=kindOpts(a); f.reset(); f.id.value=''; $('#dl').classList.toggle('hide',!a); $('#ft').textContent=a?'Editar actividad':'Nueva actividad'; if(a) fillForm(f,a); $('#fc').scrollIntoView({behavior:'smooth'}); };
-  f.kind.innerHTML=kindOpts(null);
+  const KINDS=a=>Object.entries(a&&a.kind==='charla'?{charla:'Charla (antigua)',actividad:'Actividad',acreditacion:'Check-in'}:{actividad:'Actividad',acreditacion:'Check-in'});
+  const DK=DAYS.map(d=>d[0]), DUR=[[30,'30 min'],[60,'1 h'],[90,'1 h 30'],[120,'2 h'],[180,'3 h'],['none','Sin hora de fin'],['custom','Otra…']];
+  $('#afu').innerHTML=DUR.map(([v,l])=>`<button type="button" data-v="${v}">${l}</button>`).join('');
+  const pickC=(box,v)=>box.querySelectorAll('button').forEach(b=>b.classList.toggle('on',String(b.dataset.v)===String(v)));
+  const getC=box=>{ const b=box.querySelector('button.on'); return b?b.dataset.v:''; };
+  const pd=n=>String(n).padStart(2,'0');
+  const loc=d=>`${d.getFullYear()}-${pd(d.getMonth()+1)}-${pd(d.getDate())}T${pd(d.getHours())}:${pd(d.getMinutes())}`;
+  const prev=()=>{ const k=f.kind.value, st=f.starts_at.value, dy=DAYS.find(d=>d[0]===st.slice(0,10));
+    const dtx=st?(dy?dy[1].split(' ')[0].slice(0,3).toLowerCase():st.slice(8,10)+'/'+st.slice(5,7)):'';
+    const pl=f.place.value.trim(), cp=f.capacity.value;
+    $('#afprev').innerHTML=`<div class="agi k-${k}"><div class="agt"><b>${st?st.slice(11,16):'--:--'}</b><small>${dtx}</small></div><div class="agb"><b>${esc(f.elements.title.value.trim())||'Título de la actividad'}</b><small>${SHORT[k]||'Actividad'}${pl?' · '+esc(pl):''} · 0${cp?' / '+cp:''} apuntados${f.visible.value==='true'?'':' · oculta'}</small></div></div>`; };
+  const apply=()=>{
+    const dv=getC($('#afd')); $('#afdo').classList.toggle('hide',dv!=='otro');
+    const day=dv==='otro'?$('#afdo').value:dv, time=$('#aft').value;
+    f.starts_at.value=(day&&time)?day+'T'+time:'';
+    const du=getC($('#afu')); $('#afe').classList.toggle('hide',du!=='custom');
+    let end='';
+    if(f.starts_at.value){
+      if(/^\d+$/.test(du)){ const d=new Date(f.starts_at.value); d.setMinutes(d.getMinutes()+(+du)); end=loc(d); }
+      else if(du==='custom'&&$('#afe').value){ const d=new Date(day+'T'+$('#afe').value); if(d<=new Date(f.starts_at.value)) d.setDate(d.getDate()+1); end=loc(d); }
+    }
+    f.ends_at.value=end;
+    f.kind.value=getC($('#afk'))||'actividad';
+    $('#afcap').classList.toggle('hide',$('#afnl').checked); f.capacity.value=$('#afnl').checked?'':$('#afcap').value;
+    f.visible.value=$('#afv').checked?'true':'false';
+    $('#afo').classList.toggle('hide',$('#afp').value!=='__otro');
+    prev();
+  };
+  const hydrate=a=>{
+    $('#afk').innerHTML=KINDS(a).map(([v,l])=>`<button type="button" data-v="${v}">${l}</button>`).join('');
+    pickC($('#afk'),f.kind.value||'actividad');
+    const st=f.starts_at.value, en=f.ends_at.value, dd=st.slice(0,10);
+    pickC($('#afd'),!st?'':DK.includes(dd)?dd:'otro'); $('#afdo').value=DK.includes(dd)?'':dd;
+    $('#aft').value=st.slice(11,16);
+    let du='60'; if(a){ if(!en) du='none'; else { const m=Math.round((new Date(en)-new Date(st))/60000); du=[30,60,90,120,180].includes(m)?String(m):'custom'; $('#afe').value=en.slice(11,16); } }
+    pickC($('#afu'),du);
+    const pl=f.place.value.trim(); $('#afp').value=!pl?'':(placeMap.has(pl)?pl:'__otro');
+    $('#afnl').checked=!f.capacity.value; $('#afcap').value=f.capacity.value;
+    $('#afv').checked=f.visible.value!=='false';
+    $('#mo').open=!!(f.capacity.value||f.visible.value==='false'||f.description.value);
+    apply();
+  };
+  const open=a=>{ cur=a; $('#fc').classList.remove('hide'); f.reset(); f.id.value=''; if(a) fillForm(f,a); hydrate(a); $('#dl').classList.toggle('hide',!a); $('#dp').classList.toggle('hide',!a); $('#ft').textContent=a?'Editar actividad':'Nueva actividad'; $('#fc').scrollIntoView({behavior:'smooth'}); };
+  ['#afk','#afd','#afu'].forEach(sl=>$(sl).onclick=e=>{ const b=e.target.closest('button[data-v]'); if(!b) return; pickC($(sl),b.dataset.v); apply(); });
+  ['#aft','#afdo','#afe','#afnl','#afcap','#afv'].forEach(sl=>{ $(sl).addEventListener('input',apply); $(sl).addEventListener('change',apply); });
+  f.elements.title.addEventListener('input',prev); f.elements.place.addEventListener('input',prev);
+  $('#afp').onchange=()=>{ const v=$('#afp').value; if(v==='__otro'){ if(placeMap.has(f.place.value)){ f.place.value=''; f.maps_url.value=''; } } else if(v===''){ f.place.value=''; f.maps_url.value=''; } else { f.place.value=v; f.maps_url.value=placeMap.get(v)||''; } apply(); if(v==='__otro') f.place.focus(); };
   $('#newa').onclick=()=>open(null);
   $('#cl').onclick=()=>$('#fc').classList.add('hide');
   $('#dl').onclick=async()=>{ if(await delAct(cur.id)) vAct(); };
-  f.onsubmit=async e=>{ e.preventDefault(); await saveAct(f); vAct(); };
+  $('#dp').onclick=()=>{ f.id.value=''; cur=null; f.elements.title.value=(f.elements.title.value+' (copia)').trim(); $('#dl').classList.add('hide'); $('#dp').classList.add('hide'); $('#ft').textContent='Nueva actividad (copia)'; prev(); f.elements.title.focus(); toast('Copia lista: cambia el día o la hora y guarda'); };
+  f.onsubmit=async e=>{ e.preventDefault(); apply(); if(!f.starts_at.value){ toast('Elige el día y la hora de inicio',true); return; } await saveAct(f); vAct(); };
   $('#alist').onclick=e=>{ const el=e.target.closest('[data-ed]'); if(el) open(acts.find(x=>x.id===el.dataset.ed)); };
   bindTabs();
   if(pendingEdit){ const id=pendingEdit; pendingEdit=null; open(id==='new'?null:acts.find(x=>x.id===id)||null); }
