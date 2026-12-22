@@ -587,7 +587,7 @@ async function vPart(){
     const list = rows.filter(r => (!kf||r.kind===kf) && (!s || (CI ? (s==='falta'?!r.checked_in_at:s==='bolsa'?!!r.bag_given:!!r.checked_in_at) : r.status===s)) && (!q || (r.full_name+' '+r.email+' '+(r.code?pad(r.code):'')).toLowerCase().includes(q)));
     $('#pt').innerHTML = (CI ? list.map(r=>`
       <tr class="rowf" data-rid="${r.id}"><td class="c-code" data-l="Código">${pad(r.code)}</td><td class="c-name">${who(r)}</td><td data-l="Tipo"><span class="tag">${PK[r.kind]}</span></td><td data-l="Camiseta">${r.shirt_cut&&r.shirt_size?(r.shirt_cut==='hombre'?'Hombre':'Mujer')+' · '+esc(r.shirt_size):'<span class="mut">—</span>'}</td>
-      <td class="c-act">${r.checked_in_at?`<span class="tag aceptado">✓ ${hm(r.checked_in_at)}</span>${r.bag_given?' <span class="mut">bolsa entregada</span>':''} <button class="b sm ghost" data-ci="undo" data-id="${r.id}">Deshacer</button>`:`<button class="b sm red" data-ci="do" data-id="${r.id}">Check-in</button>`}</td></tr>`)
+      <td class="c-act">${r.checked_in_at?`<span class="tag aceptado">✓ ${hm(r.checked_in_at)}</span>${r.bag_given?' <span class="mut">bolsa entregada</span>':''} <button class="b sm ghost" data-ci="undo" data-id="${r.id}">Deshacer</button>`:`<span class="tag pendiente">Pendiente</span>`}</td></tr>`)
     : list.map(r=>`
       <tr class="rowf" data-rid="${r.id}"><td class="c-code" data-l="Código">${r.code?pad(r.code):'—'}</td><td class="c-name">${who(r)}</td><td class="c-mail">${esc(r.email)}</td>
       <td data-l="Tipo"><span class="tag">${PK[r.kind]}</span></td>
