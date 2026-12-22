@@ -357,7 +357,7 @@ dialog#fd{border:0;border-radius:14px;padding:0;width:min(720px,94vw);max-height
 .qcw #dqr{position:absolute;right:6px;top:6px;height:40px;padding:0 14px;font-size:14px;font-weight:600}.qcr #dgo{height:52px;font-size:16px;padding:0 22px}
 @media(max-width:600px){.qcr #dgo{width:100%}}
 #avd{border:0;border-radius:14px;padding:20px;max-width:520px;width:calc(100% - 32px)}#avd::backdrop{background:rgba(0,0,0,.4)}
-.agi.k-cena,.agi.ro.k-cena{border-left-color:#e0a100;background:#ffe9a3}.agi.k-barranco,.agi.ro.k-barranco{border-left-color:#ea6a0a;background:#ffd3a8}.agi.inf,.agi.ro.inf{border-left-color:#1f9a47;background:#c4ebcd}
+.agi.k-cena,.agi.ro.k-cena{border-left-color:#e0a100;background:#fff}.agi.k-barranco,.agi.ro.k-barranco{border-left-color:#ea6a0a;background:#fff}.agi.inf,.agi.ro.inf{border-left-color:#1f9a47;background:#fff}
 .ev.k-cena,.ev.ro.k-cena{background:#ffe08a;border-color:#e0a100;color:#5a4200}.ev.k-barranco,.ev.ro.k-barranco{background:#ffc999;border-color:#ea6a0a;color:#6b3000}.ev.inf,.ev.ro.inf{background:#b9e6c3;border-color:#1f9a47;color:#14502a}
 </style>
 </head>
@@ -765,7 +765,7 @@ async function vProg(tabs,bindTabs){
     const blocks=out.map(({a,s,e,l,n})=>{
       const top=Math.max(0,(s-H0*60))*PX/60, h=Math.max(26,(e-s)*PX/60-2);
       const ro=!(a.kind in EDIT), cap=a.kind==='acreditacion'?(ck[a.id]?ck[a.id]+' llegadas':''):(a.signup===false?'':bk[a.id]?bk[a.id]+(a.capacity?'/'+a.capacity:'')+' apuntados':(a.capacity?'aforo '+a.capacity:''));
-      return `<div class="ev k-${a.kind}${ro?' ro':''}" data-id="${a.id}" data-ro="${ro?a.kind:''}" style="top:${top}px;height:${h}px;left:calc(${l*100/n}% + 2px);width:calc(${100/n}% - 4px)">
+      return `<div class="ev k-${a.kind}${ro?' ro':''}${a.signup===false?' inf':''}" data-id="${a.id}" data-ro="${ro?a.kind:''}" style="top:${top}px;height:${h}px;left:calc(${l*100/n}% + 2px);width:calc(${100/n}% - 4px)">
         <b>${hm(a.starts_at)}${a.ends_at&&dkey(a.ends_at)===d?'–'+hm(a.ends_at):''}</b> ${esc(a.title)}<small>${placeLink(a)}${cap?' · '+cap:''}</small></div>`;}).join('');
     return `<div class="dcol"><div class="dbody" style="height:${(H1-H0)*PX}px">${blocks}</div></div>`;
   };
