@@ -363,6 +363,18 @@ dialog#fd{border:0;border-radius:14px;padding:0;width:min(720px,94vw);max-height
 .stats.insc.main{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:8px}.stats.insc.main .stat{padding:10px 14px;font-size:13px}.stats.insc.main .stat b{font-size:28px;line-height:1.1}.stats.insc.main .stat.key{background:#fdf0f2;border-color:#f0c4cc}.stats.insc.main .stat.out{border-left-color:#c7c7cc;background:#fafafa}.stats.insc.main .stat.out b{color:#666}
 .chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px}.chips .chl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#888;margin-right:2px}.chips [data-kd],.chips [data-st]{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:#fafafa;font-size:13px;cursor:pointer}.chips b{font-size:15px}.chips .due{background:#fdf0f2;border-color:#f0c4cc;color:#8a1226}.chips .on{border-color:var(--red);box-shadow:0 0 0 2px rgba(170,19,46,.18)}
 @media(max-width:760px){.stats.insc.main{grid-template-columns:repeat(3,minmax(0,1fr))}.stats.insc.main .stat b{font-size:24px}}
+@media(max-width:820px){
+#pt tr:has(td.c-mail){display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;padding:9px 12px;margin-bottom:8px}
+#pt tr:has(td.c-mail) td.c-name{flex:1 1 70%;order:1;padding-right:46px;font-size:15px}
+#pt tr:has(td.c-mail) td.c-name input{height:30px;font-size:13px;margin-top:3px;padding:0 8px;max-width:60%}
+#pt tr:has(td.c-mail) td.c-code{top:9px;right:12px;font-size:13px}
+#pt tr:has(td.c-mail) td.c-mail{flex:1 1 100%;order:2;font-size:12px}
+#pt tr:has(td.c-mail) td[data-l]{order:3;white-space:nowrap;gap:4px}
+#pt tr:has(td.c-mail) td[data-l]::before{display:none}
+#pt tr:has(td.c-mail) td[data-l] div{display:inline;margin-left:4px}
+#pt tr:has(td.c-mail) td.c-act{order:4;flex:1 1 100%;flex-wrap:nowrap;gap:6px;padding-top:6px;margin-top:2px}
+#pt tr:has(td.c-mail) td.c-act .b{flex:1 1 0;min-height:36px;font-size:13px;padding:6px 4px;white-space:nowrap}
+}
 </style>
 </head>
 <body>
