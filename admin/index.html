@@ -567,6 +567,9 @@ async function vPart(){
       <input name="company" placeholder="Marca / empresa (colaborador)" style="flex:2;min-width:180px">
       <select name="shirt_cut"><option value="">Corte</option><option value="hombre">Hombre</option><option value="mujer">Mujer</option></select>
       <select name="shirt_size"><option value="">Talla camiseta</option>${SIZES.map(z=>`<option>${z}</option>`).join('')}</select>
+      <select name="menu"><option value="">Menú cena</option><option value="no_vegetariano">No vegetariano</option><option value="vegetariano">Vegetariano</option></select>
+      <label class="chk" style="display:flex;align-items:center;gap:6px;font-size:14px"><input type="checkbox" name="gluten_free"> Sin gluten</label>
+      <input name="allergies" placeholder="Alergias o intolerancias (opcional)" style="flex:2;min-width:200px">
       <input name="emergency_first_name" placeholder="Emergencia · nombre" style="flex:1;min-width:140px"><input name="emergency_last_name" placeholder="Emergencia · apellidos" style="flex:1;min-width:140px"><input name="emergency_phone" placeholder="Emergencia · móvil" style="flex:1;min-width:130px">
       <button class="b red">Añadir</button>
     </form>
@@ -633,7 +636,7 @@ async function vPart(){
   } else {
     $('#np').onsubmit = async e => {
       e.preventDefault(); const f=new FormData(e.target);
-      await run(sb.from('participants').insert({first_name:f.get('first_name').trim(),last_name:f.get('last_name').trim(),full_name:(f.get('first_name').trim()+' '+f.get('last_name').trim()).trim(),dni:nz(f.get('dni')),emergency_first_name:nz(f.get('emergency_first_name')),emergency_last_name:nz(f.get('emergency_last_name')),emergency_phone:nz(f.get('emergency_phone')),email:f.get('email').trim(),phone:f.get('phone').trim()||null,kind:f.get('kind'),shirt_size:f.get('shirt_size')||null,shirt_cut:f.get('shirt_cut')||null,company:(f.get('company')||'').trim()||null}));
+      await run(sb.from('participants').insert({first_name:f.get('first_name').trim(),last_name:f.get('last_name').trim(),full_name:(f.get('first_name').trim()+' '+f.get('last_name').trim()).trim(),dni:nz(f.get('dni')),emergency_first_name:nz(f.get('emergency_first_name')),emergency_last_name:nz(f.get('emergency_last_name')),emergency_phone:nz(f.get('emergency_phone')),email:f.get('email').trim(),phone:f.get('phone').trim()||null,kind:f.get('kind'),shirt_size:f.get('shirt_size')||null,shirt_cut:f.get('shirt_cut')||null,company:(f.get('company')||'').trim()||null,menu:f.get('menu')||null,gluten_free:f.get('gluten_free')==='on',allergies:nz(f.get('allergies'))}));
       toast('Participante añadido'); show(tab);
     };
   }
