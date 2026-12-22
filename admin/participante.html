@@ -262,14 +262,15 @@ input:focus-visible,button:focus-visible{outline:3px solid #e8a0ad;outline-offse
 .app .panel h3{margin:0 0 10px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
 .app .panel .k{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}.app .panel .v{font-weight:600;margin-top:2px}.app .panel .s{font-size:14px;color:var(--mut)}
 .app .tl{display:flex;gap:12px;padding:8px 0}.app .tl+.tl{border-top:1px solid var(--line)}.app .tl .dot{width:10px;height:10px;border-radius:50%;margin-top:6px;flex:none}
-.app .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.app .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}.phone:not(.desk) .app .duo{grid-template-columns:1fr;gap:10px}.app .duo .v{overflow-wrap:anywhere}
 .app .quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
 .app .quick button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;border:1px solid var(--line);border-radius:14px;background:#fff;font:600 14px inherit;color:#111;cursor:pointer}
 .app .quick svg{width:26px;height:26px;color:var(--red)}
 .app .seg{display:flex;margin-top:6px;border:1px solid #ccc;border-radius:10px;overflow:hidden}
 .app .seg button{flex:1;padding:9px 4px;background:#fff;border:0;border-right:1px solid #ccc;font:600 14px inherit;color:#111;cursor:pointer}.app .seg button:last-child{border:0}
 .app .seg button.on{background:#111;color:#fff}
-.phone:not(.desk) .app .sfoot{display:none}
+.phone:not(.desk) .app .sfoot #exit,.phone:not(.desk) .app .sfoot .lng{display:none}
+.app #tabbar svg{color:#AA132E}.app #tabbar button.on svg{color:#e5473b}
 .phone:not(.desk) .app .hero{padding:14px 16px}
 </style>
 <style>body.lock .steps,body.lock .phone{display:none}#gate{max-width:420px;margin:18vh auto 0;text-align:center;color:var(--mut)}</style>
@@ -291,7 +292,7 @@ input:focus-visible,button:focus-visible{outline:3px solid #e8a0ad;outline-offse
 <script>
 var V=document.getElementById('v'),OUT=document.getElementById('out'),EM='patri@correo.com';
 function qr(t){var q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true});}
-var TAB='Inicio',PROF={cut:'hombre',size:'M',menu:'no_vegetariano',gf:false,all:'',cons:false,phone:''};
+var TAB='Inicio',PROF={cut:'mujer',size:'M',menu:'vegetariano',gf:true,all:'Frutos secos y marisco',cons:false,phone:'600111222'};
 var CUT={hombre:'Hombre',mujer:'Mujer'};
 var IC={"Inicio": "<path d=\"M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z\"/>", "Programa": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>", "Barrancos": "<path d=\"M3 20l6-11 4 6 3-4 5 9z\"/>", "Mapa": "<path d=\"M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.5\"/>"};
 function nav(){return '<aside class="side"><div class="si"><img src="/logo-dark.svg" alt="Pirineos Canyon" class="slogo"><div class="hl">Área del participante</div><nav>'+TABS.map(function(t){return '<button data-t="'+t+'"'+(t===TAB?' class="on"':'')+'>'+t+'</button>'}).join('')+'</nav><div class="sfoot"><span class="who">Patri Pasaban</span><button class="b ghost sm" id="exit" title="Salir" aria-label="Salir">Salir</button></div></div></aside>'}
@@ -330,9 +331,8 @@ function homeBody(){savePase();var L=(window.pcLang&&window.pcLang.get())||'es',
  return avisoBar()+'<div class="hero"><div class="hi"><div class="k">Pirineos Canyon 2027</div><h1>Hola, Patri</h1><p>11–13 de junio · Boltaña</p></div><div class="cd"><b>'+dd+'</b><span>días</span></div></div>'
  +'<div class="hg"><div class="pass"><div class="lab">Tu código</div><div class="num">012</div><div class="nm">Patri Pasaban</div><div class="qr">'+qr('012')+'</div><a href="/admin/pase.html" class="btn sm ghost" style="display:inline-block;margin-top:10px;text-decoration:none">Ver mi pase sin conexión</a></div>'
  +'<div><div class="panel"><h3>Tu fin de semana</h3>'+tl('#e5473b','Check-in','Viernes 11 · 17:00–22:00','Palacio de Congresos de Boltaña')+tl('#F28C1B','Cena','Sábado 12 · 21:30','Pabellón de Boltaña')+'</div>'
- +'<div class="quick"><button data-t="Programa">'+ic(IC.Programa)+'Programa</button><button data-t="Barrancos">'+ic(IC.Barrancos)+'Barrancos</button><button data-t="Mapa">'+ic(IC.Mapa)+'Mapa</button></div>'
- +'<div class="panel"><h3>Tus datos</h3><div class="duo"><div><div class="k">Camiseta</div><div class="v">'+(CUT[PROF.cut]||'')+' · talla '+PROF.size+'</div></div><div><div class="k">Menú de la cena</div><div class="v">'+(PROF.menu==='vegetariano'?'Vegetariano':'No vegetariano')+(PROF.gf?' · sin gluten':'')+'</div></div></div>'+(PROF.all?'<div class="s" style="margin-top:8px">Alergias: '+esc(PROF.all)+'</div>':'')+'</div>'
- +'<div class="panel"><h3>Ajustes</h3><div class="k">Idioma</div><div class="seg" role="group" aria-label="Idioma">'+lg+'</div><p class="fine" style="margin:8px 0 12px">Se guarda para tu usuario y se usará siempre que entres.</p><button class="btn ghost sm" id="exit2" type="button">Cerrar sesión</button></div></div></div>'}
+ +'<div class="panel"><h3>Tus datos</h3><div class="duo">'+[['Camiseta',(CUT[PROF.cut]||'')+' · talla '+PROF.size],['Menú de la cena',(PROF.menu==='vegetariano'?'Vegetariano':'No vegetariano')+(PROF.gf?' · sin gluten':'')],['Alergias',PROF.all||'—'],['DNI / NIE','12345678Z'],['Móvil',PROF.phone||'—'],['Correo','patri.pasaban@ejemplo.com'],['Contacto de emergencia','Luis Pasaban · 600999888']].map(function(x){return '<div><div class="k">'+x[0]+'</div><div class="v">'+esc(x[1])+'</div></div>'}).join('')+'</div></div>'
+ +'<div class="panel"><h3>Ajustes</h3><div class="k">Idioma</div><div class="seg" role="group" aria-label="Idioma">'+lg+'</div><div style="height:12px"></div><button class="btn ghost sm" id="exit2" type="button">Cerrar sesión</button></div></div></div>'}
 var PH=document.querySelector('.phone');
 
 var TZ='Europe/Madrid',KIND={acreditacion:'Check-in',charla:'Charla',actividad:'Actividad',cena:'Cena',barranco:'Barranco'};
