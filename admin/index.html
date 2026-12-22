@@ -315,6 +315,7 @@ dialog#fd{border:0;border-radius:14px;padding:0;width:min(720px,94vw);max-height
 .fa{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}a.fl{color:inherit;font-weight:600;text-decoration:underline;text-decoration-color:#bbb;text-underline-offset:3px}
 @media(max-width:600px){.fg{grid-template-columns:1fr}#ff{padding:14px}dialog#fd{width:96vw}}
 .rowf{cursor:pointer}.rowf:hover td{background:#faf6f7}.stats.insc .stat[data-st],.stats.insc .stat[data-kd]{cursor:pointer;transition:border-color .15s,box-shadow .15s}.stats.insc .stat[data-st]:hover,.stats.insc .stat[data-kd]:hover{border-color:#bbb}.stats.insc .stat.on{border-color:var(--red);box-shadow:0 0 0 2px rgba(170,19,46,.18)}
+.stats.insc{grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}.stats.insc .stat{padding:5px 10px;font-size:12px;line-height:1.2}.stats.insc .stat b{font-size:17px;margin-bottom:1px}
 </style>
 </head>
 <body>
@@ -532,6 +533,7 @@ async function vPart(){
   </div>` : `
   <h2 style="margin:0 0 4px">Inscripciones</h2>
   <div class="mut" style="margin-bottom:10px">Solicitudes recibidas y su paso hasta quedar aceptadas.</div>
+  <div class="aforo"><span><b>Aforo del evento</b> <span class="mut">· ${PLAZAS} plazas, cifra provisional</span></span><div class="bar"><i style="width:${Math.min(100,100*c('aceptado')/PLAZAS)}%"></i></div><span><b>${Math.max(0,PLAZAS-c('aceptado'))}</b> libres <span class="mut">· ${c('aceptado')} de ${PLAZAS} ocupadas (${Math.round(100*c('aceptado')/PLAZAS)}%)</span></span></div>
   <div class="stats insc">
     <div class="stat" data-st="" title="Ver estas personas"><b>${all.length}</b>Solicitudes</div>
     <div class="stat" data-st="pendiente" title="Ver estas personas"><b>${c('pendiente')}</b>Pendientes de pago</div>
@@ -541,8 +543,16 @@ async function vPart(){
     <div class="stat soft" data-kd="colaborador" title="Ver estas personas"><b>${all.filter(r=>r.kind==='colaborador').length}</b>Colaboradores</div>
     <div class="stat soft" data-kd="invitado" title="Ver estas personas"><b>${all.filter(r=>r.kind==='invitado').length}</b>Invitados</div>
   </div>
-  <div class="aforo"><span><b>Aforo del evento</b> <span class="mut">· ${PLAZAS} plazas, cifra provisional</span></span><div class="bar"><i style="width:${Math.min(100,100*c('aceptado')/PLAZAS)}%"></i></div><span><b>${Math.max(0,PLAZAS-c('aceptado'))}</b> libres <span class="mut">· ${c('aceptado')} de ${PLAZAS} ocupadas (${Math.round(100*c('aceptado')/PLAZAS)}%)</span></span></div>
 
+  <div class="card">
+    <div class="row sticky-s">
+      <input id="q" placeholder="Buscar nombre, correo o código" style="flex:1;min-width:200px">
+      <select id="sf"><option value="">Todos los estados</option><option>pendiente</option><option>pagado</option><option>aceptado</option><option>rechazado</option></select>
+      <select id="kf"><option value="">Todos los tipos</option><option value="participante">Participantes</option><option value="colaborador">Colaboradores</option><option value="invitado">Invitados</option></select>
+      <button class="b ghost" id="exp">Exportar CSV</button>
+    </div>
+    <div class="scroll"><table class="rt"><thead><tr><th>Código</th><th>Nombre</th><th>Correo</th><th>Tipo</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="pt"></tbody></table></div>
+  </div>
   <details class="card addman"><summary><span class="plus"><svg viewBox="0 0 12 12" width="12" height="12"><path d="M6 1v10M1 6h10" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span> Añadir persona a mano <span class="mut">· invitaciones, colaboradores o plazas extra</span></summary>
     <form id="np" class="row" style="margin-top:12px">
       <input name="first_name" required placeholder="Nombre" style="flex:1;min-width:140px"><input name="last_name" required placeholder="Apellidos" style="flex:2;min-width:180px"><input name="dni" placeholder="DNI / NIE" style="flex:1;min-width:110px">
@@ -557,15 +567,6 @@ async function vPart(){
     </form>
     <div class="mut">Es una vía excepcional. Colaboradores e invitados se aceptan sin pago; los participantes añadidos a mano siguen el circuito normal (pendiente → pagado → aceptado).</div>
   </details>
-  <div class="card">
-    <div class="row sticky-s">
-      <input id="q" placeholder="Buscar nombre, correo o código" style="flex:1;min-width:200px">
-      <select id="sf"><option value="">Todos los estados</option><option>pendiente</option><option>pagado</option><option>aceptado</option><option>rechazado</option></select>
-      <select id="kf"><option value="">Todos los tipos</option><option value="participante">Participantes</option><option value="colaborador">Colaboradores</option><option value="invitado">Invitados</option></select>
-      <button class="b ghost" id="exp">Exportar CSV</button>
-    </div>
-    <div class="scroll"><table class="rt"><thead><tr><th>Código</th><th>Nombre</th><th>Correo</th><th>Tipo</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="pt"></tbody></table></div>
-  </div>
   ${(()=>{ const ac=all.filter(r=>r.status==='aceptado'), n=(c,z)=>ac.filter(r=>r.shirt_cut===c&&r.shirt_size===z).length, sin=ac.filter(r=>!r.shirt_cut||!r.shirt_size).length, cell=v=>v?`<b>${v}</b>`:'<span class="mut">·</span>';
     return `<details class="card shirts manual"><summary>Camisetas por talla <span class="mut">· ${ac.length} aceptados</span></summary><div style="margin-top:10px">
     <table class="st"><thead><tr><th>Talla</th><th>Hombre</th><th>Mujer</th><th>Total</th></tr></thead><tbody>
@@ -581,7 +582,7 @@ async function vPart(){
       <td class="c-act">${r.checked_in_at?`<span class="tag aceptado">✓ ${hm(r.checked_in_at)}</span>${r.bag_given?' <span class="mut">bolsa entregada</span>':''} <button class="b sm ghost" data-ci="undo" data-id="${r.id}">Deshacer</button>`:`<button class="b sm red" data-ci="do" data-id="${r.id}">Check-in</button>`}</td></tr>`)
     : list.map(r=>`
       <tr class="rowf" data-rid="${r.id}"><td class="c-code" data-l="Código">${r.code?pad(r.code):'—'}</td><td class="c-name">${who(r)}</td><td class="c-mail">${esc(r.email)}</td>
-      <td data-l="Tipo"><select class="kind" data-kid="${r.id}">${Object.entries(PK).map(([k,v])=>`<option value="${k}" ${k===r.kind?'selected':''}>${v}</option>`).join('')}</select></td>
+      <td data-l="Tipo"><span class="tag">${PK[r.kind]}</span></td>
       <td data-l="Estado"><span class="tag ${r.status}">${r.status}</span></td>
       <td class="c-act">
         ${r.kind==='participante'&&r.status==='pendiente'?`<button class="b sm" data-a="pagado" data-id="${r.id}">Marcar pagado</button>`:''}
