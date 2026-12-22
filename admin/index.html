@@ -339,6 +339,13 @@ dialog#fd{border:0;border-radius:14px;padding:0;width:min(720px,94vw);max-height
 .afc .tg:checked{background:var(--red)}.afc .tg:checked::after{left:21px}
 .afc .afpv{background:#f7f7f9;border-radius:12px;padding:14px;position:sticky;top:12px}
 .afc .afpv .agi{cursor:default;margin:0}
+.afc #af{gap:12px}.afc .afs{margin-bottom:4px}
+.afc .chs{gap:6px}.afc .chs button{padding:5px 12px;min-height:32px;font-size:14px}
+.afc input:not([type=checkbox]):not([type=hidden]),.afc select,.afc textarea{padding:8px 10px;font-size:15px;border-radius:8px}
+.afc .afr{grid-template-columns:minmax(0,1fr) 140px;gap:12px}
+.afc .afw{grid-template-columns:minmax(0,1fr) 270px;gap:22px}
+.afc .afpv{padding:12px}
+.afc .tg{width:38px;height:22px}.afc .tg::after{width:16px;height:16px}.afc .tg:checked::after{left:19px}
 </style>
 </head>
 <body>
@@ -786,19 +793,19 @@ async function vAct(){
   const bc={}; bks.forEach(b=>bc[b.activity_id]=(bc[b.activity_id]||0)+1);
   $('#main').innerHTML=`<div class="row" style="margin:0">${tabs}<button class="b red" id="newa" style="margin-left:auto">+ Nueva actividad</button></div>
   <div class="mut" style="margin-bottom:10px">Charlas, gymkana, talleres… todo son actividades: se diferencian por el nombre. Lo que crees aquí aparece automáticamente en el Programa.</div>
-  <div class="card hide afc" id="fc"><h2 id="ft" style="margin:0 0 14px">Nueva actividad</h2>
+  <div class="card hide afc" id="fc"><h2 id="ft" style="margin:0 0 10px">Nueva actividad</h2>
     <div class="afw">
     <form id="af"><input type="hidden" name="id"><input type="hidden" name="kind" value="actividad"><input type="hidden" name="starts_at"><input type="hidden" name="ends_at"><input type="hidden" name="visible" value="true"><input type="hidden" name="capacity">
-      <div><div class="afs">Tipo</div><div class="chs" id="afk"></div></div>
       <label class="afl">Título<input name="title" required placeholder="Ej.: Taller de buenas prácticas en barrancos"></label>
-      <div><div class="afs">Día</div><div class="chs" id="afd">${DAYS.map(d=>`<button type="button" data-v="${d[0]}">${d[1]}</button>`).join('')}<button type="button" data-v="otro">Otro día</button></div><input type="date" id="afdo" class="hide" style="margin-top:8px;max-width:220px"></div>
-      <div class="afr"><label class="afl">Hora de inicio<input type="time" id="aft"></label>
-        <div><div class="afs">Duración</div><div class="chs" id="afu"></div><input type="time" id="afe" class="hide" style="margin-top:8px;max-width:160px" aria-label="Hora de fin"></div></div>
+      <div class="afr"><div><div class="afs">Día</div><div class="chs" id="afd">${DAYS.map(d=>`<button type="button" data-v="${d[0]}">${d[1]}</button>`).join('')}<button type="button" data-v="otro">Otro día</button></div><input type="date" id="afdo" class="hide" style="margin-top:8px;max-width:200px"></div>
+        <label class="afl">Hora de inicio<input type="time" id="aft"></label></div>
+      <div><div class="afs">Duración</div><div class="chs" id="afu"></div><input type="time" id="afe" class="hide" style="margin-top:8px;max-width:140px" aria-label="Hora de fin"></div>
       <div><div class="afs">Lugar</div><select id="afp"><option value="">Elige un lugar</option>${[...placeMap.keys()].map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('')}<option value="__otro">Otro lugar…</option></select>
         <div id="afo" class="hide" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"><input name="place" placeholder="Nombre del lugar"><input name="maps_url" type="url" placeholder="Enlace de Google Maps (opcional)"></div></div>
       <details id="mo"><summary>Más opciones <span class="mut">· aforo, visibilidad y descripción</span></summary>
         <div style="display:flex;flex-direction:column;gap:14px;margin-top:12px">
           <div class="afsw"><input type="checkbox" class="tg" id="afnl" checked><label for="afnl">Sin límite de aforo</label><input type="number" id="afcap" min="1" class="hide" placeholder="Plazas" style="max-width:110px"></div>
+          <div class="afsw"><input type="checkbox" class="tg" id="afck"><label for="afck">Es el punto de check-in (acreditación)</label></div>
           <div class="afsw"><input type="checkbox" class="tg" id="afv" checked><label for="afv">Visible para los participantes</label></div>
           <label class="afl">Descripción<textarea name="description" rows="3"></textarea></label>
         </div></details>
@@ -830,15 +837,14 @@ async function vAct(){
       else if(du==='custom'&&$('#afe').value){ const d=new Date(day+'T'+$('#afe').value); if(d<=new Date(f.starts_at.value)) d.setDate(d.getDate()+1); end=loc(d); }
     }
     f.ends_at.value=end;
-    f.kind.value=getC($('#afk'))||'actividad';
+    f.kind.value=$('#afck').checked?'acreditacion':(f.kind.value==='charla'?'charla':'actividad');
     $('#afcap').classList.toggle('hide',$('#afnl').checked); f.capacity.value=$('#afnl').checked?'':$('#afcap').value;
     f.visible.value=$('#afv').checked?'true':'false';
     $('#afo').classList.toggle('hide',$('#afp').value!=='__otro');
     prev();
   };
   const hydrate=a=>{
-    $('#afk').innerHTML=KINDS(a).map(([v,l])=>`<button type="button" data-v="${v}">${l}</button>`).join('');
-    pickC($('#afk'),f.kind.value||'actividad');
+    $('#afck').checked=f.kind.value==='acreditacion';
     const st=f.starts_at.value, en=f.ends_at.value, dd=st.slice(0,10);
     pickC($('#afd'),!st?'':DK.includes(dd)?dd:'otro'); $('#afdo').value=DK.includes(dd)?'':dd;
     $('#aft').value=st.slice(11,16);
@@ -847,12 +853,12 @@ async function vAct(){
     const pl=f.place.value.trim(); $('#afp').value=!pl?'':(placeMap.has(pl)?pl:'__otro');
     $('#afnl').checked=!f.capacity.value; $('#afcap').value=f.capacity.value;
     $('#afv').checked=f.visible.value!=='false';
-    $('#mo').open=!!(f.capacity.value||f.visible.value==='false'||f.description.value);
+    $('#mo').open=!!(f.capacity.value||f.visible.value==='false'||f.description.value||f.kind.value==='acreditacion');
     apply();
   };
-  const open=a=>{ cur=a; $('#fc').classList.remove('hide'); f.reset(); f.id.value=''; if(a) fillForm(f,a); hydrate(a); $('#dl').classList.toggle('hide',!a); $('#dp').classList.toggle('hide',!a); $('#ft').textContent=a?'Editar actividad':'Nueva actividad'; $('#fc').scrollIntoView({behavior:'smooth'}); };
-  ['#afk','#afd','#afu'].forEach(sl=>$(sl).onclick=e=>{ const b=e.target.closest('button[data-v]'); if(!b) return; pickC($(sl),b.dataset.v); apply(); });
-  ['#aft','#afdo','#afe','#afnl','#afcap','#afv'].forEach(sl=>{ $(sl).addEventListener('input',apply); $(sl).addEventListener('change',apply); });
+  const open=a=>{ cur=a; $('#fc').classList.remove('hide'); f.reset(); f.id.value=''; if(a) fillForm(f,a); hydrate(a); $('#dl').classList.toggle('hide',!a); $('#dp').classList.toggle('hide',!a); $('#ft').textContent=a?(a.kind==='acreditacion'?'Editar check-in':'Editar actividad'):'Nueva actividad'; $('#fc').scrollIntoView({behavior:'smooth'}); };
+  ['#afd','#afu'].forEach(sl=>$(sl).onclick=e=>{ const b=e.target.closest('button[data-v]'); if(!b) return; pickC($(sl),b.dataset.v); apply(); });
+  ['#aft','#afdo','#afe','#afnl','#afcap','#afv','#afck'].forEach(sl=>{ $(sl).addEventListener('input',apply); $(sl).addEventListener('change',apply); });
   f.elements.title.addEventListener('input',prev); f.elements.place.addEventListener('input',prev);
   $('#afp').onchange=()=>{ const v=$('#afp').value; if(v==='__otro'){ if(placeMap.has(f.place.value)){ f.place.value=''; f.maps_url.value=''; } } else if(v===''){ f.place.value=''; f.maps_url.value=''; } else { f.place.value=v; f.maps_url.value=placeMap.get(v)||''; } apply(); if(v==='__otro') f.place.focus(); };
   $('#newa').onclick=()=>open(null);
