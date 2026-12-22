@@ -317,6 +317,9 @@ dialog#fd{border:0;border-radius:14px;padding:0;width:min(720px,94vw);max-height
 .rowf{cursor:pointer}.rowf:hover td{background:#faf6f7}.stats.insc .stat[data-st],.stats.insc .stat[data-kd]{cursor:pointer;transition:border-color .15s,box-shadow .15s}.stats.insc .stat[data-st]:hover,.stats.insc .stat[data-kd]:hover{border-color:#bbb}.stats.insc .stat.on{border-color:var(--red);box-shadow:0 0 0 2px rgba(170,19,46,.18)}
 .stats.insc{grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}.stats.insc .stat{padding:5px 10px;font-size:12px;line-height:1.2}.stats.insc .stat b{font-size:17px;margin-bottom:1px}
 .xbtn{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:15px;line-height:1;cursor:pointer;color:#444}.xbtn:hover{background:#f3f3f5;color:#000}
+.stats.ci.insc .stat{border-left:4px solid #2b7ea6}.stats.ci.insc .stat.bag{border-left:4px solid #d98a00}
+#ff .fg input:disabled,#ff .fg select:disabled{background:#f6f6f7;color:#222;opacity:1;-webkit-text-fill-color:#222;border-color:#e4e4e7}
+.fa [hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -490,9 +493,13 @@ function openFicha(r){
       ${fld('allergies','Alergias o intolerancias',r.allergies)}</div>
     <div class="fs em">Contacto de emergencia</div>
     <div class="fg em">${fld('emergency_first_name','Nombre',r.emergency_first_name)}${fld('emergency_last_name','Apellidos',r.emergency_last_name)}${fld('emergency_phone','Móvil',r.emergency_phone,'tel')}</div>
-    <div class="fa"><button class="b red" type="submit">Guardar cambios</button></div>
+    <div class="fa"><button class="b ghost" type="button" id="fedit">Editar ficha</button><button class="b ghost" type="button" id="fcan" hidden>Cancelar</button><button class="b red" type="submit" id="fsave" hidden>Guardar cambios</button></div>
   </form>`;
   d.querySelector('[data-x]').onclick=()=>d.close();
+  const fl=()=>d.querySelectorAll('#ff .fg input,#ff .fg select'), setEd=on=>{ fl().forEach(x=>{ x.disabled=!on||x.name==='email_ro'; }); d.querySelector('#fedit').hidden=on; d.querySelector('#fcan').hidden=!on; d.querySelector('#fsave').hidden=!on; };
+  setEd(false);
+  d.querySelector('#fedit').onclick=()=>setEd(true);
+  d.querySelector('#fcan').onclick=()=>openFicha(r);
   d.querySelectorAll('[data-sa]').forEach(b=>b.onclick=async()=>{ b.disabled=true; try{ await run(sb.rpc('admin_set_status',{p_id:r.id,p_status:b.dataset.sa})); toast('Estado actualizado'); d.close(); show(tab); }catch{ b.disabled=false; } });
   d.querySelector('#ff').onsubmit=async e=>{ e.preventDefault(); const f=new FormData(e.target), g=k=>(f.get(k)||'').toString().trim();
     const upd={first_name:g('first_name'),last_name:g('last_name'),full_name:(g('first_name')+' '+g('last_name')).trim(),dni:nz(g('dni')),phone:nz(g('phone')),shirt_cut:nz(g('shirt_cut')),shirt_size:nz(g('shirt_size')),menu:nz(g('menu')),gluten_free:f.get('gluten_free')==='on',allergies:nz(g('allergies')),emergency_first_name:nz(g('emergency_first_name')),emergency_last_name:nz(g('emergency_last_name')),emergency_phone:nz(g('emergency_phone'))};
@@ -510,7 +517,7 @@ async function vPart(){
   $('#main').innerHTML = CI ? `
   <h2 style="margin:0 0 4px">Check-in</h2>
   <div class="mut" style="margin-bottom:10px">En el evento: confirmar asistencia y entregar la bolsa de bienvenida.</div>
-  <div class="stats ci">
+  <div class="stats ci insc">
     <div class="stat"><b>${rows.length}</b>Esperados</div>
     <div class="stat"><b>${done}</b>Han llegado</div>
     <div class="stat"><b>${rows.length-done}</b>Faltan por llegar</div>
