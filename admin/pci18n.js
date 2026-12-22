@@ -8,6 +8,12 @@ try{var s=localStorage.getItem('pcLang');if(LANGS.indexOf(s)>=0)LANG=s;else{var 
 
 /* exactos: [es, en, pt] */
 var D=[
+['Guía de tallas','Size guide','Guia de tamanhos'],
+['Medidas en centímetros, con la camiseta extendida sobre una superficie plana. Son orientativas (puede haber 1–2 cm de diferencia). Si dudas entre dos tallas, elige la mayor.','Measurements in centimetres, with the T-shirt laid flat. They are approximate (1–2 cm difference is possible). If you are between two sizes, choose the larger one.','Medidas em centímetros, com a t-shirt esticada numa superfície plana. São aproximadas (pode haver 1–2 cm de diferença). Se estiveres entre dois tamanhos, escolhe o maior.'],
+['A · Ancho','A · Width','A · Largura'],
+['B · Largo','B · Length','B · Comprimento'],
+['de axila a axila, por debajo de las mangas.','from armpit to armpit, below the sleeves.','de axila a axila, por baixo das mangas.'],
+['desde lo más alto del hombro hasta el bajo.','from the top of the shoulder to the hem.','desde o ponto mais alto do ombro até à bainha.'],
 ['Salir','Log out','Sair'],
 ['Inscripción','Registration','Inscrição'],
 ['Pirineos Canyon 2027 · 11–13 de junio · Boltaña. Rellena tus datos para reservar tu plaza. Cuando la organización confirme tu pago te enviaremos un correo para entrar a tu área privada.','Pirineos Canyon 2027 · 11–13 June · Boltaña. Fill in your details to book your place. Once the organisation confirms your payment we will email you access to your private area.','Pirineos Canyon 2027 · 11–13 de junho · Boltaña. Preenche os teus dados para reservares o teu lugar. Quando a organização confirmar o teu pagamento, enviaremos um e-mail para acederes à tua área privada.'],
