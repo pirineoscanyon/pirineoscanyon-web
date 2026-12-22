@@ -66,7 +66,7 @@ body{font-family:Barlow,system-ui,sans-serif;color:var(--paper);background:var(-
 .calmenu a:hover,.calmenu a:focus-visible{background:var(--red);outline:none}
 
 .wrap{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:clamp(20px,4vw,48px) 20px 40px}
-.phone{display:block}
+.phone{display:block;background:rgba(14,14,16,.84);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,4vw,36px)}
 .phone>header{display:flex;align-items:center;gap:12px;margin-bottom:26px}
 .phone>header img{width:min(52%,240px);height:auto;display:block}
 h1{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;font-size:clamp(2.6rem,8vw,4.2rem);line-height:1;margin-bottom:12px}
@@ -76,21 +76,21 @@ form{display:flex;flex-direction:column;gap:14px}
 .ect{display:block;margin:22px 0 -4px;font-family:'Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;font-size:1rem}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 label{display:block;font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:.95rem;color:#fff;margin-bottom:6px}
-input,select{width:100%;font:inherit;color:var(--paper);background:rgba(17,17,17,.65);border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-size:1rem}
+input,select{width:100%;font:inherit;color:var(--paper);background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:13px 14px;font-size:1rem}
 select option{color:#111}
 input::placeholder{color:#6d737c}
 input:focus,select:focus{outline:none;border-color:#fff;box-shadow:0 0 0 3px rgba(170,19,46,.7)}
 .chk{display:flex;gap:10px;align-items:center;font-family:Barlow,sans-serif;letter-spacing:0;text-transform:none;font-weight:400;font-size:1rem;margin:0}
 .chk input{width:auto}
-.price{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(17,17,17,.55);padding:16px 18px;margin-top:6px}
+.price{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(0,0,0,.3);padding:16px 18px;margin-top:6px}
 .price .k{font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
 .price .v{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:2.2rem}
 .fine{color:var(--mute);font-size:.9rem;margin:2px 0 0}
 .send{align-self:flex-start;margin-top:8px;background:var(--red);color:#fff;border-color:var(--red);cursor:pointer}
 .send:hover,.send:focus-visible{background:#fff;color:var(--red);border-color:#fff}
-.done{border:1px solid var(--line);background:rgba(17,17,17,.6);padding:24px}
+.done{padding:4px 0}
 .lng{margin-left:auto}[hidden]{display:none!important}
-@media(max-width:560px){.two{grid-template-columns:1fr}}
+@media(max-width:560px){.two{grid-template-columns:1fr}.wrap{padding:12px 10px 28px}.phone{border-radius:16px}}
 body.lock>*:not(#gate):not(script):not(style){display:none!important}#gate{margin:18vh auto 0;max-width:420px;text-align:center;color:#9AA0A9;position:relative;z-index:1}.tagv{position:relative;z-index:2;background:#AA132E;color:#fff;text-align:center;font-size:.8rem;padding:6px 10px}</style></head>
 <body class="lock"><div id="gate">Comprobando acceso…</div>
 <canvas id="bg" aria-hidden="true"></canvas>
