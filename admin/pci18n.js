@@ -25,6 +25,8 @@ var D=[
 ['No vegetariano','Non-vegetarian','Não vegetariano'],['Vegetariano','Vegetarian','Vegetariano'],
 ['Selecciona una opción','Select an option','Seleciona uma opção'],
 ['Opcional · Ej.: frutos secos','Optional · E.g. nuts','Opcional · Ex.: frutos secos'],
+['Indica a una persona que podamos avisar en caso de emergencia durante el evento.','Give us a person we can contact in an emergency during the event.','Indica uma pessoa que possamos contactar em caso de emergência durante o evento.'],
+['La talla y el menú no se podrán cambiar después de inscribirte.','Size and menu cannot be changed after you register.','O tamanho e o menu não podem ser alterados depois da inscrição.'],
 ['Alergias o intolerancias','Allergies or intolerances','Alergias ou intolerâncias'],
 ['Ej.: frutos secos (o «ninguna»)','E.g. nuts (or “none”)','Ex.: frutos secos (ou «nenhuma»)'],
 ['Alergias o intolerancias (opcional)','Allergies or intolerances (optional)','Alergias ou intolerâncias (opcional)'],
