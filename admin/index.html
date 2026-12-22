@@ -576,6 +576,7 @@ const due=r=>!isFree(r)&&Number(r.amount)>0&&!isPaid(r)&&r.status!=='rechazado';
 let ciNote='';
 const isFreeK=k=>k==='ponente'||k==='invitado';
 const nz = v => { v=(v==null?'':String(v)).trim(); return v||null; };
+const CLUBL={ninguno:'Ninguno',cas:'Club CAS',nabain:'Club Nabaín'};const isSocio=x=>x==='cas'||x==='nabain';
 function openFicha(r){
   let d=document.getElementById('fd'); if(!d){ d=document.createElement('dialog'); d.id='fd'; document.body.append(d); d.addEventListener('click',e=>{ if(e.target===d) d.close(); }); }
   const sp=(r.full_name||'').trim(), fn=r.first_name!=null?r.first_name:(sp.split(' ')[0]||''), ln=r.last_name!=null?r.last_name:sp.split(' ').slice(1).join(' ');
@@ -585,7 +586,7 @@ function openFicha(r){
   d.innerHTML=`<form method="dialog" id="ff">
     <div class="fh"><div><h2 style="margin:0">${v(r.full_name)}</h2><div class="mut">${r.code?'Código '+pad(r.code)+' · ':''}${PK[r.kind]||''} · <span class="tag ${st}">${st}</span> · Inscrito el ${new Date(r.created_at).toLocaleDateString('es-ES')}${r.checked_in_at?' · Check-in '+hm(r.checked_in_at):''}</div></div><button type="button" class="xbtn" data-x aria-label="Cerrar" title="Cerrar">✕</button></div>
     <div class="fs">Datos personales</div>
-    <div class="fg">${fld('first_name','Nombre',fn,'text','required')}${fld('last_name','Apellidos',ln,'text','required')}${fld('dni','DNI / NIE',r.dni)}${fld('phone','Móvil',r.phone,'tel')}${fld('email_ro','Correo (no editable)',r.email,'email','disabled')}<label class="fk"><span>Tipo</span><select name="kind">${Object.keys(PK).map(k=>opt(k,PK[k],r.kind)).join('')}</select></label>${fld('company','Marca / empresa',r.company)}</div>
+    <div class="fg">${fld('first_name','Nombre',fn,'text','required')}${fld('last_name','Apellidos',ln,'text','required')}${fld('dni','DNI / NIE',r.dni)}${fld('phone','Móvil',r.phone,'tel')}${fld('email_ro','Correo (no editable)',r.email,'email','disabled')}<label class="fk"><span>Tipo</span><select name="kind">${Object.keys(PK).map(k=>opt(k,PK[k],r.kind)).join('')}</select></label>${fld('company','Marca / empresa',r.company)}<label class="fk"><span>Club</span><select name="club">${opt('','Sin indicar',r.club)}${Object.keys(CLUBL).map(k=>opt(k,CLUBL[k],r.club)).join('')}</select></label></div>
     ${isFree(r)?'':`<div class="fs">Pago</div>
     <div class="fg">${fld('amount','Importe (€)',r.amount,'number','step="0.01" min="0"')}<label class="fk"><span>Forma de pago</span><select name="pay_method">${opt('','Sin elegir',r.pay_method)}${Object.keys(PAYL).map(k=>opt(k,PAYL[k],r.pay_method)).join('')}</select></label>
       <div class="fk"><span>Estado del cobro</span><div style="display:flex;gap:8px;align-items:center;min-height:38px"><span class="tag ${isPaid(r)?'aceptado':'pendiente'}">${isPaid(r)?'Cobrado'+(r.paid_at?' · '+new Date(r.paid_at).toLocaleDateString('es-ES'):''):'Por cobrar'}</span><button type="button" class="b sm ${isPaid(r)?'ghost':''}" id="fpay">${isPaid(r)?'Deshacer cobro':'Marcar cobrado'}</button></div></div></div>`}
@@ -608,10 +609,11 @@ function openFicha(r){
   d.querySelectorAll('[data-sa]').forEach(b=>b.onclick=async()=>{ b.disabled=true; try{ await run(sb.rpc('admin_set_status',{p_id:r.id,p_status:b.dataset.sa})); toast('Estado actualizado'); d.close(); show(tab); }catch{ b.disabled=false; } });
   d.querySelector('#ff').onsubmit=async e=>{ e.preventDefault(); const f=new FormData(e.target), g=k=>(f.get(k)||'').toString().trim();
     const upd={first_name:g('first_name'),last_name:g('last_name'),full_name:(g('first_name')+' '+g('last_name')).trim(),dni:nz(g('dni')),phone:nz(g('phone')),shirt_cut:nz(g('shirt_cut')),shirt_size:nz(g('shirt_size')),menu:nz(g('menu')),gluten_free:f.get('gluten_free')==='on',allergies:nz(g('allergies')),emergency_first_name:nz(g('emergency_first_name')),emergency_last_name:nz(g('emergency_last_name')),emergency_phone:nz(g('emergency_phone'))};
-    upd.company=nz(g('company'));
+    upd.company=nz(g('company')); upd.club=nz(g('club'));
     const nk=g('kind'), kc=nk&&nk!==r.kind;
     if(!isFree(r)||g('amount')!==''){ if(!kc){ upd.amount=g('amount')===''?null:+g('amount'); } }
     if(f.has('pay_method')) upd.pay_method=nz(g('pay_method'));
+    if(!kc && r.kind==='participante' && upd.club!==(r.club||null) && !isPaid(r) && g('amount')===(r.amount==null?'':String(+r.amount))){ try{ const pp=Object.fromEntries((await run(sb.from('pricing').select('*'))).map(x=>[x.kind,x.amount])); const np=isSocio(upd.club)?(pp.socio??pp.participante):pp.participante; if(np!=null) upd.amount=np; }catch{} }
     try{ if(kc) await run(sb.rpc('admin_set_kind',{p_id:r.id,p_kind:nk})); await run(sb.from('participants').update(upd).eq('id',r.id)); toast('Ficha guardada'); d.close(); show(tab); }catch{} };
   d.showModal();
 }
@@ -681,6 +683,7 @@ async function vPart(){
       <input name="phone" placeholder="Móvil" style="flex:1;min-width:120px">
       <select name="kind"><option value="participante">Participante (paga)</option><option value="colaborador">Colaborador (precio de marca)</option><option value="ponente">Ponente (gratis)</option><option value="invitado">Invitado (gratis)</option></select>
       <input name="company" placeholder="Marca / empresa (colaborador)" style="flex:2;min-width:180px">
+      <select name="club"><option value="">Club</option><option value="ninguno">Sin club</option><option value="cas">Club CAS (socio)</option><option value="nabain">Club Nabaín (socio)</option></select>
       <input name="amount" type="number" step="0.01" min="0" placeholder="Importe €" style="flex:1;min-width:100px">
       <select name="pay_method"><option value="">Forma de pago</option><option value="pasarela">Pasarela</option><option value="transferencia">Transferencia</option><option value="efectivo">Efectivo (al llegar)</option></select>
       <select name="shirt_cut"><option value="">Corte</option><option value="hombre">Hombre</option><option value="mujer">Mujer</option></select>
@@ -708,7 +711,7 @@ async function vPart(){
       <td class="c-act">${r.checked_in_at?`<span class="tag aceptado">✓ ${hm(r.checked_in_at)}</span>${r.bag_given?' <span class="mut">bolsa entregada</span>':''} <button class="b sm ghost" data-ci="undo" data-id="${r.id}">Deshacer</button>`:`<span class="tag pendiente">Pendiente</span>`}${due(r)?` <button class="b sm red" data-cobro="${r.id}">Cobrado ${eur(r.amount)}</button>`:''}</td></tr>`)
     : list.map(r=>`
       <tr class="rowf" data-rid="${r.id}"><td class="c-code" data-l="Código">${r.code?pad(r.code):'—'}</td><td class="c-name">${who(r)}</td><td class="c-mail">${esc(r.email)}</td>
-      <td data-l="Tipo"><span class="tag">${PK[r.kind]}</span></td>
+      <td data-l="Tipo"><span class="tag">${PK[r.kind]}</span>${isSocio(r.club)?` <span class="tag aceptado">${r.club==='cas'?'CAS':'Nabaín'}</span>`:''}</td>
       <td data-l="Estado"><span class="tag ${r.status}">${r.status}</span></td>
       <td data-l="Pago">${isFree(r)?'<span class="mut">Gratis</span>':`<b>${eur(r.amount)||'<span class="mut">sin importe</span>'}</b>${r.pay_method?`<div class="mut">${PAYL[r.pay_method]}</div>`:''}${Number(r.amount)>0?`<div><span class="tag ${isPaid(r)?'aceptado':'pendiente'}">${isPaid(r)?'Cobrado':'Por cobrar'}</span></div>`:''}`}</td>
       <td class="c-act">
@@ -757,11 +760,11 @@ async function vPart(){
   } else {
     $('#np').onsubmit = async e => {
       e.preventDefault(); const f=new FormData(e.target);
-      await run(sb.from('participants').insert({first_name:f.get('first_name').trim(),last_name:f.get('last_name').trim(),full_name:(f.get('first_name').trim()+' '+f.get('last_name').trim()).trim(),dni:nz(f.get('dni')),emergency_first_name:nz(f.get('emergency_first_name')),emergency_last_name:nz(f.get('emergency_last_name')),emergency_phone:nz(f.get('emergency_phone')),email:f.get('email').trim(),phone:f.get('phone').trim()||null,kind:f.get('kind'),amount:(f.get('amount')===''||f.get('amount')==null)?(isFreeK(f.get('kind'))?0:(pricing[f.get('kind')]??null)):+f.get('amount'),pay_method:f.get('pay_method')||(f.get('kind')==='participante'?'pasarela':null),shirt_size:f.get('shirt_size')||null,shirt_cut:f.get('shirt_cut')||null,company:(f.get('company')||'').trim()||null,menu:f.get('menu')||null,gluten_free:f.get('gluten_free')==='on',allergies:nz(f.get('allergies'))}));
+      await run(sb.from('participants').insert({first_name:f.get('first_name').trim(),last_name:f.get('last_name').trim(),full_name:(f.get('first_name').trim()+' '+f.get('last_name').trim()).trim(),dni:nz(f.get('dni')),emergency_first_name:nz(f.get('emergency_first_name')),emergency_last_name:nz(f.get('emergency_last_name')),emergency_phone:nz(f.get('emergency_phone')),email:f.get('email').trim(),phone:f.get('phone').trim()||null,kind:f.get('kind'),club:f.get('club')||null,amount:(f.get('amount')===''||f.get('amount')==null)?(isFreeK(f.get('kind'))?0:((f.get('kind')==='participante'&&isSocio(f.get('club')))?(pricing.socio??pricing.participante??null):(pricing[f.get('kind')]??null))):+f.get('amount'),pay_method:f.get('pay_method')||(f.get('kind')==='participante'?'pasarela':null),shirt_size:f.get('shirt_size')||null,shirt_cut:f.get('shirt_cut')||null,company:(f.get('company')||'').trim()||null,menu:f.get('menu')||null,gluten_free:f.get('gluten_free')==='on',allergies:nz(f.get('allergies'))}));
       toast('Participante añadido'); show(tab);
     };
   }
-  $('#exp').onclick = () => csv([['Código','Nombre','Apellidos','DNI/NIE','Correo','Móvil','Tipo','Marca/empresa','Corte','Talla','Menú','Sin gluten','Alergias','Contacto emergencia','Móvil emergencia','Estado','Importe','Forma de pago','Cobrado','Check-in','Bolsa entregada'],...rows.map(r=>[r.code?pad(r.code):'',r.first_name||r.full_name,r.last_name,r.dni,r.email,r.phone,PK[r.kind],r.company,r.shirt_cut,r.shirt_size,r.menu==='vegetariano'?'Vegetariano':r.menu==='no_vegetariano'?'No vegetariano':'',r.gluten_free?'Sí':'',r.allergies,[r.emergency_first_name,r.emergency_last_name].filter(Boolean).join(' '),r.emergency_phone,r.status,r.amount==null?'':String(r.amount).replace('.',','),PAYL[r.pay_method]||'',isFree(r)?'Gratis':isPaid(r)?'Sí':'No',r.checked_in_at?new Date(r.checked_in_at).toLocaleString('es-ES'):'',r.bag_given?'Sí':'No'])],CI?'checkin.csv':'inscripciones.csv');
+  $('#exp').onclick = () => csv([['Código','Nombre','Apellidos','DNI/NIE','Correo','Móvil','Tipo','Marca/empresa','Club','Corte','Talla','Menú','Sin gluten','Alergias','Contacto emergencia','Móvil emergencia','Estado','Importe','Forma de pago','Cobrado','Check-in','Bolsa entregada'],...rows.map(r=>[r.code?pad(r.code):'',r.first_name||r.full_name,r.last_name,r.dni,r.email,r.phone,PK[r.kind],r.company,CLUBL[r.club]||'',r.shirt_cut,r.shirt_size,r.menu==='vegetariano'?'Vegetariano':r.menu==='no_vegetariano'?'No vegetariano':'',r.gluten_free?'Sí':'',r.allergies,[r.emergency_first_name,r.emergency_last_name].filter(Boolean).join(' '),r.emergency_phone,r.status,r.amount==null?'':String(r.amount).replace('.',','),PAYL[r.pay_method]||'',isFree(r)?'Gratis':isPaid(r)?'Sí':'No',r.checked_in_at?new Date(r.checked_in_at).toLocaleString('es-ES'):'',r.bag_given?'Sí':'No'])],CI?'checkin.csv':'inscripciones.csv');
 }
 
 /* ---------- utilidades de actividades ---------- */
@@ -1543,7 +1546,7 @@ async function vVis(){
   $('#main').onclick=e=>{if(e.target.closest('#vrf')){vVis();return}const b=e.target.closest('[data-vp]');if(b){visP=+b.dataset.vp;vVis()}};
 }
 async function vPrecios(){
-  const [pr,ppl]=await Promise.all([run(sb.from('pricing').select('*')),run(sb.from('participants').select('kind,amount,paid_at,status'))]);
+  const [pr,ppl]=await Promise.all([run(sb.from('pricing').select('*')),run(sb.from('participants').select('kind,amount,paid_at,status,club'))]);
   const P=Object.fromEntries(pr.map(x=>[x.kind,x.amount])), act=ppl.filter(x=>x.status!=='rechazado');
   const n=k=>act.filter(x=>x.kind===k).length, sum=act.reduce((t,x)=>t+Number(x.amount||0),0), cob=act.filter(x=>x.paid_at||x.status==='pagado').reduce((t,x)=>t+Number(x.amount||0),0);
   $('#main').innerHTML=`<h2 style="margin:0">Inscripciones</h2>
@@ -1552,20 +1555,27 @@ async function vPrecios(){
     <div class="mut" style="margin-bottom:14px">Es el importe que se pone por defecto según el tipo de persona. Cada ficha puede tener un importe distinto.</div>
     <form id="prf" class="fg" style="grid-template-columns:1fr 1fr">
       <label class="fk"><span>Participante (€)</span><input name="participante" type="number" step="0.01" min="0" value="${P.participante??''}" placeholder="sin fijar"></label>
+      <label class="fk"><span>Socio de club CAS o Nabaín (€)</span><input name="socio" type="number" step="0.01" min="0" value="${P.socio??''}" placeholder="sin fijar"></label>
       <label class="fk"><span>Colaborador, precio de marca (€)</span><input name="colaborador" type="number" step="0.01" min="0" value="${P.colaborador??''}" placeholder="sin fijar"></label>
-      <div class="mut" style="grid-column:1/-1">Ponentes e invitados: 0 € (gratis). El colaborador paga el mismo precio en todas las marcas.</div>
+      <div class="mut" style="grid-column:1/-1">El precio de socio se aplica a participantes que indican ser del Club CAS o del Nabaín (se puede corregir en la ficha). Ponentes e invitados: 0 € (gratis). El colaborador paga el mismo precio en todas las marcas.</div>
       <label class="chk" style="grid-column:1/-1;display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" name="apply" checked> Aplicar también a las personas que aún no han pagado</label>
       <div class="fa" style="grid-column:1/-1"><button class="b red" type="submit">Guardar precios</button></div>
     </form></div>
     <div class="card" style="max-width:640px"><h3 style="margin:0 0 8px">Resumen</h3>
     <table class="st"><thead><tr><th>Tipo</th><th>Personas</th><th>Importe por persona</th></tr></thead><tbody>
-      ${['participante','colaborador','ponente','invitado'].map(k=>`<tr><td>${PK[k]}</td><td>${n(k)}</td><td>${P[k]==null?'<span class="mut">sin fijar</span>':eur(P[k])||'0 €'}</td></tr>`).join('')}
+      ${['participante','socio','colaborador','ponente','invitado'].map(k=>k==='socio'?`<tr><td>↳ Participante socio de club</td><td>${act.filter(x=>x.kind==='participante'&&(x.club==='cas'||x.club==='nabain')).length}</td><td>${P.socio==null?'<span class="mut">sin fijar</span>':eur(P.socio)||'0 €'}</td></tr>`:`<tr><td>${PK[k]}</td><td>${n(k)}</td><td>${P[k]==null?'<span class="mut">sin fijar</span>':eur(P[k])||'0 €'}</td></tr>`).join('')}
       <tr class="tot"><td>Total previsto</td><td>${act.length}</td><td>${eur(sum)||'0 €'}</td></tr></tbody></table>
     <div class="mut" style="margin-top:8px">Cobrado hasta ahora: <b>${eur(cob)||'0 €'}</b> · Por cobrar: <b>${eur(sum-cob)||'0 €'}</b>. Más adelante aquí irán también las fases de precio por plazas y el precio de la cena.</div></div>`;
   document.querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>{ inscTab=b.dataset.it; show('part'); });
   $('#prf').onsubmit=async e=>{ e.preventDefault(); const f=new FormData(e.target), val=k=>f.get(k)===''?null:+f.get(k);
-    try{ await run(sb.from('pricing').upsert([{kind:'participante',amount:val('participante')},{kind:'colaborador',amount:val('colaborador')}]));
-      if(f.get('apply')==='on'){ for(const k of ['participante','colaborador']){ await run(sb.from('participants').update({amount:val(k)}).eq('kind',k).is('paid_at',null).neq('status','pagado').neq('status','rechazado')); } }
+    try{ await run(sb.from('pricing').upsert([{kind:'participante',amount:val('participante')},{kind:'colaborador',amount:val('colaborador')},{kind:'socio',amount:val('socio')}]));
+      if(f.get('apply')==='on'){
+        const base=q=>q.is('paid_at',null).neq('status','pagado').neq('status','rechazado');
+        await run(base(sb.from('participants').update({amount:val('colaborador')}).eq('kind','colaborador')));
+        const so=val('socio')!=null?val('socio'):val('participante');
+        await run(base(sb.from('participants').update({amount:val('participante')}).eq('kind','participante').or('club.is.null,club.eq.ninguno')));
+        await run(base(sb.from('participants').update({amount:so}).eq('kind','participante').in('club',['cas','nabain'])));
+      }
       toast('Precios guardados'); show('part'); }catch{} };
 }
 async function vAvis(){
