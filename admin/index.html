@@ -316,6 +316,7 @@ dialog#fd{border:0;border-radius:14px;padding:0;width:min(720px,94vw);max-height
 @media(max-width:600px){.fg{grid-template-columns:1fr}#ff{padding:14px}dialog#fd{width:96vw}}
 .rowf{cursor:pointer}.rowf:hover td{background:#faf6f7}.stats.insc .stat[data-st],.stats.insc .stat[data-kd]{cursor:pointer;transition:border-color .15s,box-shadow .15s}.stats.insc .stat[data-st]:hover,.stats.insc .stat[data-kd]:hover{border-color:#bbb}.stats.insc .stat.on{border-color:var(--red);box-shadow:0 0 0 2px rgba(170,19,46,.18)}
 .stats.insc{grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}.stats.insc .stat{padding:5px 10px;font-size:12px;line-height:1.2}.stats.insc .stat b{font-size:17px;margin-bottom:1px}
+.xbtn{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:15px;line-height:1;cursor:pointer;color:#444}.xbtn:hover{background:#f3f3f5;color:#000}
 </style>
 </head>
 <body>
@@ -478,7 +479,7 @@ function openFicha(r){
   const opt=(val,l,cur)=>`<option value="${val}" ${val===(cur||'')?'selected':''}>${l}</option>`;
   const st=r.status;
   d.innerHTML=`<form method="dialog" id="ff">
-    <div class="fh"><div><h2 style="margin:0">${v(r.full_name)}</h2><div class="mut">${r.code?'Código '+pad(r.code)+' · ':''}${PK[r.kind]||''} · <span class="tag ${st}">${st}</span> · Inscrito el ${new Date(r.created_at).toLocaleDateString('es-ES')}${r.checked_in_at?' · Check-in '+hm(r.checked_in_at):''}</div></div><button type="button" class="b ghost sm" data-x>Cerrar</button></div>
+    <div class="fh"><div><h2 style="margin:0">${v(r.full_name)}</h2><div class="mut">${r.code?'Código '+pad(r.code)+' · ':''}${PK[r.kind]||''} · <span class="tag ${st}">${st}</span> · Inscrito el ${new Date(r.created_at).toLocaleDateString('es-ES')}${r.checked_in_at?' · Check-in '+hm(r.checked_in_at):''}</div></div><button type="button" class="xbtn" data-x aria-label="Cerrar" title="Cerrar">✕</button></div>
     <div class="fs">Datos personales</div>
     <div class="fg">${fld('first_name','Nombre',fn,'text','required')}${fld('last_name','Apellidos',ln,'text','required')}${fld('dni','DNI / NIE',r.dni)}${fld('phone','Móvil',r.phone,'tel')}${fld('email_ro','Correo (no editable)',r.email,'email','disabled')}${r.kind==='colaborador'?fld('company','Marca / empresa',r.company):''}</div>
     <div class="fs">Camiseta y cena</div>
@@ -489,11 +490,7 @@ function openFicha(r){
       ${fld('allergies','Alergias o intolerancias',r.allergies)}</div>
     <div class="fs em">Contacto de emergencia</div>
     <div class="fg em">${fld('emergency_first_name','Nombre',r.emergency_first_name)}${fld('emergency_last_name','Apellidos',r.emergency_last_name)}${fld('emergency_phone','Móvil',r.emergency_phone,'tel')}</div>
-    <div class="fa"><button class="b red" type="submit">Guardar cambios</button>
-      ${r.kind==='participante'&&st==='pendiente'?`<button type="button" class="b" data-sa="pagado">Marcar pagado</button>`:''}
-      ${(r.kind==='participante'?st==='pagado':(st==='pendiente'||st==='pagado'))?`<button type="button" class="b red" data-sa="aceptado">Aceptar</button>`:''}
-      ${st!=='rechazado'&&st!=='aceptado'?`<button type="button" class="b ghost" data-sa="rechazado">Rechazar</button>`:''}
-      ${st==='aceptado'||st==='rechazado'?`<button type="button" class="b ghost" data-sa="pendiente">Volver a pendiente</button>`:''}</div>
+    <div class="fa"><button class="b red" type="submit">Guardar cambios</button></div>
   </form>`;
   d.querySelector('[data-x]').onclick=()=>d.close();
   d.querySelectorAll('[data-sa]').forEach(b=>b.onclick=async()=>{ b.disabled=true; try{ await run(sb.rpc('admin_set_status',{p_id:r.id,p_status:b.dataset.sa})); toast('Estado actualizado'); d.close(); show(tab); }catch{ b.disabled=false; } });
