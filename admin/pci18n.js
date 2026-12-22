@@ -88,6 +88,7 @@ var D=[
 ['Pulsa el botón para entrar a tu área privada.','Press the button to enter your private area.','Carrega no botão para entrares na tua área privada.'],
 ['El enlace funciona una sola vez y caduca en 1 hora. Si no lo has pedido tú, ignora este correo.','The link works only once and expires in 1 hour. If you did not request it, ignore this email.','A ligação só funciona uma vez e expira numa hora. Se não a pediste, ignora este e-mail.'],
 ['Área del participante','Participant area','Área do participante'],
+['Tu fin de semana','Your weekend','O teu fim de semana'],['Tus datos','Your details','Os teus dados'],['Ajustes','Settings','Definições'],['Idioma','Language','Idioma'],['Cerrar sesión','Log out','Terminar sessão'],['días','days','dias'],['Español','Spanish','Espanhol'],['Se guarda para tu usuario y se usará siempre que entres.','Saved to your account and used every time you sign in.','Fica guardado na tua conta e é usado sempre que entrares.'],['Pirineos Canyon 2027','Pirineos Canyon 2027','Pirineos Canyon 2027'],['11–13 de junio · Boltaña','11–13 June · Boltaña','11–13 de junho · Boltaña'],
 ['Inicio','Home','Início'],['Programa','Schedule','Programa'],['Barrancos','Canyons','Canyons'],['Mapa','Map','Mapa'],
 ['Tu código','Your code','O teu código'],
 ['Check-in','Check-in','Check-in'],
@@ -237,7 +238,7 @@ var css=document.createElement('style');
 css.textContent='.lng{display:inline-flex;gap:3px;margin-left:auto;margin-right:8px;align-items:center}.lng button{background:none!important;border:1px solid #666!important;color:#fff!important;border-radius:6px!important;padding:2px 7px!important;font:600 11px/1.4 inherit!important;cursor:pointer}.lng button.on{background:#fff!important;color:#111!important;border-color:#fff!important}.sfoot .lng{margin:0 0 8px}';
 document.head.appendChild(css);
 function sel(r){
-  var hosts=[].slice.call(r.querySelectorAll('header,.sfoot'));
+  var hosts=[].slice.call(r.querySelectorAll('header'));
   hosts.forEach(function(h){if(h.querySelector('.lng'))return;
     var d=document.createElement('span');d.className='lng';d.setAttribute('role','group');d.setAttribute('aria-label','Idioma');
     d.innerHTML=LANGS.map(function(l){return '<button type="button" data-lng="'+l+'"'+(l===LANG?' class="on"':'')+'>'+l.toUpperCase()+'</button>'}).join('');
@@ -246,7 +247,7 @@ function sel(r){
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-lng]');if(!b)return;
   LANG=b.dataset.lng;try{localStorage.setItem('pcLang',LANG)}catch(x){}
   document.documentElement.lang=LANG;
-  document.querySelectorAll('.lng button').forEach(function(x){x.classList.toggle('on',x.dataset.lng===LANG)});
+  document.querySelectorAll('[data-lng]').forEach(function(x){x.classList.toggle('on',x.dataset.lng===LANG)});
   apply()});
 window.pcLang={get:function(){return LANG},t:tr,apply:apply};
 document.documentElement.lang=LANG;

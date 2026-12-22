@@ -252,6 +252,25 @@ input:focus-visible,button:focus-visible{outline:3px solid #e8a0ad;outline-offse
 .phone:not(.desk) .app .sfoot{gap:8px}
 .phone:not(.desk) .app .sfoot .lng{margin:0}
 .phone:not(.desk) .app .sfoot #exit{width:34px;height:34px;padding:0;font-size:0;color:transparent;background:#0000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4'/%3E%3Cpath d='M16 17l5-5-5-5'/%3E%3Cpath d='M21 12H9'/%3E%3C/svg%3E") center/18px no-repeat;flex:none}
+
+.app .hero{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#111;color:#fff;border-radius:16px;padding:18px 20px;margin-bottom:16px;background-image:linear-gradient(135deg,#111 55%,#3a1410)}
+.app .hero .k{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#bbb}
+.app .hero h1{margin:2px 0 0;color:#fff}.app .hero p{margin:2px 0 0;color:#ddd}
+.app .hero .cd{text-align:center;border:1px solid #555;border-radius:12px;padding:8px 14px;min-width:70px}
+.app .hero .cd b{display:block;font:700 34px/1 'Barlow Condensed',sans-serif;color:#fff}.app .hero .cd span{font-size:11px;color:#bbb;text-transform:uppercase;letter-spacing:.08em}
+.app .panel{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.app .panel h3{margin:0 0 10px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.app .panel .k{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}.app .panel .v{font-weight:600;margin-top:2px}.app .panel .s{font-size:14px;color:var(--mut)}
+.app .tl{display:flex;gap:12px;padding:8px 0}.app .tl+.tl{border-top:1px solid var(--line)}.app .tl .dot{width:10px;height:10px;border-radius:50%;margin-top:6px;flex:none}
+.app .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.app .quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.app .quick button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;border:1px solid var(--line);border-radius:14px;background:#fff;font:600 14px inherit;color:#111;cursor:pointer}
+.app .quick svg{width:26px;height:26px;color:var(--red)}
+.app .seg{display:flex;margin-top:6px;border:1px solid #ccc;border-radius:10px;overflow:hidden}
+.app .seg button{flex:1;padding:9px 4px;background:#fff;border:0;border-right:1px solid #ccc;font:600 14px inherit;color:#111;cursor:pointer}.app .seg button:last-child{border:0}
+.app .seg button.on{background:#111;color:#fff}
+.phone:not(.desk) .app .sfoot{display:none}
+.phone:not(.desk) .app .hero{padding:14px 16px}
 </style>
 <style>body.lock .steps,body.lock .phone{display:none}#gate{max-width:420px;margin:18vh auto 0;text-align:center;color:var(--mut)}</style>
 </head>
@@ -304,7 +323,16 @@ home:function(){return '<div class="app">'+nav()+'<main id="main">'+(TAB==='Inic
 };
 function avisoBar(){return '<div class="card2" style="border-left:4px solid #AA132E;margin-bottom:10px"><div class="k">Aviso de la organización · ejemplo</div><div class="v">Cambio de hora en la charla del sábado</div><div class="s">Así verás los avisos que publique la organización.</div></div>'}
 function savePase(){try{localStorage.setItem('pcPase',JSON.stringify({code:'012',name:'Patri Pasaban',svg:qr('012')}))}catch(e){}}
-function homeBody(){savePase();return avisoBar()+'<h1>Hola, Patri</h1><div class="hg"><div class="pass"><div class="lab">Tu código</div><div class="num">012</div><div class="nm">Patri Pasaban</div><div class="qr">'+qr('012')+'</div><a href="/admin/pase.html" class="btn sm ghost" style="display:inline-block;margin-top:10px;text-decoration:none">Ver mi pase sin conexión</a></div><div><div class="card2"><div class="k">Check-in</div><div class="v">Viernes 11 · 17:00–22:00</div><div class="s">Palacio de Congresos de Boltaña</div></div><div class="card2"><div class="k">Cena</div><div class="v">Sábado 12 · 21:30</div><div class="s">Pabellón de Boltaña</div></div><div class="card2"><div class="k">Camiseta</div><div class="v">'+(CUT[PROF.cut]||'')+' · talla '+PROF.size+'</div></div><div class="card2"><div class="k">Menú de la cena</div><div class="v">'+(PROF.menu==='vegetariano'?'Vegetariano':'No vegetariano')+(PROF.gf?' · sin gluten':'')+'</div>'+(PROF.all?'<div class="s">Alergias: '+esc(PROF.all)+'</div>':'')+'</div></div></div>'}
+function homeBody(){savePase();var L=(window.pcLang&&window.pcLang.get())||'es',dd=Math.max(0,Math.ceil((new Date('2027-06-11T00:00:00+02:00')-Date.now())/864e5)),
+ lg=['es','en','pt'].map(function(l){return '<button type="button" data-lng="'+l+'"'+(l===L?' class="on"':'')+'>'+({es:'Español',en:'English',pt:'Português'})[l]+'</button>'}).join(''),
+ ic=function(d){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>'},
+ tl=function(c,k,v,s){return '<div class="tl"><span class="dot" style="background:'+c+'"></span><div><div class="k">'+k+'</div><div class="v">'+v+'</div>'+(s?'<div class="s">'+s+'</div>':'')+'</div></div>'};
+ return avisoBar()+'<div class="hero"><div class="hi"><div class="k">Pirineos Canyon 2027</div><h1>Hola, Patri</h1><p>11–13 de junio · Boltaña</p></div><div class="cd"><b>'+dd+'</b><span>días</span></div></div>'
+ +'<div class="hg"><div class="pass"><div class="lab">Tu código</div><div class="num">012</div><div class="nm">Patri Pasaban</div><div class="qr">'+qr('012')+'</div><a href="/admin/pase.html" class="btn sm ghost" style="display:inline-block;margin-top:10px;text-decoration:none">Ver mi pase sin conexión</a></div>'
+ +'<div><div class="panel"><h3>Tu fin de semana</h3>'+tl('#e5473b','Check-in','Viernes 11 · 17:00–22:00','Palacio de Congresos de Boltaña')+tl('#F28C1B','Cena','Sábado 12 · 21:30','Pabellón de Boltaña')+'</div>'
+ +'<div class="quick"><button data-t="Programa">'+ic(IC.Programa)+'Programa</button><button data-t="Barrancos">'+ic(IC.Barrancos)+'Barrancos</button><button data-t="Mapa">'+ic(IC.Mapa)+'Mapa</button></div>'
+ +'<div class="panel"><h3>Tus datos</h3><div class="duo"><div><div class="k">Camiseta</div><div class="v">'+(CUT[PROF.cut]||'')+' · talla '+PROF.size+'</div></div><div><div class="k">Menú de la cena</div><div class="v">'+(PROF.menu==='vegetariano'?'Vegetariano':'No vegetariano')+(PROF.gf?' · sin gluten':'')+'</div></div></div>'+(PROF.all?'<div class="s" style="margin-top:8px">Alergias: '+esc(PROF.all)+'</div>':'')+'</div>'
+ +'<div class="panel"><h3>Ajustes</h3><div class="k">Idioma</div><div class="seg" role="group" aria-label="Idioma">'+lg+'</div><p class="fine" style="margin:8px 0 12px">Se guarda para tu usuario y se usará siempre que entres.</p><button class="btn ghost sm" id="exit2" type="button">Cerrar sesión</button></div></div></div>'}
 var PH=document.querySelector('.phone');
 
 var TZ='Europe/Madrid',KIND={acreditacion:'Check-in',charla:'Charla',actividad:'Actividad',cena:'Cena',barranco:'Barranco'};
@@ -466,7 +494,7 @@ function show(s){if(s!=='home')TAB='Inicio';PH.classList.toggle('inapp',s==='hom
  document.querySelectorAll('.steps button[data-s]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.s===s)});
  if(s==='home'&&TAB!=='Inicio')loadTab();
  var pf=document.getElementById('pf');if(pf)pf.onsubmit=function(e){e.preventDefault();EM=document.getElementById('pe').value||EM;PROF={cut:document.getElementById('pc').value,size:document.getElementById('ps').value,menu:document.getElementById('pm').value,gf:document.getElementById('pg').checked,all:document.getElementById('pa').value.trim(),cons:false,phone:document.getElementById('pt').value};show('pend')};
- var ex=document.getElementById('exit');if(ex)ex.onclick=function(){show('login')};
+ var ex=document.getElementById('exit');if(ex)ex.onclick=function(){show('login')};var ex2=document.getElementById('exit2');if(ex2)ex2.onclick=function(){show('login')};
  var f=document.getElementById('f');if(f)f.onsubmit=function(e){e.preventDefault();EM=document.getElementById('e').value||EM;show('sent')};
  V.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){TAB=b.dataset.t;show('home')}});
  V.querySelectorAll('[data-pv]').forEach(function(b){b.onclick=function(e){e.preventDefault();PV=b.dataset.pv;show('pago')}});V.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(e){e.preventDefault();show(b.dataset.go)}});}
@@ -480,6 +508,6 @@ var sb=supabase.createClient('https://ckbxfcnmcbplngawqlnr.supabase.co','sb_publ
 sb.auth.getSession().then(function(r){if(!r.data.session){deny();return;}return sb.rpc('is_admin').then(function(q){if(q.data===true)start();else deny();});}).catch(deny);
 </script>
 
-<script src="/admin/pci18n.js?v=2"></script>
+<script src="/admin/pci18n.js?v=8"></script>
 </body>
 </html>
