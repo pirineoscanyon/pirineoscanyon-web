@@ -317,7 +317,7 @@ dialog#fd{border:0;border-radius:14px;padding:0;width:min(720px,94vw);max-height
 .rowf{cursor:pointer}.rowf:hover td{background:#faf6f7}.stats.insc .stat[data-st],.stats.insc .stat[data-kd]{cursor:pointer;transition:border-color .15s,box-shadow .15s}.stats.insc .stat[data-st]:hover,.stats.insc .stat[data-kd]:hover{border-color:#bbb}.stats.insc .stat.on{border-color:var(--red);box-shadow:0 0 0 2px rgba(170,19,46,.18)}
 .stats.insc{grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}.stats.insc .stat{padding:5px 10px;font-size:12px;line-height:1.2}.stats.insc .stat b{font-size:17px;margin-bottom:1px}
 .xbtn{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:15px;line-height:1;cursor:pointer;color:#444}.xbtn:hover{background:#f3f3f5;color:#000}
-.stats.ci.insc .stat{border-left:4px solid #2b7ea6}.stats.ci.insc .stat.bag{border-left:4px solid #d98a00}
+.stats.ci.insc{grid-template-columns:repeat(7,minmax(0,1fr))}@media(max-width:760px){.stats.ci.insc{grid-template-columns:repeat(2,minmax(0,1fr))}}.stats.ci.insc .stat{border-left:4px solid #2b7ea6}.stats.ci.insc .stat.bag{border-left:4px solid #d98a00}
 #ff .fg input:disabled,#ff .fg select:disabled{background:#f6f6f7;color:#222;opacity:1;-webkit-text-fill-color:#222;border-color:#e4e4e7}
 .fa [hidden]{display:none!important}
 </style>
@@ -517,20 +517,20 @@ async function vPart(){
   $('#main').innerHTML = CI ? `
   <h2 style="margin:0 0 4px">Check-in</h2>
   <div class="mut" style="margin-bottom:10px">En el evento: confirmar asistencia y entregar la bolsa de bienvenida.</div>
-  <div class="stats ci insc">
-    <div class="stat"><b>${rows.length}</b>Esperados</div>
-    <div class="stat"><b>${done}</b>Han llegado</div>
-    <div class="stat"><b>${rows.length-done}</b>Faltan por llegar</div>
-    <div class="stat bag"><b>${rows.filter(r=>r.bag_given).length}</b>Bolsas entregadas</div>
-  </div>
   <div class="card"><h2>Check-in rápido</h2>
     <div class="row"><input id="qc" inputmode="numeric" autocomplete="off" placeholder="Código del participante (o escanea su QR)" style="flex:1;min-width:220px"><button class="b red" id="qcb">Hacer check-in</button><button class="b ghost" id="qrb" type="button">Escanear QR</button></div>
     <div class="mut" id="qcr">Confirma la asistencia y marca la bolsa de bienvenida como entregada. Tras el check-in podrán apuntarse a los barrancos.</div>
   </div>
+  <div class="stats ci insc">
+    <div class="stat" data-st="" title="Ver estas personas"><b>${rows.length}</b>Esperados</div>
+    <div class="stat" data-st="hecho" title="Ver estas personas"><b>${done}</b>Han llegado</div>
+    <div class="stat" data-st="falta" title="Ver estas personas"><b>${rows.length-done}</b>Faltan por llegar</div>
+    <div class="stat bag" data-st="bolsa" title="Ver estas personas"><b>${rows.filter(r=>r.bag_given).length}</b>Bolsas entregadas</div>
+  </div>
   <div class="card">
     <div class="row sticky-s">
       <input id="q" placeholder="Buscar nombre o código" style="flex:1;min-width:200px">
-      <select id="sf"><option value="">Todos</option><option value="falta">Faltan por llegar</option><option value="hecho">Con check-in hecho</option></select>
+      <select id="sf"><option value="">Todos</option><option value="falta">Faltan por llegar</option><option value="hecho">Con check-in hecho</option><option value="bolsa">Con bolsa entregada</option></select>
       <button class="b ghost" id="exp">Exportar CSV</button>
     </div>
     <div class="scroll"><table class="rt"><thead><tr><th>Código</th><th>Nombre</th><th>Tipo</th><th>Camiseta</th><th>Check-in</th></tr></thead><tbody id="pt"></tbody></table></div>
@@ -580,9 +580,9 @@ async function vPart(){
   const who = r => `<span class="av">${initials(r.full_name)}</span><span style="display:inline-block;vertical-align:middle"><a href="#" class="fl" data-f="${r.id}">${esc(r.full_name)}</a><div class="mut">${esc(r.phone||'')}</div>${(!CI&&r.kind==='colaborador')?`<div style="display:flex;gap:6px;margin-top:4px"><input data-co="${r.id}" value="${esc(r.company||'')}" placeholder="Marca / empresa" style="width:150px;font-size:12px;padding:4px 6px"></div>`:''}</span>`;
   const draw = () => {
     const q = $('#q').value.toLowerCase(), s = $('#sf').value, kf = $('#kf')?$('#kf').value:'';
-    const list = rows.filter(r => (!kf||r.kind===kf) && (!s || (CI ? (s==='falta'?!r.checked_in_at:!!r.checked_in_at) : r.status===s)) && (!q || (r.full_name+' '+r.email+' '+(r.code?pad(r.code):'')).toLowerCase().includes(q)));
+    const list = rows.filter(r => (!kf||r.kind===kf) && (!s || (CI ? (s==='falta'?!r.checked_in_at:s==='bolsa'?!!r.bag_given:!!r.checked_in_at) : r.status===s)) && (!q || (r.full_name+' '+r.email+' '+(r.code?pad(r.code):'')).toLowerCase().includes(q)));
     $('#pt').innerHTML = (CI ? list.map(r=>`
-      <tr class="rowf" data-rid="${r.id}"><td class="c-code" data-l="Código">${pad(r.code)}</td><td class="c-name">${who(r)}</td><td data-l="Tipo"><span class="tag">${PK[r.kind]}</span></td><td data-l="Camiseta"><select class="kind" data-cid="${r.id}"><option value="">Corte</option><option value="hombre" ${r.shirt_cut==='hombre'?'selected':''}>Hombre</option><option value="mujer" ${r.shirt_cut==='mujer'?'selected':''}>Mujer</option></select> <select class="kind" data-sid="${r.id}"><option value="">Talla</option>${SIZES.map(z=>`<option ${z===r.shirt_size?'selected':''}>${z}</option>`).join('')}</select></td>
+      <tr class="rowf" data-rid="${r.id}"><td class="c-code" data-l="Código">${pad(r.code)}</td><td class="c-name">${who(r)}</td><td data-l="Tipo"><span class="tag">${PK[r.kind]}</span></td><td data-l="Camiseta">${r.shirt_cut&&r.shirt_size?(r.shirt_cut==='hombre'?'Hombre':'Mujer')+' · '+esc(r.shirt_size):'<span class="mut">—</span>'}</td>
       <td class="c-act">${r.checked_in_at?`<span class="tag aceptado">✓ ${hm(r.checked_in_at)}</span>${r.bag_given?' <span class="mut">bolsa entregada</span>':''} <button class="b sm ghost" data-ci="undo" data-id="${r.id}">Deshacer</button>`:`<button class="b sm red" data-ci="do" data-id="${r.id}">Check-in</button>`}</td></tr>`)
     : list.map(r=>`
       <tr class="rowf" data-rid="${r.id}"><td class="c-code" data-l="Código">${r.code?pad(r.code):'—'}</td><td class="c-name">${who(r)}</td><td class="c-mail">${esc(r.email)}</td>
@@ -596,7 +596,7 @@ async function vPart(){
       </td></tr>`)).join('') || `<tr><td colspan="${CI?5:6}" class="mut">Sin resultados</td></tr>`;
   };
   draw(); $('#q').oninput=draw; $('#sf').onchange=draw;
-  document.querySelectorAll('.stats.insc .stat[data-st],.stats.insc .stat[data-kd]').forEach(el=>el.onclick=()=>{ $('#sf').value=el.dataset.st||''; $('#kf').value=el.dataset.kd||''; $('#q').value=''; draw(); document.querySelectorAll('.stats.insc .stat').forEach(x=>x.classList.toggle('on',x===el)); $('#pt').closest('.card').scrollIntoView({behavior:'smooth',block:'start'}); });
+  document.querySelectorAll('.stats.insc .stat[data-st],.stats.insc .stat[data-kd]').forEach(el=>el.onclick=()=>{ $('#sf').value=el.dataset.st||''; if($('#kf')) $('#kf').value=el.dataset.kd||''; $('#q').value=''; draw(); document.querySelectorAll('.stats.insc .stat').forEach(x=>x.classList.toggle('on',x===el)); $('#pt').closest('.card').scrollIntoView({behavior:'smooth',block:'start'}); });
   $('#pt').onchange = async e => {
     const co=e.target.closest('input[data-co]'); if(co){ try{ await run(sb.from('participants').update({company:co.value.trim()||null}).eq('id',co.dataset.co)); toast('Marca guardada'); }catch{} return; }
     const cu=e.target.closest('select[data-cid]');
