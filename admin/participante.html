@@ -248,10 +248,10 @@ input:focus-visible,button:focus-visible{outline:3px solid #e8a0ad;outline-offse
 #dlg button.b:disabled{opacity:.5}
 .agi.k-cena,.agi.ro.k-cena{border-left-color:#e0a100;background:#fff}.agi.k-barranco,.agi.ro.k-barranco{border-left-color:#ea6a0a;background:#fff}.agi.inf,.agi.ro.inf{border-left-color:#1f9a47;background:#fff}
 .ev.k-cena,.ev.ro.k-cena{background:#ffe08a;border-color:#e0a100;color:#5a4200}.ev.k-barranco,.ev.ro.k-barranco{background:#ffc999;border-color:#ea6a0a;color:#6b3000}.ev.inf,.ev.ro.inf{background:#b9e6c3;border-color:#1f9a47;color:#14502a}
-.phone:not(.desk) .app .who{display:none}
+.phone:not(.desk) .app .who{max-width:92px}
 .phone:not(.desk) .app .sfoot{gap:8px}
 .phone:not(.desk) .app .sfoot .lng{margin:0}
-.phone:not(.desk) .app .sfoot #exit{white-space:nowrap;padding:6px 12px;font-size:13px}
+.phone:not(.desk) .app .sfoot #exit{width:34px;height:34px;padding:0;font-size:0;color:transparent;background:#0000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4'/%3E%3Cpath d='M16 17l5-5-5-5'/%3E%3Cpath d='M21 12H9'/%3E%3C/svg%3E") center/18px no-repeat;flex:none}
 </style>
 <style>body.lock .steps,body.lock .phone{display:none}#gate{max-width:420px;margin:18vh auto 0;text-align:center;color:var(--mut)}</style>
 </head>
@@ -275,7 +275,7 @@ function qr(t){var q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({
 var TAB='Inicio',PROF={cut:'hombre',size:'M',menu:'no_vegetariano',gf:false,all:'',cons:false,phone:''};
 var CUT={hombre:'Hombre',mujer:'Mujer'};
 var IC={"Inicio": "<path d=\"M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z\"/>", "Programa": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>", "Barrancos": "<path d=\"M3 20l6-11 4 6 3-4 5 9z\"/>", "Mapa": "<path d=\"M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.5\"/>"};
-function nav(){return '<aside class="side"><div class="si"><img src="/logo-dark.svg" alt="Pirineos Canyon" class="slogo"><div class="hl">Área del participante</div><nav>'+TABS.map(function(t){return '<button data-t="'+t+'"'+(t===TAB?' class="on"':'')+'>'+t+'</button>'}).join('')+'</nav><div class="sfoot"><span class="who">Patri Pasaban</span><button class="b ghost sm" id="exit">Salir</button></div></div></aside>'}
+function nav(){return '<aside class="side"><div class="si"><img src="/logo-dark.svg" alt="Pirineos Canyon" class="slogo"><div class="hl">Área del participante</div><nav>'+TABS.map(function(t){return '<button data-t="'+t+'"'+(t===TAB?' class="on"':'')+'>'+t+'</button>'}).join('')+'</nav><div class="sfoot"><span class="who">Patri Pasaban</span><button class="b ghost sm" id="exit" title="Salir" aria-label="Salir">Salir</button></div></div></aside>'}
 function tabbar(){return '<nav id="tabbar">'+TABS.map(function(t){return '<button data-t="'+t+'"'+(t===TAB?' class="on"':'')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+IC[t]+'</svg>'+t+'</button>'}).join('')+'</nav>'}
 var PRICES=[null,null,null],PHASE=0,TABS=['Inicio','Programa','Barrancos','Mapa'],CHECKIN=true,BK={};
 var PV='participante';
