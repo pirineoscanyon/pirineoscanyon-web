@@ -518,7 +518,9 @@ async function vPart(){
   <h2 style="margin:0 0 4px">Check-in</h2>
   <div class="mut" style="margin-bottom:10px">En el evento: confirmar asistencia y entregar la bolsa de bienvenida.</div>
   <div class="card"><h2>Check-in rápido</h2>
-    <div class="row"><input id="qc" inputmode="numeric" autocomplete="off" placeholder="Código del participante (o escanea su QR)" style="flex:1;min-width:220px"><button class="b red" id="qcb">Hacer check-in</button><button class="b ghost" id="qrb" type="button">Escanear QR</button></div>
+    <button class="b red" id="qrb" type="button" style="width:100%;padding:12px;font-size:15px">Escanear QR</button>
+    <div class="mut" style="text-align:center;margin:10px 0 8px">o escribe el código</div>
+    <div class="row"><input id="qc" inputmode="numeric" autocomplete="off" placeholder="Código del participante" style="flex:1;min-width:200px"><button class="b ghost" id="qcb">Hacer check-in</button></div>
     <div class="mut" id="qcr">Confirma la asistencia y marca la bolsa de bienvenida como entregada. Tras el check-in podrán apuntarse a los barrancos.</div>
   </div>
   <div class="stats ci insc">
