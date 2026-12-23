@@ -455,6 +455,31 @@ button[data-ci=undo]{background:transparent!important;border-color:transparent!i
 button[data-ci=undo]::before{content:"↺ "}
 button[data-ci=undo]:hover:not(:disabled){background:#f1f1f4!important;color:#AA132E}
 tbody tr:hover td{background:#fafafb}
+
+/* seguimiento en vivo (v2) */
+.als{display:grid;gap:10px;margin-bottom:16px}
+.al{display:grid;grid-template-columns:96px 1fr;gap:14px;background:#fff;border:1px solid var(--line);border-left:5px solid var(--red);border-radius:12px;padding:12px 14px}
+.al.noshow{border-left-color:#d98a00}
+.ad{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fdf0f2;border-radius:10px;padding:6px}.al.noshow .ad{background:#fff4dc}
+.ad b{font-size:22px;color:var(--red);line-height:1.1;text-align:center}.al.noshow .ad b{color:#9a6200}.ad small{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#777}
+.at{font-size:15px}.aa{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.aa .b{min-height:34px}
+.stl .stat small{display:block;font-size:12px;color:#777;margin-top:2px}
+.bqs{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:12px;align-items:start}
+.bq{background:#fff;border:1px solid var(--line);border-radius:12px;padding:0}.bq.hasal{border-color:#e8a1ad}
+.bq>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:12px 14px}.bq>summary::-webkit-details-marker{display:none}
+.bq>summary::before{content:'▸';color:var(--red)}.bq[open]>summary::before{content:'▾'}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-left:auto}.ch{font-size:12px;background:#eee;border-radius:99px;padding:1px 9px}.ch.in{background:#cfe8f5}.ch.ok{background:#d5efd9}.ch.chal{background:#f6d3d8;color:#8f0f26;font-weight:600}
+.sl{display:grid;grid-template-columns:54px 1fr;gap:8px;padding:8px 14px;border-top:1px solid #f0f0f2}.stm{font-weight:700;font-size:14px;padding-top:6px}.sgp{display:grid;gap:6px}
+.gp{display:flex;align-items:center;gap:10px;background:#f7f7f9;border-radius:10px;padding:7px 10px}.gp .dot{width:10px;height:10px;border-radius:50%;background:#bbb;flex:none}
+.gp.en_ruta .dot{background:#2b7ea6}.gp.finalizado .dot{background:#2e9e4f}.gp.late .dot{background:var(--red)}.gp.noshow .dot{background:#d98a00}.gp.late{background:#fdf0f2}.gp.noshow{background:#fff4dc}
+.gt{flex:1;min-width:0;font-size:14px}.gt>b,.gt>span{white-space:nowrap}.gp .ga .b{padding:5px 11px}a.b{display:inline-block;text-decoration:none;font:inherit;font-size:13px;padding:4px 11px;border:1px solid #d4d4d9;border-radius:8px;background:#fff;color:var(--ink);min-height:34px;line-height:24px}a.b:hover{background:#f5f5f7}.gt .mut{font-size:12px}.ga .b{white-space:nowrap}
+.secbtn{min-height:40px}
+#secov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:90;overflow:auto;padding:20px}
+.secin{background:#fff;max-width:820px;margin:0 auto;border-radius:14px;padding:20px 22px}
+.sech{margin-bottom:12px}.secb{margin-top:10px}.secb2{border-top:2px solid #111;margin-top:14px;padding-top:6px}.secb2 h3{margin:6px 0}
+.secg{padding:8px 0;border-bottom:1px solid #eee;font-size:14px;line-height:1.45}
+@media print{body>*:not(#secov){display:none!important}#secov{position:static;background:#fff;padding:0}.secin{max-width:none;padding:0}.noprint{display:none!important}}
+@media(max-width:640px){.al{grid-template-columns:1fr}.ad{flex-direction:row;gap:8px;justify-content:flex-start;padding:6px 10px}.aa .b,.ga .b{min-height:46px;font-size:15px;padding:8px 14px}.secbtn{width:100%;min-height:48px}.bqs{grid-template-columns:1fr}.sl{grid-template-columns:46px 1fr}.gp{flex-wrap:wrap}.ga{width:100%}.ga .b{width:100%}}
 </style>
 </head>
 <body>
@@ -1567,31 +1592,49 @@ async function vDonde(){
   const people = x => x.m.map(k=>`${esc(k.participant.full_name)} <span class="mut">${pad(k.participant.code)}</span>`).join(' · ');
   const btns = x => x.g.status==='apuntado' ? `<button class="b sm" data-g="${x.g.id}" data-s="en_ruta">Ha salido</button>`
     : x.g.status==='en_ruta' ? `<button class="b sm ghost" data-g="${x.g.id}" data-s="finalizado">Ha llegado</button>` : '';
-  const gcard = (x,cls='') => `<div class="gc ${cls}">
-    <div class="gh"><b>${esc(x.g.activity.title)}</b><span class="tag ${x.g.status}">${x.g.status.replace('_',' ')}</span></div>
-    <div class="mut">Grupo de ${x.g.size} · ${esc(x.g.leader.full_name)} (${pad(x.g.leader.code)})${x.g.leader.phone?' · '+esc(x.g.leader.phone):''}</div>
-    <div class="mut">${x.g.activity.starts_at?'Salida prevista '+hm(x.g.activity.starts_at):''}${x.st?' · salió '+hm(x.g.started_at)+' · lleva '+fmtDur((x.g.finished_at?new Date(x.g.finished_at).getTime():now)/60000-x.st/60000):''}${x.g.finished_at?' · llegó '+hm(x.g.finished_at):''}</div>
-    ${(x.g.starter||x.g.finisher)?`<div class="mut">${x.g.starter?'Salida marcada por '+esc(x.g.starter.full_name):''}${x.g.finisher?(x.g.starter?' · ':'')+'llegada marcada por '+esc(x.g.finisher.full_name):''}</div>`:''}
-    <div class="gm">${people(x)}</div>
-    <div class="row" style="margin:8px 0 0">${btns(x)}${(x.late||x.noshow)?wa(x):''}</div></div>`;
-  const late=list.filter(x=>x.late), noshow=list.filter(x=>x.noshow);
-  const col = (st,title) => { const it=list.filter(x=>x.g.status===st&&!x.late&&!x.noshow); return `<div class="kcol"><h3>${title} <span class="mut">${list.filter(x=>x.g.status===st).length}</span></h3>${it.map(x=>gcard(x)).join('')||'<div class="mut">—</div>'}</div>`; };
+  const first2 = n => (n||'').split(' ')[0];
+  const dly = x => x.late ? Math.max(0,(now-x.deadline)/60000) : x.noshow ? Math.max(0,(now-new Date(x.g.activity.starts_at).getTime())/60000) : 0;
+  const alerts = all.filter(x=>x.late||x.noshow).sort((a,b)=>dly(b)-dly(a));
+  const tel = x => { const p=(x.g.leader.phone||'').replace(/[^\d+]/g,''); return p?`<a class="b sm ghost" href="tel:${esc(p)}">Llamar</a>`:''; };
+  const lead = x => `${esc(x.g.leader.full_name)} <span class="mut">${pad(x.g.leader.code)}</span>`;
+  const alertCard = x => { const d=Math.round(dly(x)), late=x.late; return `<div class="al ${late?'late':'noshow'}">
+    <div class="ad"><b>+${fmtDur(d)}</b><small>${late?'sin llegar':'sin salir'}</small></div>
+    <div class="ab"><div class="at"><b>${esc(x.g.activity.title)}</b> <span class="mut">· turno ${hm(x.g.activity.starts_at)} · ${x.g.size} pers.</span></div>
+      <div class="mut">Cabeza: ${lead(x)}${x.g.leader.phone?' · '+esc(x.g.leader.phone):''}</div>
+      <div class="mut">${late?`Salió ${hm(x.g.started_at)} · debía estar de vuelta a las ${hm(new Date(x.deadline))}`:`Debía salir a las ${hm(x.g.activity.starts_at)} y no consta la salida`}</div>
+      <div class="aa">${tel(x)}${wa(x)}${btns(x)}</div></div></div>`; };
+  const chip = x => { const st=x.g.status, cl=x.late?'late':x.noshow?'noshow':st;
+    const txt = st==='en_ruta' ? `salió ${hm(x.g.started_at)}${x.deadline?' · vuelta '+hm(new Date(x.deadline-BM.margen*60000)):''}` : st==='finalizado' ? `llegó ${x.g.finished_at?hm(x.g.finished_at):''}` : 'esperando';
+    return `<div class="gp ${cl}"><span class="dot"></span><div class="gt"><b>${esc(first2(x.g.leader.full_name))}</b> <span class="mut">${pad(x.g.leader.code)} · ${x.g.size} pers.</span><div class="mut">${txt}${x.late?' · +'+fmtDur(Math.round(dly(x))):''}${x.noshow?' · +'+fmtDur(Math.round(dly(x)))+' tarde':''}</div></div><div class="ga">${btns(x)}</div></div>`; };
+  const byB = bAll.map(b=>({b,gs:all.filter(x=>x.g.activity&&x.g.activity.id===b.id)}));
+  const barrCard = ({b,gs}) => {
+    const inside=gs.filter(x=>x.g.status==='en_ruta').reduce((t,x)=>t+x.g.size,0), wait=gs.filter(x=>x.g.status==='apuntado').length, done=gs.filter(x=>x.g.status==='finalizado').length, al=gs.filter(x=>x.late||x.noshow).length;
+    const slots={}; gs.forEach(x=>{ const k=hm(x.g.activity.starts_at); (slots[k]=slots[k]||[]).push(x); });
+    const rowsH=Object.keys(slots).sort().map(k=>`<div class="sl"><div class="stm">${k}</div><div class="sgp">${slots[k].map(chip).join('')}</div></div>`).join('')||'<div class="mut" style="padding:6px 0">Sin grupos apuntados.</div>';
+    return `<details class="bq ${al?'hasal':''}" ${(gs.some(x=>x.g.status==='en_ruta')||al)?'open':''}><summary><b>${esc(b.title)}</b><span class="chips">${inside?`<span class="ch in">${inside} dentro</span>`:''}${wait?`<span class="ch">${wait} esperando</span>`:''}${done?`<span class="ch ok">${done} llegados</span>`:''}${al?`<span class="ch chal">${al} aviso${al>1?'s':''}</span>`:''}${!gs.length?'<span class="ch">sin grupos</span>':''}</span></summary>${rowsH}</details>`; };
+  const nTot=all.length||1, pc=n=>Math.round(n*100/nTot)+' %';
+  const nR=all.filter(x=>x.g.status==='en_ruta'), nW=all.filter(x=>x.g.status==='apuntado'), nF=all.filter(x=>x.g.status==='finalizado');
+  const persDentro=nR.reduce((t,x)=>t+x.g.size,0);
   const head = `<div class="row" style="margin:0 0 12px"><h2 style="margin:0">Barrancos</h2>${barrTabsHtml()}</div>`;
-  const bindSeg = bindBarrTabs;
+  const secBtn = `<button class="b red secbtn" id="secopen">Quién está dentro ahora · ${persDentro} pers.</button>`;
   $('#main').innerHTML = `
   ${head}
-  <div class="mut" style="margin-bottom:12px">Se actualiza solo cada 30 s. Avisa si un grupo pasa del tiempo previsto (+${BM.margen} min) o si no ha salido ${BM.margen} min después de su hora.</div>
-  <div class="stats">
-    <div class="stat"><b>${list.filter(x=>x.g.status==='en_ruta').length}</b>En ruta</div>
-    <div class="stat"><b>${list.filter(x=>x.g.status==='apuntado').length}</b>Apuntados sin salir</div>
-    <div class="stat"><b>${list.filter(x=>x.g.status==='finalizado').length}</b>Finalizados</div>
-    <div class="stat ${late.length+noshow.length?'alert':''}"><b>${late.length+noshow.length}</b>Avisos</div>
+  <div class="row" style="margin:0 0 12px;justify-content:space-between"><div class="mut">Se actualiza solo cada 30 s. Avisa a +${BM.margen} min del tiempo previsto o de la hora de salida.</div>${secBtn}</div>
+  <div class="stats stl">
+    <div class="stat"><b>${nR.length}</b>En ruta <small>${pc(nR.length)} · ${persDentro} pers.</small></div>
+    <div class="stat"><b>${nW.length}</b>Sin salir <small>${pc(nW.length)}</small></div>
+    <div class="stat"><b>${nF.length}</b>Finalizados <small>${pc(nF.length)}</small></div>
+    <div class="stat ${alerts.length?'alert':''}"><b>${alerts.length}</b>Avisos <small>${pc(alerts.length)}</small></div>
   </div>
-  ${late.length?`<h3 class="ah red">Sin llegar a su hora</h3>${late.map(x=>gcard(x,'late').replace('<div class="gh">',`<div class="gh"><span class="why">Pasado ${fmtDur((now-x.deadline)/60000)}</span>`)).join('')}`:''}
-  ${noshow.length?`<h3 class="ah amber">Sin salir</h3>${noshow.map(x=>gcard(x,'noshow').replace('<div class="gh">',`<div class="gh"><span class="why">Debían salir a las ${hm(x.g.activity.starts_at)}</span>`)).join('')}`:''}
-  <div class="kan">${col('apuntado','Apuntados')}${col('en_ruta','En ruta')}${col('finalizado','Finalizados')}</div>
+  ${alerts.length?`<h3 class="ah red">Avisos · de más a menos retraso</h3><div class="als">${alerts.map(alertCard).join('')}</div>`:'<div class="card mut" style="margin-bottom:12px">✓ Sin avisos: todos los grupos van en hora.</div>'}
+  <h3 class="ah" style="color:#555">Por barranco y turno</h3>
+  <div class="bqs">${byB.map(barrCard).join('')}</div>
   ${!grs.length?'<div class="card mut">Todavía no hay grupos de barranco apuntados.</div>':''}`;
-  bindSeg();
+  bindBarrTabs();
+  const secHtml = () => { const bs=byB.map(({b,gs})=>({b,gs:gs.filter(x=>x.g.status==='en_ruta')})).filter(z=>z.gs.length);
+    return `<div id="secov"><div class="secin"><div class="sech"><h2 style="margin:0">Quién está dentro ahora</h2><div class="mut">${new Date().toLocaleString('es-ES',{weekday:'long',hour:'2-digit',minute:'2-digit'})} · ${persDentro} personas en ${nR.length} grupos</div><div class="secb noprint"><button class="b red" id="secprint">Imprimir</button> <button class="b ghost" id="secclose">Cerrar</button></div></div>
+    ${bs.map(({b,gs})=>`<div class="secb2"><h3>${esc(b.title)} <span class="mut">· ${gs.reduce((t,x)=>t+x.g.size,0)} pers.</span></h3>${gs.map(x=>`<div class="secg"><div><b>Turno ${hm(x.g.activity.starts_at)}</b> · salió ${hm(x.g.started_at)}${x.deadline?' · vuelta prevista '+hm(new Date(x.deadline-BM.margen*60000)):''}${x.late?' · <b style="color:#AA132E">SIN LLEGAR</b>':''}</div><div>Cabeza: ${lead(x)} · ${x.g.leader.phone?`<a href="tel:${esc((x.g.leader.phone||'').replace(/[^\d+]/g,''))}">${esc(x.g.leader.phone)}</a>`:'sin teléfono'}</div><div class="mut">${people(x)||'—'}</div></div>`).join('')}</div>`).join('')||'<p class="mut">Ahora mismo no hay ningún grupo en ruta.</p>'}</div></div>`; };
+  $('#secopen').onclick = () => { const o=document.getElementById('secov'); if(o) o.remove(); document.body.insertAdjacentHTML('beforeend',secHtml()); document.getElementById('secclose').onclick=()=>document.getElementById('secov').remove(); document.getElementById('secprint').onclick=()=>window.print(); };
   $('#main').onclick = async e => { const b=e.target.closest('[data-g]'); if(!b) return;
     await run(sb.rpc('group_set_status',{p_group:b.dataset.g,p_status:b.dataset.s})); toast('Grupo actualizado'); vDonde(); };
 }
