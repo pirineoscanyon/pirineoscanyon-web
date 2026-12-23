@@ -32,6 +32,7 @@ body{font-family:Barlow,system-ui,sans-serif;color:var(--paper);background:var(-
 .date .l1{display:block;margin-bottom:.1em}
 .date em{font-style:normal;color:#fff;background:var(--red);padding:.02em .12em;margin-left:-.12em;display:inline-block;line-height:1.05;transition:background .2s}
 .datebtn:hover .date em{background:#c4163a}
+.tcap{font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.22em;text-transform:uppercase;font-size:clamp(.85rem,1.4vw,1.05rem);color:#fff;margin:0 0 10px;text-align:center}.tnote{margin:14px auto 0;width:max-content;max-width:100%;font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:clamp(.78rem,1.2vw,.95rem);color:#fff;border:1px solid var(--red);border-radius:999px;padding:6px 16px;text-align:center}
 .timer{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(17,17,17,.55);font-family:'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}
 .timer>div{padding:clamp(14px,2.2vw,28px) 0;text-align:center;position:relative}
 .timer>div+div::before{content:":";position:absolute;left:-.32em;top:clamp(14px,2.2vw,28px);font-size:clamp(2.2rem,5.6vw,5rem);line-height:1;font-weight:600;color:var(--red);width:.64em;text-align:center}
@@ -98,12 +99,14 @@ body{font-family:Barlow,system-ui,sans-serif;color:var(--paper);background:var(-
         <a role="menuitem" href="/pirineos-canyon-2027.ics" download>Apple / iPhone / Outlook (.ics)</a>
       </div>
     </div>
+    <div class="tcap">Faltan para el encuentro</div>
     <div class="timer">
       <div><b id="d">---</b><small>días</small></div>
       <div><b id="h">--</b><small>horas</small></div>
       <div><b id="m">--</b><small>min</small></div>
       <div><b id="s">--</b><small>seg</small></div>
     </div>
+    <div class="tnote" style="border-color:#2e9e4f">Inscripciones abiertas</div>
   </section>
 </main>
 <div class="band">
