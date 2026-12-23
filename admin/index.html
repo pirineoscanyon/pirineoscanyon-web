@@ -646,7 +646,7 @@ const due=r=>!isFree(r)&&Number(r.amount)>0&&!isPaid(r)&&r.status!=='rechazado';
 let ciNote='';
 const isFreeK=k=>k==='ponente'||k==='invitado';
 const nz = v => { v=(v==null?'':String(v)).trim(); return v||null; };
-const CLUBL={ninguno:'Ninguno',cas:'Club CAS',nabain:'Club Nabaín'};const isSocio=x=>x==='cas'||x==='nabain';
+const CLUBL={ninguno:'Ninguno',cas:'Club CAS',nabain:'Club Nabaín',otro:'Otro club'};const isSocio=x=>x==='cas'||x==='nabain';
 function openFicha(r){
   let d=document.getElementById('fd'); if(!d){ d=document.createElement('dialog'); d.id='fd'; document.body.append(d); d.addEventListener('click',e=>{ if(e.target===d) d.close(); }); }
   const sp=(r.full_name||'').trim(), fn=r.first_name!=null?r.first_name:(sp.split(' ')[0]||''), ln=r.last_name!=null?r.last_name:sp.split(' ').slice(1).join(' ');
@@ -656,7 +656,7 @@ function openFicha(r){
   d.innerHTML=`<form method="dialog" id="ff">
     <div class="fh"><div><h2 style="margin:0">${v(r.full_name)}</h2><div class="mut">${r.code?'Código '+pad(r.code)+' · ':''}${PK[r.kind]||''} · <span class="tag ${st}">${st}</span> · Inscrito el ${new Date(r.created_at).toLocaleDateString('es-ES')}${r.checked_in_at?' · Check-in '+hm(r.checked_in_at):''}</div></div><button type="button" class="xbtn" data-x aria-label="Cerrar" title="Cerrar">✕</button></div>
     <div class="fs">Datos personales</div>
-    <div class="fg">${fld('first_name','Nombre',fn,'text','required')}${fld('last_name','Apellidos',ln,'text','required')}${fld('dni','DNI / NIE',r.dni)}${fld('phone','Móvil',r.phone,'tel')}${fld('email_ro','Correo (no editable)',r.email,'email','disabled')}<label class="fk"><span>Tipo</span><select name="kind">${Object.keys(PK).map(k=>opt(k,PK[k],r.kind)).join('')}</select></label>${fld('company','Marca / empresa',r.company)}<label class="fk"><span>Club</span><select name="club">${opt('','Sin indicar',r.club)}${Object.keys(CLUBL).map(k=>opt(k,CLUBL[k],r.club)).join('')}</select></label></div>
+    <div class="fg">${fld('first_name','Nombre',fn,'text','required')}${fld('last_name','Apellidos',ln,'text','required')}${fld('dni','DNI / NIE',r.dni)}${fld('phone','Móvil',r.phone,'tel')}${fld('email_ro','Correo (no editable)',r.email,'email','disabled')}<label class="fk"><span>Tipo</span><select name="kind">${Object.keys(PK).map(k=>opt(k,PK[k],r.kind)).join('')}</select></label>${fld('company','Marca / empresa',r.company)}<label class="fk"><span>Club</span><select name="club">${opt('','Sin indicar',r.club)}${Object.keys(CLUBL).map(k=>opt(k,CLUBL[k],r.club)).join('')}</select></label><label class="fk"><span>Nombre del club (si es otro)</span><input name="club_otro" value="${esc(r.club_otro||'')}" placeholder="Nombre del club"></label></div>
     ${isFree(r)?'':`<div class="fs">Pago</div>
     <div class="fg">${fld('amount','Importe (€)',r.amount,'number','step="0.01" min="0"')}<label class="fk"><span>Forma de pago</span><select name="pay_method">${opt('','Sin elegir',r.pay_method)}${Object.keys(PAYL).map(k=>opt(k,PAYL[k],r.pay_method)).join('')}</select></label>
       <div class="fk"><span>Estado del cobro</span><div style="display:flex;gap:8px;align-items:center;min-height:38px"><span class="tag ${isPaid(r)?'aceptado':'pendiente'}">${isPaid(r)?'Cobrado'+(r.paid_at?' · '+new Date(r.paid_at).toLocaleDateString('es-ES'):''):'Por cobrar'}</span><button type="button" class="b sm ${isPaid(r)?'ghost':''}" id="fpay">${isPaid(r)?'Deshacer cobro':'Marcar cobrado'}</button></div></div></div>`}
@@ -679,7 +679,7 @@ function openFicha(r){
   d.querySelectorAll('[data-sa]').forEach(b=>b.onclick=async()=>{ b.disabled=true; try{ await run(sb.rpc('admin_set_status',{p_id:r.id,p_status:b.dataset.sa})); toast('Estado actualizado'); d.close(); show(tab); }catch{ b.disabled=false; } });
   d.querySelector('#ff').onsubmit=async e=>{ e.preventDefault(); const f=new FormData(e.target), g=k=>(f.get(k)||'').toString().trim();
     const upd={first_name:g('first_name'),last_name:g('last_name'),full_name:(g('first_name')+' '+g('last_name')).trim(),dni:nz(g('dni')),phone:nz(g('phone')),shirt_cut:nz(g('shirt_cut')),shirt_size:nz(g('shirt_size')),menu:nz(g('menu')),gluten_free:f.get('gluten_free')==='on',allergies:nz(g('allergies')),emergency_first_name:nz(g('emergency_first_name')),emergency_last_name:nz(g('emergency_last_name')),emergency_phone:nz(g('emergency_phone'))};
-    upd.company=nz(g('company')); upd.club=nz(g('club'));
+    upd.company=nz(g('company')); upd.club=nz(g('club')); upd.club_otro=upd.club==='otro'?nz(g('club_otro')):null;
     const nk=g('kind'), kc=nk&&nk!==r.kind;
     if(!isFree(r)||g('amount')!==''){ if(!kc){ upd.amount=g('amount')===''?null:+g('amount'); } }
     if(f.has('pay_method')) upd.pay_method=nz(g('pay_method'));
@@ -711,7 +711,7 @@ async function vPart(){
     <div class="stat bag" data-st="bolsa" title="Ver estas personas"><b>${rows.filter(r=>r.bag_given).length}</b>Bolsas entregadas</div>
     ${dueRows.length?`<div class="stat" data-st="cobrar" style="border-left-color:#AA132E" title="Personas con importe sin cobrar"><b>${dueRows.length}</b>Por cobrar · ${eur(dueTot)}</div>`:''}
   </div>
-  ${(()=>{ const pend=rows.filter(r=>!r.checked_in_at), SL=[['17','17:00–18:00'],['18','18:00–19:00'],['19','19:00–20:00'],['20','20:00–21:00'],['21','21:00–22:00'],['sab','Otro día / más tarde']]; const cnt=k=>pend.filter(r=>String(r.eta_slot||'')===k).length, none=pend.filter(r=>!SL.some(s=>s[0]===String(r.eta_slot||''))).length, mx=Math.max(1,none,...SL.map(s=>cnt(s[0]))), pc=n=>pend.length?Math.round(n*100/pend.length):0;
+  ${(()=>{ const pend=rows.filter(r=>!r.checked_in_at), SL=[['16','16:00–17:00'],['17','17:00–18:00'],['18','18:00–19:00'],['19','19:00–20:00'],['20','20:00–21:00'],['sab','Llegará el sábado']]; const cnt=k=>pend.filter(r=>String(r.eta_slot||'')===k).length, none=pend.filter(r=>!SL.some(s=>s[0]===String(r.eta_slot||''))).length, mx=Math.max(1,none,...SL.map(s=>cnt(s[0]))), pc=n=>pend.length?Math.round(n*100/pend.length):0;
     return `<details class="card etad"><summary><h2 style="margin:0;display:inline">Llegadas previstas</h2> <span class="mut">· faltan <b>${pend.length}</b> de ${rows.length}</span></summary><div class="mut" style="margin:8px 0">Solo cuentan quienes han indicado hora; el resto sale en «Sin indicar».</div><div class="eta">${SL.map(s=>{const n=cnt(s[0]);return `<div class="etr"><span>${s[1]}</span><div class="etb"><i style="width:${Math.round(n*100/mx)}%"></i></div><b>${n}</b><em>${pc(n)}%</em></div>`}).join('')}<div class="etr none"><span>Sin indicar</span><div class="etb"><i style="width:${Math.round(none*100/mx)}%"></i></div><b>${none}</b><em>${pc(none)}%</em></div></div></details>`})()}
   <div class="card">
     <div class="row sticky-s">
@@ -755,7 +755,7 @@ async function vPart(){
       <input name="phone" placeholder="Móvil" style="flex:1;min-width:120px">
       <select name="kind"><option value="participante">Participante (paga)</option><option value="colaborador">Colaborador (precio de marca)</option><option value="ponente">Ponente (gratis)</option><option value="invitado">Invitado (gratis)</option></select>
       <input name="company" placeholder="Marca / empresa (colaborador)" style="flex:2;min-width:180px">
-      <select name="club"><option value="">Club</option><option value="ninguno">Sin club</option><option value="cas">Club CAS (socio)</option><option value="nabain">Club Nabaín (socio)</option></select>
+      <select name="club"><option value="">Club</option><option value="ninguno">Sin club</option><option value="cas">Club CAS (socio)</option><option value="nabain">Club Nabaín (socio)</option><option value="otro">Otro club</option></select><input name="club_otro" placeholder="Nombre del otro club" style="min-width:140px">
       <input name="amount" type="number" step="0.01" min="0" placeholder="Importe €" style="flex:1;min-width:100px">
       <select name="pay_method"><option value="">Forma de pago</option><option value="pasarela">Pasarela</option><option value="transferencia">Transferencia</option><option value="efectivo">Efectivo (al llegar)</option></select>
       <select name="shirt_cut"><option value="">Corte</option><option value="hombre">Hombre</option><option value="mujer">Mujer</option></select>
@@ -773,7 +773,10 @@ async function vPart(){
     <table class="st"><thead><tr><th>Talla</th><th>Hombre</th><th>Mujer</th><th>Total</th></tr></thead><tbody>
     ${SIZES.map(z=>`<tr><td>${z}</td><td>${cell(n('hombre',z))}</td><td>${cell(n('mujer',z))}</td><td><b>${n('hombre',z)+n('mujer',z)||'·'}</b></td></tr>`).join('')}
     <tr class="tot"><td>Total</td><td>${SIZES.reduce((t,z)=>t+n('hombre',z),0)}</td><td>${SIZES.reduce((t,z)=>t+n('mujer',z),0)}</td><td>${ac.length-sin}</td></tr></tbody></table>
-    ${sin?`<div class="mut" style="margin-top:8px">${sin} sin corte o talla indicados todavía.</div>`:''}</div></details>`; })()}`;
+    ${sin?`<div class="mut" style="margin-top:8px">${sin} sin corte o talla indicados todavía.</div>`:''}</div></details>`
+    +(()=>{ const pa=ac.filter(r=>r.kind==='participante'), T=pa.length, pc=v=>T?Math.round(v*100/T)+' %':'0 %', c=k=>pa.filter(r=>(r.club||'')===k).length, oth={}; pa.filter(r=>r.club==='otro').forEach(r=>{ const k=(r.club_otro||'Sin nombre').trim(); oth[k]=(oth[k]||0)+1; });
+      const rowC=(l,v)=>`<tr><td>${l}</td><td><b>${v}</b></td><td>${pc(v)}</td></tr>`;
+      return `<details class="card shirts manual"><summary>Asistentes por club <span class="mut">· ${T} participantes aceptados</span></summary><div style="margin-top:10px"><table class="st"><thead><tr><th>Club</th><th>Personas</th><th>%</th></tr></thead><tbody>${rowC('Club CAS',c('cas'))}${rowC('Club Nabaín',c('nabain'))}${Object.keys(oth).sort((a,b)=>oth[b]-oth[a]).map(k=>rowC('Otro: '+esc(k),oth[k])).join('')}${rowC('Sin club',c('ninguno'))}${rowC('Sin indicar',pa.filter(r=>!r.club).length)}<tr class="tot"><td>Total</td><td>${T}</td><td>${T?'100 %':'0 %'}</td></tr></tbody></table></div></details>`; })(); })()}`;
   const who = r => `<span class="av">${initials(r.full_name)}</span><span style="display:inline-block;vertical-align:middle"><a href="#" class="fl" data-f="${r.id}">${esc(r.full_name)}</a><div class="mut">${esc(r.phone||'')}</div>${(!CI&&r.kind==='colaborador')?`<div style="display:flex;gap:6px;margin-top:4px"><input data-co="${r.id}" value="${esc(r.company||'')}" placeholder="Marca / empresa" style="width:150px;font-size:12px;padding:4px 6px"></div>`:''}</span>`;
   const draw = () => {
     const q = $('#q').value.toLowerCase(), s = $('#sf').value, kf = $('#kf')?$('#kf').value:'';
@@ -783,7 +786,7 @@ async function vPart(){
       <td class="c-act">${r.checked_in_at?`<span class="tag aceptado">✓ ${hm(r.checked_in_at)}</span>${r.bag_given?' <span class="mut">bolsa entregada</span>':''} <button class="b sm ghost" data-ci="undo" data-id="${r.id}">Deshacer</button>`:`<span class="tag pendiente">Pendiente</span>`}${due(r)?` <button class="b sm red" data-cobro="${r.id}">Cobrado ${eur(r.amount)}</button>`:''}</td></tr>`)
     : list.map(r=>`
       <tr class="rowf" data-rid="${r.id}"><td class="c-code" data-l="Código">${r.code?pad(r.code):'—'}</td><td class="c-name">${who(r)}</td><td class="c-mail">${esc(r.email)}</td>
-      <td data-l="Tipo"><span class="tag">${PK[r.kind]}</span>${isSocio(r.club)?` <span class="tag aceptado">${r.club==='cas'?'CAS':'Nabaín'}</span>`:''}</td>
+      <td data-l="Tipo"><span class="tag">${PK[r.kind]}</span>${isSocio(r.club)?` <span class="tag aceptado">${r.club==='cas'?'CAS':'Nabaín'}</span>`:(r.club==='otro'?` <span class="tag">${esc(r.club_otro||'Otro club')}</span>`:'')}</td>
       <td data-l="Estado"><span class="tag ${r.status}">${r.status}</span></td>
       <td data-l="Pago">${isFree(r)?'<span class="mut">Gratis</span>':`<b>${eur(r.amount)||'<span class="mut">sin importe</span>'}</b>${r.pay_method?`<div class="mut">${PAYL[r.pay_method]}</div>`:''}${Number(r.amount)>0?`<div><span class="tag ${isPaid(r)?'aceptado':'pendiente'}">${isPaid(r)?'Cobrado':'Por cobrar'}</span></div>`:''}`}</td>
       <td class="c-act">
@@ -832,11 +835,11 @@ async function vPart(){
   } else {
     $('#np').onsubmit = async e => {
       e.preventDefault(); const f=new FormData(e.target);
-      await run(sb.from('participants').insert({first_name:f.get('first_name').trim(),last_name:f.get('last_name').trim(),full_name:(f.get('first_name').trim()+' '+f.get('last_name').trim()).trim(),dni:nz(f.get('dni')),emergency_first_name:nz(f.get('emergency_first_name')),emergency_last_name:nz(f.get('emergency_last_name')),emergency_phone:nz(f.get('emergency_phone')),email:f.get('email').trim(),phone:f.get('phone').trim()||null,kind:f.get('kind'),club:f.get('club')||null,amount:(f.get('amount')===''||f.get('amount')==null)?(isFreeK(f.get('kind'))?0:((f.get('kind')==='participante'&&isSocio(f.get('club')))?(pricing.socio??pricing.participante??null):(pricing[f.get('kind')]??null))):+f.get('amount'),pay_method:f.get('pay_method')||(f.get('kind')==='participante'?'pasarela':null),shirt_size:f.get('shirt_size')||null,shirt_cut:f.get('shirt_cut')||null,company:(f.get('company')||'').trim()||null,menu:f.get('menu')||null,gluten_free:f.get('gluten_free')==='on',allergies:nz(f.get('allergies'))}));
+      await run(sb.from('participants').insert({first_name:f.get('first_name').trim(),last_name:f.get('last_name').trim(),full_name:(f.get('first_name').trim()+' '+f.get('last_name').trim()).trim(),dni:nz(f.get('dni')),emergency_first_name:nz(f.get('emergency_first_name')),emergency_last_name:nz(f.get('emergency_last_name')),emergency_phone:nz(f.get('emergency_phone')),email:f.get('email').trim(),phone:f.get('phone').trim()||null,kind:f.get('kind'),club:f.get('club')||null,club_otro:f.get('club')==='otro'?nz(f.get('club_otro')):null,amount:(f.get('amount')===''||f.get('amount')==null)?(isFreeK(f.get('kind'))?0:((f.get('kind')==='participante'&&isSocio(f.get('club')))?(pricing.socio??pricing.participante??null):(pricing[f.get('kind')]??null))):+f.get('amount'),pay_method:f.get('pay_method')||(f.get('kind')==='participante'?'pasarela':null),shirt_size:f.get('shirt_size')||null,shirt_cut:f.get('shirt_cut')||null,company:(f.get('company')||'').trim()||null,menu:f.get('menu')||null,gluten_free:f.get('gluten_free')==='on',allergies:nz(f.get('allergies'))}));
       toast('Participante añadido'); show(tab);
     };
   }
-  $('#exp').onclick = () => csv([['Código','Nombre','Apellidos','DNI/NIE','Correo','Móvil','Tipo','Marca/empresa','Club','Corte','Talla','Menú','Sin gluten','Alergias','Contacto emergencia','Móvil emergencia','Estado','Importe','Forma de pago','Cobrado','Check-in','Bolsa entregada'],...rows.map(r=>[r.code?pad(r.code):'',r.first_name||r.full_name,r.last_name,r.dni,r.email,r.phone,PK[r.kind],r.company,CLUBL[r.club]||'',r.shirt_cut,r.shirt_size,r.menu==='vegetariano'?'Vegetariano':r.menu==='no_vegetariano'?'No vegetariano':'',r.gluten_free?'Sí':'',r.allergies,[r.emergency_first_name,r.emergency_last_name].filter(Boolean).join(' '),r.emergency_phone,r.status,r.amount==null?'':String(r.amount).replace('.',','),PAYL[r.pay_method]||'',isFree(r)?'Gratis':isPaid(r)?'Sí':'No',r.checked_in_at?new Date(r.checked_in_at).toLocaleString('es-ES'):'',r.bag_given?'Sí':'No'])],CI?'checkin.csv':'inscripciones.csv');
+  $('#exp').onclick = () => csv([['Código','Nombre','Apellidos','DNI/NIE','Correo','Móvil','Tipo','Marca/empresa','Club','Corte','Talla','Menú','Sin gluten','Alergias','Contacto emergencia','Móvil emergencia','Estado','Importe','Forma de pago','Cobrado','Check-in','Bolsa entregada'],...rows.map(r=>[r.code?pad(r.code):'',r.first_name||r.full_name,r.last_name,r.dni,r.email,r.phone,PK[r.kind],r.company,(CLUBL[r.club]||'')+(r.club==='otro'&&r.club_otro?': '+r.club_otro:''),r.shirt_cut,r.shirt_size,r.menu==='vegetariano'?'Vegetariano':r.menu==='no_vegetariano'?'No vegetariano':'',r.gluten_free?'Sí':'',r.allergies,[r.emergency_first_name,r.emergency_last_name].filter(Boolean).join(' '),r.emergency_phone,r.status,r.amount==null?'':String(r.amount).replace('.',','),PAYL[r.pay_method]||'',isFree(r)?'Gratis':isPaid(r)?'Sí':'No',r.checked_in_at?new Date(r.checked_in_at).toLocaleString('es-ES'):'',r.bag_given?'Sí':'No'])],CI?'checkin.csv':'inscripciones.csv');
 }
 
 /* ---------- utilidades de actividades ---------- */
@@ -1088,16 +1091,26 @@ async function vAct(){
   bindTabs();
   if(pendingEdit){ const id=pendingEdit; pendingEdit=null; open(id==='new'?null:acts.find(x=>x.id===id)||null); }
 }
+const doorDrawn={};
 async function vDoor(acts,tabs,bindTabs,SHORT){
   const list=acts.filter(a=>a.kind!=='acreditacion'&&a.starts_at);
   const stOf=a=>{ const n=Date.now(), s0=new Date(a.starts_at).getTime(), e0=a.ends_at?new Date(a.ends_at).getTime():s0+3600000; return n<s0-1800000?'soon':n>e0?'done':'open'; };
   if(!doorSel||!list.find(a=>a.id===doorSel)){ const nx=list.find(a=>stOf(a)==='open')||list.find(a=>stOf(a)==='soon')||list[list.length-1]; doorSel=nx&&nx.id; }
   const act=list.find(a=>a.id===doorSel);
   if(!act){ $('#main').innerHTML=tabs+'<div class="card mut">Crea primero una actividad en "Gestión y programa".</div>'; bindTabs(); return; }
-  const [bk,ck]=await Promise.all([
+  const [bk,ck,gan0]=await Promise.all([
     run(sb.from('bookings').select('id,participant:participants(id,full_name,code)').eq('activity_id',act.id)),
-    run(sb.from('checkins').select('participant_id,at,participant:participants(full_name,code)').eq('activity_id',act.id).order('at'))
+    run(sb.from('checkins').select('participant_id,at,participant:participants(full_name,code,checked_in_at)').eq('activity_id',act.id).order('at')),
+    run(sb.from('sorteo_ganadores').select('*').eq('activity_id',act.id).order('created_at'))
   ]);
+  const gIds=gan0.map(g=>g.participant_id), gNames=gIds.length?await run(sb.from('participants').select('id,full_name,code').in('id',gIds)):[];
+  const spool=ck.filter(x=>x.participant&&x.participant.checked_in_at&&x.participant.code&&!gIds.includes(x.participant_id));
+  const sorteoHtml=`<div class="card"><h2>Sorteo de esta actividad</h2>
+    <div class="mut">Participan los que han entrado a esta actividad y tienen el check-in hecho (${spool.length} en el bombo${gan0.length?', ganadores anteriores excluidos':''}). Regalos sorteados: <b>${gan0.length}</b>.</div>
+    <div class="row" style="margin-top:10px"><input id="sprz" placeholder="Premio (opcional)" style="flex:1;min-width:150px"><input id="sseed" placeholder="Semilla pública (opcional)" style="flex:1;min-width:150px"><button class="b red" id="sdraw" ${spool.length?'':'disabled'}>Sortear</button></div>
+    <div class="mut" style="margin-top:6px">Sorteo verificable: el ganador sale de la semilla y de la lista de códigos del bombo; cualquiera puede repetir la cuenta (en Cena › «Verificar un sorteo»).</div>
+    <div id="swin" class="door-msg">${doorDrawn[act.id]||''}</div>
+    ${gan0.length?`<h3>Ganadores</h3>`+gan0.map(g=>{const x=gNames.find(q=>q.id===g.participant_id)||{};return `<div>${x.code?pad(x.code)+' · ':''}<b>${esc(x.full_name||'')}</b>${g.prize?' · '+esc(g.prize):''}${g.proof?`<details style="margin:2px 0 6px"><summary class="mut" style="cursor:pointer">Comprobante</summary><pre style="white-space:pre-wrap;word-break:break-all;font-size:12px;background:#f5f5f5;padding:8px;border-radius:8px">${esc(g.proof)}</pre></details>`:''}</div>`}).join('')+`<div class="row" style="margin-top:8px"><button class="b sm ghost" id="swreset">Reiniciar sorteo</button></div>`:''}</div>`;
   const came=new Map(ck.map(x=>[x.participant_id,x.at]));
   const reg=new Set(bk.map(b=>b.participant.id));
   const extra=ck.filter(x=>!reg.has(x.participant_id));
@@ -1108,6 +1121,7 @@ async function vDoor(acts,tabs,bindTabs,SHORT){
     <div class="row qcr"><div class="qcw"><input id="dc" inputmode="numeric" autocomplete="off" placeholder="Código del participante"><button class="b ghost" id="dqr" type="button">${QRI}Escanear QR</button></div><button class="b red" id="dgo">Dejar entrar</button></div>
     <div id="dmsg" class="door-msg ${doorLast?'':'mut'}">${doorLast||'Escribe el código o escanea el QR. Si la persona no está apuntada te preguntará antes de dejarla entrar.'}</div></div>
   <div class="stats ci insc"><div class="stat"><b>${bk.length}${act.capacity?' / '+act.capacity:''}</b>Apuntados</div><div class="stat"><b>${ck.length}</b>Han entrado</div><div class="stat"><b>${bk.filter(b=>!came.has(b.participant.id)).length}</b>Faltan por entrar</div>${extra.length?`<div class="stat"><b>${extra.length}</b>Sin reserva</div>`:''}</div>
+  ${sorteoHtml}
   <div class="card"><h2>Apuntados</h2><div class="row"><input id="ab" inputmode="numeric" placeholder="Código para apuntar a mano" style="flex:1;min-width:150px"><button class="b" id="abg">Apuntar</button></div><div class="scroll"><table class="rt"><thead><tr><th>Código</th><th>Nombre</th><th>Entrada</th><th></th></tr></thead><tbody>
   ${bk.slice().sort((x,y)=>(x.participant.full_name||'').localeCompare(y.participant.full_name||'','es')).map(b=>`<tr><td class="c-code" data-l="Cód.">${pad(b.participant.code)}</td><td class="c-name">${esc(b.participant.full_name)}</td><td data-l="Entrada">${came.has(b.participant.id)?'<span class="tag aceptado">✓ '+hm(came.get(b.participant.id))+'</span>':'<span class="mut">—</span>'}</td><td class="c-act">${came.has(b.participant.id)?`<button class="b sm ghost" data-un="${b.participant.id}">Quitar entrada</button>`:`<button class="b sm ghost" data-rm="${b.id}">Quitar</button>`}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">Nadie apuntado todavía</td></tr>'}
   </tbody></table></div>
@@ -1116,13 +1130,20 @@ async function vDoor(acts,tabs,bindTabs,SHORT){
   document.querySelectorAll('.dch[data-act]').forEach(c=>c.onclick=()=>{ doorSel=c.dataset.act; doorLast=''; vAct(); });
   const paint=()=>{ const n=Date.now(); document.querySelectorAll('.dch').forEach(c=>{ const s0=+c.dataset.s,e0=+c.dataset.e,st=n<s0-1800000?'soon':n>e0?'done':'open'; c.classList.remove('open','soon','done'); c.classList.add(st); c.querySelector('.dst').innerHTML=st==='open'?'<span class="dot"></span>Disponible ahora':st==='done'?'Terminada':'Abre a las '+hm(new Date(s0-1800000)); });
     const sc=document.querySelector('.dch.sel'), nt=$('#dnote'); if(sc&&nt){ const done=sc.classList.contains('done'), soon=sc.classList.contains('soon'); nt.classList.toggle('hide',!(done||soon)); nt.textContent=done?'Esta actividad ya ha terminado.':soon?'Esta actividad aún no ha empezado: la puerta abre a las '+hm(new Date(+sc.dataset.s-1800000))+'.':''; } };
+  if($('#sdraw')) $('#sdraw').onclick=async()=>{ if(!spool.length) return; const byCode=new Map(spool.map(x=>[String(x.participant.code).padStart(3,'0'),x])); const codes=[...byCode.keys()];
+    let seed=($('#sseed').value||'').trim(); if(!seed){ const r=new Uint8Array(16); crypto.getRandomValues(r); seed=[...r].map(b=>b.toString(16).padStart(2,'0')).join(''); }
+    const c=await drawCalc(codes,seed); const w=byCode.get(c.winner); const pr=$('#sprz').value.trim(); const proof=proofText(c,seed);
+    try{ const r=await sb.from('sorteo_ganadores').insert({activity_id:act.id,participant_id:w.participant_id,prize:pr||null,proof}); if(r.error){ toast(r.error.message,true); return; } }catch{ return; }
+    doorDrawn[act.id]=`<span style="font-size:26px;color:#AA132E"><b>${pad(w.participant.code)} · ${esc(w.participant.full_name)}</b></span>${pr?'<div class="mut">'+esc(pr)+'</div>':''}`; vAct(); };
+  if($('#swreset')) $('#swreset').onclick=async()=>{ if(confirm('¿Reiniciar el sorteo de esta actividad? Se borra la lista de ganadores y vuelven al bombo.')){ try{ await run(sb.from('sorteo_ganadores').delete().eq('activity_id',act.id)); }catch{ return; } doorDrawn[act.id]=''; vAct(); } };
   paint(); live=setInterval(()=>{ if(tab==='act'&&actTab==='door'&&!document.hidden) paint(); },30000);
   const go=async()=>{
     const v=$('#dc').value.trim(); if(!v) return; const code=parseInt(v,10);
-    const p=await run(sb.from('participants').select('id,full_name,code,status').eq('code',code).maybeSingle());
+    const p=await run(sb.from('participants').select('id,full_name,code,status,checked_in_at').eq('code',code).maybeSingle());
     const bad=m=>{ doorLast=`<b style="color:#AA132E">✗ ${m}</b>`; $('#dmsg').innerHTML=doorLast; $('#dmsg').classList.remove('mut'); toast(m,true); $('#dc').select(); };
     if(!p) return bad('No existe el código '+v);
     if(p.status!=='aceptado') return bad(p.full_name+' ('+pad(p.code)+') no está aceptado');
+    if(!p.checked_in_at) return bad(p.full_name+' ('+pad(p.code)+') no ha hecho el check-in. Primero tiene que pasar por un punto de check-in.');
     if(came.has(p.id)) return bad(p.full_name+' ('+pad(p.code)+') ya entró a las '+hm(came.get(p.id)));
     if(!reg.has(p.id) && !confirm(p.full_name+' ('+pad(p.code)+') no está apuntado a esta actividad.'+(act.capacity&&bk.length>=act.capacity?' El aforo está completo.':'')+' ¿Dejarle entrar igualmente?')) return;
     if(stOf(act)!=='open' && !confirm('Esta actividad '+(stOf(act)==='done'?'ya ha terminado':'aún no ha empezado')+'. ¿Dejar entrar igualmente?')) return;
@@ -1448,9 +1469,10 @@ async function vCena(){
   const QRI='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 12h10"/></svg>';
   const acts = await run(sb.from('activities').select('*').eq('kind','cena').order('starts_at'));
   const a = acts[0];
-  const P = await run(sb.from('participants').select('id,full_name,code,status,kind,menu,gluten_free,allergies,cena').order('full_name'));
+  const P = await run(sb.from('participants').select('id,full_name,code,status,kind,menu,gluten_free,allergies,cena,checked_in_at').order('full_name'));
   const ck = a ? await run(sb.from('checkins').select('participant_id,at').eq('activity_id',a.id)) : [];
   const gan = a ? await run(sb.from('sorteo_ganadores').select('*').eq('activity_id',a.id).order('created_at')) : [];
+  let cmax=10; try{ const sm=await sb.from('app_settings').select('value').eq('key','sorteo_cena_max').maybeSingle(); if(sm.data&&sm.data.value!=null) cmax=+sm.data.value; }catch(e){}
   cenaWin = gan.map(g=>g.participant_id); gan.forEach(g=>{ const q=P.find(p=>p.id===g.participant_id); if(q){ q._prize=g.prize; q._proof=g.proof||null; } });
   const came = new Map(ck.map(x=>[x.participant_id,x.at]));
   const al=x=>!!(x.allergies&&x.allergies.trim()), V=x=>x.menu==='vegetariano', N=x=>x.menu==='no_vegetariano', S=x=>!V(x)&&!N(x);
@@ -1495,15 +1517,15 @@ async function vCena(){
   } else {
     const dentro=com.filter(x=>came.has(x.id)), faltan=com.filter(x=>!came.has(x.id));
     const extra=[];
-    const pool=dentro.filter(x=>!cenaWin.includes(x.id));
+    const pool=dentro.filter(x=>!cenaWin.includes(x.id)&&x.checked_in_at);
     body=!a?'':`
     <div class="card"><h2>Puerta de la cena</h2>
       <div class="row qcr"><div class="qcw"><input id="dc" inputmode="numeric" autocomplete="off" placeholder="Código del participante"><button class="b ghost" id="dqr" type="button">${QRI}Escanear QR</button></div><button class="b red" id="dgo">Dejar entrar</button></div>
       <div id="dmsg" class="door-msg ${cenaLast?'':'mut'}">${cenaLast||'Escanea el QR o escribe el código. Solo entran comensales con inscripción aceptada.'}</div></div>
     <div class="stats ci insc"><div class="stat"><b>${com.length}</b>Comensales</div><div class="stat"><b>${dentro.length}</b>Han entrado</div><div class="stat"><b>${faltan.length}</b>Faltan por entrar</div>${extra.length?`<div class="stat bag"><b>${extra.length}</b>Sin reserva de cena</div>`:''}</div>
     <div class="card"><h2>Sorteo entre los presentes</h2>
-      <div class="mut">Participan los que han entrado a la cena (${pool.length} en el bombo${cenaWin.length?', ganadores anteriores excluidos':''}).</div>
-      <div class="row" style="margin-top:10px"><input id="prz" placeholder="Premio (opcional)" style="flex:1;min-width:150px"><input id="seed" placeholder="Semilla pública (opcional)" style="flex:1;min-width:150px"><button class="b red" id="draw" ${pool.length?'':'disabled'}>Sortear</button></div>
+      <div class="mut">Participan los que han entrado a la cena y tienen el check-in hecho (${pool.length} en el bombo${cenaWin.length?', ganadores anteriores excluidos':''}). Regalos sorteados: <b>${cenaWin.length}</b> de <b>${cmax}</b> (${cmax?Math.round(cenaWin.length*100/cmax):0} %).</div>
+      <div class="row" style="margin-top:10px"><input id="prz" placeholder="Premio (opcional)" style="flex:1;min-width:150px"><input id="seed" placeholder="Semilla pública (opcional)" style="flex:1;min-width:150px"><button class="b red" id="draw" ${pool.length&&cenaWin.length<cmax?'':'disabled'}>Sortear</button></div>
       <div class="mut" style="margin-top:6px">Sorteo verificable: el ganador sale de la semilla y de la lista de códigos del bombo, y cualquiera puede repetir la cuenta. Si dejas la semilla vacía se genera una al azar; si anuncias una antes (por ejemplo, un número público), escríbela aquí.</div>
       <div id="win" class="door-msg">${cenaDrawn||''}</div>
       ${cenaWin.length?`<h3>Ganadores</h3>`+cenaWin.map(id=>{const x=P.find(p=>p.id===id);return `<div>${x.code?pad(x.code)+' · ':''}<b>${esc(x.full_name)}</b>${x._prize?' · '+esc(x._prize):''}${x._proof?`<details style="margin:2px 0 6px"><summary class="mut" style="cursor:pointer">Comprobante</summary><pre style="white-space:pre-wrap;word-break:break-all;font-size:12px;background:#f5f5f5;padding:8px;border-radius:8px">${esc(x._proof)}</pre></details>`:''}</div>`}).join('')+`<div class="row" style="margin-top:8px"><button class="b sm ghost" id="wreset">Reiniciar sorteo</button></div>`:''}
@@ -1535,12 +1557,13 @@ async function vCena(){
       const bad=m=>{ cenaLast=`<b style="color:#AA132E">✗ ${m}</b>`; $('#dmsg').innerHTML=cenaLast; $('#dmsg').classList.remove('mut'); toast(m,true); $('#dc').select(); };
       if(!p) return bad('No existe el código '+v);
       if(p.status!=='aceptado') return bad(p.full_name+' ('+pad(p.code)+') no está aceptado');
+    if(!p.checked_in_at) return bad(p.full_name+' ('+pad(p.code)+') no ha hecho el check-in. Primero tiene que pasar por un punto de check-in.');
       if(came.has(p.id)) return bad(p.full_name+' ('+pad(p.code)+') ya entró a las '+hm(came.get(p.id)));
             try{ await run(sb.rpc('admin_checkin',{p_code:code,p_activity:a.id})); cenaLast=`<b style="color:#2e7d32">✓ ${esc(p.full_name)} (${pad(p.code)}) puede pasar</b>`+(V(p)?' · Vegetariano':N(p)?' · No vegetariano':'')+(p.gluten_free?' · Sin gluten':'')+(al(p)?' · Alergias: '+esc(p.allergies):''); toast('✓ '+p.full_name); vCena(); }catch{}
     };
     $('#dgo').onclick=go; $('#dc').onkeydown=e=>{ if(e.key==='Enter') go(); };
     $('#dqr').onclick=()=>scanQR(txt=>{ const m=String(txt).match(/(\d+)(?!.*\d)/); if(!m){ toast('QR no válido',true); return; } $('#dc').value=String(parseInt(m[1],10)); go(); });
-    $('#draw').onclick=async()=>{ if(!pool.length) return; const byCode=new Map(pool.filter(x=>x.code).map(x=>[String(x.code).padStart(3,'0'),x])); const codes=[...byCode.keys()]; if(!codes.length) return;
+    $('#draw').onclick=async()=>{ if(!pool.length||cenaWin.length>=cmax) return; const byCode=new Map(pool.filter(x=>x.code).map(x=>[String(x.code).padStart(3,'0'),x])); const codes=[...byCode.keys()]; if(!codes.length) return;
       let seed=($('#seed').value||'').trim(); if(!seed){ const r=new Uint8Array(16); crypto.getRandomValues(r); seed=[...r].map(b=>b.toString(16).padStart(2,'0')).join(''); }
       const c=await drawCalc(codes,seed); const w=byCode.get(c.winner); const pr=$('#prz').value.trim(); w._prize=pr; const proof=proofText(c,seed);
       cenaDrawn=`<span style="font-size:26px;color:#AA132E"><b>${w.code?pad(w.code)+' · ':''}${esc(w.full_name)}</b></span>${pr?'<div class="mut">'+esc(pr)+'</div>':''}<details open style="margin-top:8px"><summary class="mut">Comprobante del sorteo</summary><pre style="white-space:pre-wrap;word-break:break-all;font-size:12px;background:#f5f5f5;padding:8px;border-radius:8px;text-align:left">${esc(proof)}</pre></details>`;
