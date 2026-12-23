@@ -10,6 +10,7 @@ try{var s=localStorage.getItem('pcLang');if(LANGS.indexOf(s)>=0)LANG=s;else{var 
 var D=[
 ['Club al que perteneces','Club you belong to','Clube a que pertences'],
 ['Ninguno','None','Nenhum'],
+['Otro club de España','Other club in Spain','Outro clube de Espanha'],
 ['Club CAS','CAS Club','Clube CAS'],
 ['Club Nabaín','Nabaín Club','Clube Nabaín'],
 ['Confirmar inscripción','Confirm registration','Confirmar inscrição'],
