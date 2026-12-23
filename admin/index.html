@@ -26,6 +26,15 @@ nav button.on{background:#26262a;color:#fff;font-weight:600;border-left-color:va
 .phd .seg{display:flex;gap:26px;background:none;padding:0;border-radius:0;margin:18px 0 18px;border-bottom:1px solid var(--line);overflow-x:auto}
 .phd .seg button{border:0;background:none;box-shadow:none;border-radius:0;padding:10px 0 11px;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap;font-size:15px}
 .phd .seg button.on{background:none;box-shadow:none;color:var(--ink);font-weight:700;border-bottom-color:var(--red)}
+
+.tdc{background:#fafafa;border:1px solid #eee;border-radius:14px;padding:14px!important;margin-top:12px}.tdh{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}.tdh b{font-size:16px}
+.tgen{background:#fff;border:1px solid #ececec;border-radius:12px;padding:10px 12px;margin-bottom:8px}.tgl{font-size:12px;font-weight:700;color:#555;margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em}
+.tgr{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}.tgr .tl{font-size:12px;color:#666;gap:4px}
+.tgr select{height:40px;min-width:92px;padding:0 30px 0 12px;border:1px solid #d9d9de;border-radius:10px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23666' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 11px center;appearance:none;-webkit-appearance:none;font:inherit;font-size:15px;color:#111;cursor:pointer}
+.tgr select:focus{outline:2px solid #AA132E33;border-color:#AA132E}.tbtn{height:40px;min-width:96px;border-radius:10px!important;padding:0 16px!important}
+.tman{margin-bottom:10px}.tsv{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px dashed #e4e4e4}.tsave{height:40px;border-radius:10px!important;padding:0 18px!important}.tsave:disabled{cursor:default}.tsave.ghost:disabled{opacity:.55}.tsave.okb{background:#e7f5ea!important;color:#1d6b2f!important;border:1px solid #b9dcc1!important;opacity:1}.tdirty{font-size:13px;color:#b45309;font-weight:600}
+.ohd{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;margin-bottom:4px}.olg{margin-left:auto;font-size:12px;color:#777;display:flex;align-items:center;gap:5px}.olg i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-left:8px}.olg .o0{background:#eef6ee;border:1px solid #b9d8b9}.olg .o1{background:#fff3e0;border:1px solid #f0c78a}.olg .o2{background:#fbe9ec;border:1px solid #e5a3ae}
+.dlab{display:block;margin-bottom:8px}.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}.acell{border:1px solid #e3e3e3;border-radius:12px;padding:8px 0;text-align:center;background:#fff;line-height:1.2}.acell b{display:block;font-size:15px}.acell i{font-style:normal;font-size:12px;font-weight:600;color:#6b7280}.acell.few{background:#fff8ec;border-color:#f0c78a}.acell.few i{color:#b45309}.acell.full{background:#fbe9ec;border-color:#e5a3ae}.acell.full i{color:#AA132E}
 @media(max-width:820px){.ph-top h1{font-size:22px}}
 .ng{font-size:10.5px;text-transform:uppercase;letter-spacing:.12em;color:#6f6f76;padding:16px 14px 5px}
 .sysl{margin-top:auto;display:flex;flex-direction:column;padding-top:10px}
@@ -1279,18 +1288,27 @@ async function vBarr(){
   const rangeTxtOf=a=>{ const w=twOf(a.id); return TD.map(d=>w[d].length?`${DAYLAB[d].slice(0,3)} ${w[d][0]}–${w[d][w[d].length-1]}`:'').filter(Boolean).join(' · '); };
   const addMin=(h,m)=>{ const [H,M]=h.split(':').map(Number); const t=H*60+M+m; return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0'); };
   const gen=(f,l,i)=>{ const toM=x=>{const [H,M]=x.split(':').map(Number);return H*60+M;}; const out=[]; for(let t=toM(f);t<=toM(l)&&i>0;t+=i) out.push(String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')); return out; };
+  const tm2=x=>{const [H,M]=x.split(':').map(Number);return H*60+M;};
+  const tOpts=(cur,none)=>{ const out=[]; for(let m=360;m<=1260;m+=5){ const h=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); out.push(h); } if(cur&&!out.includes(cur)){ out.push(cur); out.sort(); } return out.map(h=>`<option value="${h}"${h===cur?' selected':''}>${h}</option>`).join(''); };
+  const iOpts=cur=>{ const l=[10,15,20,30,45,60,75,90,105,120,150,180]; if(cur&&!l.includes(cur)){ l.push(cur); l.sort((a,b)=>a-b); } return l.map(v=>`<option value="${v}"${v===cur?' selected':''}>${v>=60&&v%30===0?(v/60)+' h':v>60&&v%15===0?Math.floor(v/60)+' h '+(v%60)+' min':v+' min'}</option>`).join(''); };
+  const tcfg={};
+  const cfg=d=>{ if(!tcfg[d]){ const w=tw[d]; tcfg[d]=w.length>1?{f:w[0],l:w[w.length-1],i:tm2(w[1])-tm2(w[0])}:{f:'09:00',l:'15:45',i:45}; } return tcfg[d]; };
+  const resetCfg=()=>{ Object.keys(tcfg).forEach(k=>delete tcfg[k]); };
+  const readCfg=d=>{ const f=$('#tf_'+d),l=$('#tl_'+d),i=$('#ti_'+d); if(f&&l&&i) tcfg[d]={f:f.value,l:l.value,i:+i.value}; };
   const drawTurnos=()=>{
     const cur0=acts.find(x=>x.id===barrSel); const saved=slotsOf(cur0);
     const tOp=window.__tOpen===undefined?!saved.length:window.__tOpen;
     $('#tcard').innerHTML=`<details${tOp?' open':''} ontoggle="window.__tOpen=this.open"><summary style="cursor:pointer;font-weight:700;font-size:16px">Turnos de entrada de este barranco <span class="mut" style="font-weight:400">${saved.length?rangeTxtOf(cur0)+' · '+saved.length+' turnos':'sin definir'}</span></summary>
     <div class="mut" style="margin:8px 0">Cada barranco tiene sus propios turnos (por ejemplo, cada 30 min en uno y cada hora y media en otro). El cupo por turno se ajusta debajo.</div>
-    <div class="row" style="margin:0 0 8px"><label class="tl">Copiar los turnos de<select id="cpf"><option value="">Elige un barranco…</option>${acts.filter(x=>x.id!==barrSel).map(x=>`<option value="${x.id}">${esc(x.title)}</option>`).join('')}</select></label><button class="b sm ghost" data-cp="1">Copiar al editor</button></div>
-    ${TD.map(d=>`<div class="tday"><div class="row"><b style="min-width:90px">${DAYLAB[d].replace('Sáb','Sábado').replace('Dom','Domingo')}</b>
-      <label class="tl">Primera<input type="time" id="tf_${d}" value="09:00"></label><label class="tl">Última<input type="time" id="tl_${d}" value="15:45"></label><label class="tl">Cada (min)<input type="number" id="ti_${d}" value="45" min="5" step="5" style="width:80px"></label>
-      <button class="b sm" data-tg="${d}">Generar</button>
-      <label class="tl">Añadir turno<input type="time" id="ta_${d}"></label><button class="b sm ghost" data-ta="${d}">+</button></div>
+    <div class="tgr" style="margin:0 0 4px"><label class="tl">Copiar los turnos de<select id="cpf" style="min-width:200px"><option value="">Elige un barranco…</option>${acts.filter(x=>x.id!==barrSel).map(x=>`<option value="${x.id}">${esc(x.title)}</option>`).join('')}</select></label><button class="b sm ghost tbtn" data-cp="1">Copiar al editor</button></div>
+    ${TD.map(d=>{ const c=cfg(d), dirty=JSON.stringify(tw[d])!==JSON.stringify(twOf(barrSel)[d]), just=!dirty&&window.__tJust&&window.__tJust[barrSel+d], dn=d==='2027-06-12'?'sábado':'domingo';
+      return `<div class="tday tdc"><div class="tdh"><b>${DAYLAB[d].replace('Sáb','Sábado').replace('Dom','Domingo')}</b><span class="mut">${tw[d].length} turnos</span></div>
+      <div class="tgen"><div class="tgl">Generar automáticamente</div>
+        <div class="tgr"><label class="tl">Primera<select id="tf_${d}">${tOpts(c.f)}</select></label><label class="tl">Última<select id="tl_${d}">${tOpts(c.l)}</select></label><label class="tl">Cada<select id="ti_${d}">${iOpts(c.i)}</select></label><button class="b sm tbtn" data-tg="${d}">Generar</button></div></div>
+      <div class="tgen tman"><div class="tgl">Añadir un turno suelto</div>
+        <div class="tgr"><label class="tl">Hora<select id="ta_${d}"><option value="">Elige…</option>${tOpts('',true)}</select></label><button class="b sm ghost tbtn" data-ta="${d}">+ Añadir</button></div></div>
       <div class="tchips">${tw[d].map(h=>`<span class="tchip">${h}<button data-tx="${d}|${h}" title="Quitar">×</button></span>`).join('')||'<span class="mut">Sin turnos</span>'}</div>
-      <div class="row" style="margin-top:8px"><button class="b sm red" data-ts="${d}">Guardar turnos del ${d==='2027-06-12'?'sábado':'domingo'}</button>${d==='2027-06-13'&&tw['2027-06-12'].length?'<button class="b sm ghost" data-tc="1">Copiar los del sábado</button>':''}</div></div>`).join('')}
+      <div class="tsv"><button class="b sm tsave ${dirty?'red':just?'okb':'ghost'}" data-ts="${d}"${dirty?'':' disabled'}>${dirty?'Guardar turnos del '+dn:just?'✓ Guardado':'Sin cambios'}</button>${dirty?'<span class="tdirty">● Cambios sin guardar</span>':''}${d==='2027-06-13'&&tw['2027-06-12'].length?'<button class="b sm ghost tsave" data-tc="1">Copiar los del sábado</button>':''}</div></div>`}).join('')}
     </details>`;
   };
   await loadBM();
@@ -1319,7 +1337,7 @@ async function vBarr(){
       L.innerHTML=`<div class="row" style="margin:6px 0 10px"><button class="backbtn" data-back="1"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Todos los barrancos</button><button class="b sm ghost" style="margin-left:auto" data-e="${sel.id}">Editar</button></div>
       <div class="stats"><div class="stat"><b>${t.n}${sel.capacity?' / '+sel.capacity:''}</b>Personas apuntadas</div><div class="stat"><b>${t.g}</b>Grupos</div><div class="stat"><b>${sel.capacity||'—'}</b>Plazas por turno</div></div>
       <div class="card" id="tcard"></div>
-      ${slotsOf(sel).length?`<div class="card">${TD.map(d=>twOf(sel.id)[d].length?`<div class="tday"><b>${DAYLAB[d].replace('Sáb','Sábado').replace('Dom','Domingo')}</b><div class="tchips">${twOf(sel.id)[d].map(h=>{const n=occ[sel.id+'|'+h+'|'+d]||0,cp=BM.cupo,full=cp!=null&&n>=cp;return `<span class="tocc${full?' full':n?' some':''}"><b>${h}</b>${n} / ${cp}</span>`;}).join('')}</div></div>`:'').join('')}</div>`:'<div class="card mut">Define primero los turnos de entrada (arriba).</div>'}
+      ${slotsOf(sel).length?`<div class="card"><div class="ohd"><b>Plazas por turno</b><span class="mut">apuntados / ${BM.cupo}</span><span class="olg"><i class="o0"></i>con sitio<i class="o1"></i>≤3 plazas<i class="o2"></i>completo</span></div>${TD.map(d=>twOf(sel.id)[d].length?`<div class="tday"><b class="dlab">${DAYLAB[d].replace('Sáb','Sábado').replace('Dom','Domingo')}</b><div class="agrid">${twOf(sel.id)[d].map(h=>{const n=occ[sel.id+'|'+h+'|'+d]||0,cp=BM.cupo,full=n>=cp,few=!full&&cp-n<=3;return `<div class="acell${full?' full':few?' few':''}"><b>${h}</b><i>${n}/${cp}</i></div>`;}).join('')}</div></div>`:'').join('')}</div>`:'<div class="card mut">Define primero los turnos de entrada (arriba).</div>'}
       ${ficha(sel)}`; drawTurnos(); return; }
     const q=barrQ.trim().toLowerCase();
     let list=acts.filter(a=>(!q||(a.title+' '+(a.place||'')).toLowerCase().includes(q))&&(barrDay==='all'||(barrDay==='none'?!a.capacity:true)));
@@ -1338,19 +1356,19 @@ async function vBarr(){
   $('#newb').onclick=()=>open(null); $('#cl').onclick=()=>$('#fc').classList.add('hide');
   $('#dl').onclick=async()=>{ if(await delAct(cur.id)) vBarr(); };
   f.onsubmit=async e=>{ e.preventDefault(); INFO.parkings=parkParse($('#parks').value); INFO.secuencia=$('#seq').value.trim(); f.dataset.info=JSON.stringify(INFO); await saveAct(f,'barranco'); vBarr(); };
-  $('#main').onchange=async e=>{ const i=e.target.closest('input.cq'); if(!i) return; const [d,h]=i.dataset.cq.split('|'); const v=i.value===''?null:Math.max(0,parseInt(i.value,10)); if(v!==null&&isNaN(v)) return;
+  $('#main').onchange=async e=>{ const sc=e.target.closest('select[id^="tf_"],select[id^="tl_"],select[id^="ti_"]'); if(sc){ readCfg(sc.id.slice(3)); return; } const i=e.target.closest('input.cq'); if(!i) return; const [d,h]=i.dataset.cq.split('|'); const v=i.value===''?null:Math.max(0,parseInt(i.value,10)); if(v!==null&&isNaN(v)) return;
     try{ await run(sb.rpc('admin_set_cupo',{p_activity:i.dataset.a,p_slot:isoOf(d,h),p_capacity:v})); toast(v===null?'Cupo general':'Cupo del turno '+h+': '+v); vBarr(); }catch{} };
   $('#main').onclick=e=>{ const t=e.target;
     const b=t.closest('[data-e]'); if(b) return open(acts.find(x=>x.id===b.dataset.e));
     if(t.closest('[data-back]')){ barrSel=null; return drawList(); }
     const d=t.closest('[data-bd]'); if(d){ barrDay=d.dataset.bd; return drawList(); }
-    const tg=t.closest('[data-tg]'); if(tg){ const k=tg.dataset.tg; tw[k]=gen($('#tf_'+k).value||'09:00',$('#tl_'+k).value||'15:45',+$('#ti_'+k).value||45); return drawTurnos(); }
-    const ta=t.closest('[data-ta]'); if(ta){ const k=ta.dataset.ta, v=$('#ta_'+k).value; if(v&&!tw[k].includes(v)){ tw[k]=[...tw[k],v].sort(); } return drawTurnos(); }
+    const tg=t.closest('[data-tg]'); if(tg){ const k=tg.dataset.tg; readCfg(k); const c=tcfg[k]; if(tm2(c.l)<tm2(c.f)) return toast('La última hora debe ser posterior a la primera'); tw[k]=gen(c.f,c.l,c.i); return drawTurnos(); }
+    const ta=t.closest('[data-ta]'); if(ta){ const k=ta.dataset.ta, v=$('#ta_'+k).value; if(!v) return toast('Elige la hora del turno'); if(!tw[k].includes(v)){ tw[k]=[...tw[k],v].sort(); } return drawTurnos(); }
     const tx=t.closest('[data-tx]'); if(tx){ const [k,h]=tx.dataset.tx.split('|'); tw[k]=tw[k].filter(x=>x!==h); return drawTurnos(); }
-    if(t.closest('[data-tc]')){ tw['2027-06-13']=[...tw['2027-06-12']]; return drawTurnos(); }
-    const cp=t.closest('[data-cp]'); if(cp){ const v=$('#cpf').value; if(!v) return toast('Elige un barranco'); tw=twOf(v); return drawTurnos(); }
-    const ts=t.closest('[data-ts]'); if(ts){ const k=ts.dataset.ts; run(sb.rpc('admin_set_barranco_turnos',{p_activity:barrSel,p_day:k,p_times:tw[k]})).then(()=>{ (TB[barrSel]=TB[barrSel]||{})[k]=tw[k].slice(); window.__tOpen=true; toast('Turnos guardados'); drawList(); }).catch(e=>toast(e.message||'Error')); return; }
-    const c=t.closest('[data-s]'); if(c){ barrSel=c.dataset.s; tw=twOf(barrSel); window.__tOpen=undefined; drawList(); window.scrollTo({top:0}); } };
+    if(t.closest('[data-tc]')){ tw['2027-06-13']=[...tw['2027-06-12']]; delete tcfg['2027-06-13']; return drawTurnos(); }
+    const cp=t.closest('[data-cp]'); if(cp){ const v=$('#cpf').value; if(!v) return toast('Elige un barranco'); tw=twOf(v); resetCfg(); return drawTurnos(); }
+    const ts=t.closest('[data-ts]'); if(ts){ const k=ts.dataset.ts; ts.disabled=true; ts.textContent='Guardando…'; run(sb.rpc('admin_set_barranco_turnos',{p_activity:barrSel,p_day:k,p_times:tw[k]})).then(()=>{ (TB[barrSel]=TB[barrSel]||{})[k]=tw[k].slice(); window.__tOpen=true; (window.__tJust=window.__tJust||{})[barrSel+k]=true; toast('Turnos guardados'); drawList(); }).catch(e=>{ toast(e.message||'Error'); drawTurnos(); }); return; }
+    const c=t.closest('[data-s]'); if(c){ barrSel=c.dataset.s; tw=twOf(barrSel); resetCfg(); window.__tOpen=undefined; drawList(); window.scrollTo({top:0}); } };
 }
 
 /* ---------- cena ---------- */
