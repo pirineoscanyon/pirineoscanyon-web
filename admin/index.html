@@ -868,7 +868,7 @@ function fillForm(f,a){
     if(el.name==='starts_at'||el.name==='ends_at') el.value=toLocalInput(v); else if(el.name==='visible') el.value=String(a.visible); else el.value=v??''; }
 }
 async function saveAct(f,kindFixed){
-  const {id,o}=readForm(f); if(kindFixed) o.kind=kindFixed; if(o.kind==='barranco') o.capacity=(typeof BM!=='undefined'&&BM.cupo)||10; if(f.dataset.info) o.info=JSON.parse(f.dataset.info);
+  const {id,o}=readForm(f); if(kindFixed) o.kind=kindFixed; if(o.kind==='barranco') o.capacity=(typeof BM!=='undefined'&&BM.cupo)||8; if(f.dataset.info) o.info=JSON.parse(f.dataset.info);
   await run(id ? sb.from('activities').update(o).eq('id',id) : sb.from('activities').insert(o));
   toast('Guardado');
 }
@@ -1552,7 +1552,7 @@ async function vCena(){
 const cnt0=(arr,fn)=>arr.filter(fn).length;
 
 /* ---------- quién está dónde (barrancos en vivo) ---------- */
-let BM={margen:30,descanso:60,cupo:10}; // minutos: cortesía antes de avisar y descanso entre barrancos (tabla app_settings)
+let BM={margen:30,descanso:60,cupo:8}; // minutos: cortesía antes de avisar y descanso entre barrancos (tabla app_settings)
 async function loadBM(){ try{ const r=await run(sb.from('app_settings').select('key,value')); r.forEach(x=>{ if(x.key==='barr_margen')BM.margen=+x.value; if(x.key==='barr_descanso')BM.descanso=+x.value; if(x.key==='barr_cupo')BM.cupo=+x.value; }); }catch(e){} return BM; }
 const waNum = p => { let d=String(p||'').replace(/\D/g,''); if(d.length===9) d='34'+d; return d; };
 const waLink = (p,t) => { const n=waNum(p); return n ? `https://wa.me/${n}?text=${encodeURIComponent(t)}` : ''; };
