@@ -1560,7 +1560,19 @@ const fmtDur = m => { m=Math.max(0,Math.round(m)); const h=Math.floor(m/60), r=m
 let barrMode='gest';
 const barrTabsHtml=()=>`<div class="seg" style="margin:0"><button data-bm="gest" class="${barrMode==='gest'?'on':''}">Gestión y plazas</button><button data-bm="seg" class="${barrMode==='seg'?'on':''}">Seguimiento en vivo</button></div>`;
 const bindBarrTabs=()=>document.querySelectorAll('[data-bm]').forEach(b=>b.onclick=()=>{ barrMode=b.dataset.bm; show('barr'); });
-let live=null, dondeFilter='';
+let live=null, dondeFilter='', demoSeg=false, demoGrs=null, demoMem=null;
+function makeDemo(bAll){
+  const N=['Marta Lasaosa','Jorge Pueyo','Elena Abadía','Pablo Ríos','Carla Moreno','Iván Serrano','Lucía Navarro','Hugo Castán','Sara Bielsa','Diego Palacín','Nuria Fanlo','Adrián Mur','Irene Solanilla','Raúl Campo','Clara Escartín','Óscar Buil','Laia Ferrer','Marc Puig','Ana Lopes','Rui Costa','Sofia Pinto','João Dias','Paula Ibarz','Dani Gracia'];
+  const T=Date.now(), M=60000, grs=[], mem=[]; let k=0, code=100;
+  const sc=[{st:'en_ruta',off:-95},{st:'en_ruta',off:-330,late:1},{st:'apuntado',off:-55},{st:'apuntado',off:70},{st:'finalizado',off:-400},{st:'en_ruta',off:-150}];
+  bAll.forEach((b,i)=>{ [0,1,2].forEach(j=>{ const c=sc[(i+j*2)%sc.length]; if((i+j)%3===2&&!c.late&&c.st==='apuntado'&&c.off>0&&i%2) return;
+    const size=3+((i+j)%4), id='demo-'+b.id+'-'+j, slot=T+(c.off)*M;
+    const act={id:b.id,title:b.title,starts_at:new Date(slot).toISOString(),ends_at:null,duration_min:180,approach_min:30,return_min:20};
+    const led=N[k%N.length]; const g={id,size,status:c.st,nota:null,slot_at:null,started_at:c.st==='apuntado'?null:new Date(slot+5*M).toISOString(),finished_at:c.st==='finalizado'?new Date(slot+250*M).toISOString():null,activity:act,leader:{full_name:led,code:code+k,phone:'6000000'+String(10+k).padStart(2,'0')},starter:null,finisher:null};
+    if(k===1) g.nota='Uno del grupo con rampa en el tobillo; van más despacio.';
+    grs.push(g); for(let m=0;m<size;m++){ const n=N[(k+m)%N.length]; mem.push({group_id:id,participant:{full_name:n,code:code+k+m}}); } k++; }); });
+  return {grs,mem};
+}
 async function vDonde(){
   await loadBM();
   const [grs,mem,acts,bAll] = await Promise.all([
@@ -1569,6 +1581,7 @@ async function vDonde(){
     run(sb.from('activities').select('id,kind,title,starts_at').neq('kind','barranco').neq('kind','cena').neq('kind','acreditacion').order('starts_at')),
     run(sb.from('activities').select('id,title').eq('kind','barranco').order('title'))
   ]);
+  if(demoSeg){ if(!demoGrs){ const d=makeDemo(bAll); demoGrs=d.grs; demoMem=d.mem; } grs.length=0; demoGrs.forEach(g=>grs.push(g)); mem.length=0; demoMem.forEach(m=>mem.push(m)); }
   grs.forEach(g=>{ if(g.slot_at&&g.activity) g.activity={...g.activity,starts_at:g.slot_at}; });
   const now=Date.now();
   const info = g => {
@@ -1618,10 +1631,12 @@ async function vDonde(){
   const nR=all.filter(x=>x.g.status==='en_ruta'), nW=all.filter(x=>x.g.status==='apuntado'), nF=all.filter(x=>x.g.status==='finalizado');
   const persDentro=nR.reduce((t,x)=>t+x.g.size,0);
   const head = `<div class="row" style="margin:0 0 12px"><h2 style="margin:0">Barrancos</h2>${barrTabsHtml()}</div>`;
+  const demoBtn = `<button class="b sm ghost" id="demotog">${demoSeg?'Salir de la simulación':'Ver simulación'}</button>`;
+  const demoBan = demoSeg?`<div class="card" style="background:#fff4dc;border-color:#e8c97a;margin:0 0 12px"><b>SIMULACIÓN</b> · datos inventados, no se guarda nada en la base de datos. Puedes pulsar Ha salido / Ha llegado / Nota para probar.</div>`:'';
   const secBtn = `<button class="b red secbtn" id="secopen">Quién está dentro ahora · ${persDentro} pers.</button>`;
   $('#main').innerHTML = `
-  ${head}
-  <div class="row" style="margin:0 0 12px;justify-content:space-between"><div class="mut">Se actualiza solo cada 30 s. Avisa a +${BM.margen} min del tiempo previsto o de la hora de salida.</div>${secBtn}</div>
+  ${head}${demoBan}
+  <div class="row" style="margin:0 0 12px;justify-content:space-between;gap:8px"><div class="mut">Se actualiza solo cada 30 s. Avisa a +${BM.margen} min del tiempo previsto o de la hora de salida.</div><div class="row" style="gap:8px">${demoBtn}${secBtn}</div></div>
   <div class="stats stl">
     <div class="stat"><b>${nR.length}</b>En ruta <small>${pc(nR.length)} · ${persDentro} pers.</small></div>
     <div class="stat"><b>${nW.length}</b>Sin salir <small>${pc(nW.length)}</small></div>
@@ -1637,7 +1652,9 @@ async function vDonde(){
     return `<div id="secov"><div class="secin"><div class="sech"><h2 style="margin:0">Quién está dentro ahora</h2><div class="mut">${new Date().toLocaleString('es-ES',{weekday:'long',hour:'2-digit',minute:'2-digit'})} · ${persDentro} personas en ${nR.length} grupos</div><div class="secb noprint"><button class="b red" id="secprint">Imprimir</button> <button class="b ghost" id="secclose">Cerrar</button></div></div>
     ${bs.map(({b,gs})=>`<div class="secb2"><h3>${esc(b.title)} <span class="mut">· ${gs.reduce((t,x)=>t+x.g.size,0)} pers.</span></h3>${gs.map(x=>`<div class="secg"><div><b>Turno ${hm(x.g.activity.starts_at)}</b> · salió ${hm(x.g.started_at)}${x.deadline?' · vuelta prevista '+hm(new Date(x.deadline-BM.margen*60000)):''}${x.late?' · <b style="color:#AA132E">SIN LLEGAR</b>':''}</div><div>Cabeza: ${lead(x)} · ${x.g.leader.phone?`<a href="tel:${esc((x.g.leader.phone||'').replace(/[^\d+]/g,''))}">${esc(x.g.leader.phone)}</a>`:'sin teléfono'}</div><div class="mut">${people(x)||'—'}</div>${noteTxt(x)}</div>`).join('')}</div>`).join('')||'<p class="mut">Ahora mismo no hay ningún grupo en ruta.</p>'}</div></div>`; };
   $('#secopen').onclick = () => { const o=document.getElementById('secov'); if(o) o.remove(); document.body.insertAdjacentHTML('beforeend',secHtml()); document.getElementById('secclose').onclick=()=>document.getElementById('secov').remove(); document.getElementById('secprint').onclick=()=>window.print(); };
-  $('#main').onclick = async e => { const n=e.target.closest('[data-gn]'); if(n){ const g=grs.find(r=>r.id===n.dataset.gn); const v=prompt('Nota de incidencia (vacío para borrar):', (g&&g.nota)||''); if(v===null) return; await run(sb.rpc('group_set_note',{p_group:n.dataset.gn,p_note:v.trim()||null})); toast('Nota guardada'); vDonde(); return; } const b=e.target.closest('[data-g]'); if(!b) return;
+  $('#demotog').onclick = () => { demoSeg=!demoSeg; demoGrs=null; vDonde(); };
+  $('#main').onclick = async e => { const n=e.target.closest('[data-gn]'); if(n){ const g=grs.find(r=>r.id===n.dataset.gn); const v=prompt('Nota de incidencia (vacío para borrar):', (g&&g.nota)||''); if(v===null) return; if(demoSeg){ if(g) g.nota=v.trim()||null; toast('Nota guardada (simulación)'); vDonde(); return; } await run(sb.rpc('group_set_note',{p_group:n.dataset.gn,p_note:v.trim()||null})); toast('Nota guardada'); vDonde(); return; } const b=e.target.closest('[data-g]'); if(!b) return;
+    if(demoSeg){ const g=grs.find(r=>r.id===b.dataset.g); if(g){ g.status=b.dataset.s; const t=new Date().toISOString(); if(g.status==='en_ruta') g.started_at=t; else g.finished_at=t; } toast('Simulación: grupo actualizado'); vDonde(); return; }
     await run(sb.rpc('group_set_status',{p_group:b.dataset.g,p_status:b.dataset.s})); toast('Grupo actualizado'); vDonde(); };
 }
 
