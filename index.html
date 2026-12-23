@@ -45,6 +45,7 @@ body{font-family:Barlow,system-ui,sans-serif;color:var(--paper);background:var(-
 .date .l1{display:block;margin-bottom:.1em}
 .date em{font-style:normal;color:#fff;background:var(--red);padding:.02em .12em;margin-left:-.12em;display:inline-block;line-height:1.05;transition:background .2s}
 .datebtn:hover .date em{background:#c4163a}
+.tcap{font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.22em;text-transform:uppercase;font-size:clamp(.85rem,1.4vw,1.05rem);color:#fff;margin:0 0 10px;text-align:left}.tnote{margin:14px 0 0;width:max-content;max-width:100%;font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:clamp(.78rem,1.2vw,.95rem);color:#fff;border:1px solid var(--red);border-radius:999px;padding:6px 16px;text-align:left}
 .timer{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(17,17,17,.55);font-family:'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}
 .timer>div{padding:clamp(14px,2.2vw,28px) 0;text-align:center;position:relative}
 .timer>div+div::before{content:":";position:absolute;left:-.32em;top:clamp(14px,2.2vw,28px);font-size:clamp(2.2rem,5.6vw,5rem);line-height:1;font-weight:600;color:var(--red);width:.64em;text-align:center}
@@ -124,12 +125,14 @@ body{font-family:Barlow,system-ui,sans-serif;color:var(--paper);background:var(-
         <a role="menuitem" href="pirineos-canyon-2027.ics" download>Apple / iPhone / Outlook (.ics)</a>
       </div>
     </div>
+    <div class="tcap" data-i="cap">Faltan para el encuentro</div>
     <div class="timer">
       <div><b id="d">---</b><small data-i="u_dias">días</small></div>
       <div><b id="h">--</b><small data-i="u_horas">horas</small></div>
       <div><b id="m">--</b><small data-i="u_min">min</small></div>
       <div><b id="s">--</b><small data-i="u_seg">seg</small></div>
     </div>
+    <div class="tnote" data-i="insc">Inscripciones: fecha por anunciar</div>
   </section>
 </main>
 <div class="band">
@@ -208,13 +211,13 @@ body{font-family:Barlow,system-ui,sans-serif;color:var(--paper);background:var(-
 <script>
 (function(){
   var D={
-  es:{tag:"Encuentro de barranquismo en el Pirineo aragonés. Programa, barrancos e inscripciones, muy pronto.",ig:"Síguenos en Instagram",mes:"junio",u_dias:"días",u_horas:"horas",u_min:"min",u_seg:"seg",org:"Organizan",
+  es:{tag:"Encuentro de barranquismo en el Pirineo aragonés. Programa, barrancos e inscripciones, muy pronto.",ig:"Síguenos en Instagram",mes:"junio",u_dias:"días",u_horas:"horas",u_min:"min",u_seg:"seg",cap:"Faltan para el encuentro",insc:"Inscripciones: fecha por anunciar",org:"Organizan",
     maps:"Ver Boltaña en Google Maps",timer:"Cuenta atrás hasta el 11 de junio de 2027",cal:"Añadir 11 al 13 de junio de 2027 al calendario",calt:"Añadir al calendario",
     title:"Pirineos Canyon 2027 · 11 al 13 de junio · Boltaña",desc:"Pirineos Canyon 2027: encuentro de barranquismo en Boltaña (Huesca), 11 al 13 de junio de 2027.",ogt:"Pirineos Canyon 2027 · 11–13 junio · Boltaña",ogd:"Encuentro de barranquismo en el Pirineo.",loc:"es_ES",gd:"Encuentro de barranquismo en el Pirineo aragonés."},
-  en:{tag:"Canyoning gathering in the Aragonese Pyrenees. Programme, canyons and registration, coming soon.",ig:"Follow us on Instagram",mes:"June",u_dias:"days",u_horas:"hours",u_min:"min",u_seg:"sec",org:"Organised by",
+  en:{tag:"Canyoning gathering in the Aragonese Pyrenees. Programme, canyons and registration, coming soon.",ig:"Follow us on Instagram",mes:"June",u_dias:"days",u_horas:"hours",u_min:"min",u_seg:"sec",cap:"Until the gathering",insc:"Registration: date to be announced",org:"Organised by",
     maps:"See Boltaña on Google Maps",timer:"Countdown to 11 June 2027",cal:"Add 11–13 June 2027 to your calendar",calt:"Add to calendar",
     title:"Pirineos Canyon 2027 · 11–13 June · Boltaña",desc:"Pirineos Canyon 2027: canyoning gathering in Boltaña (Huesca, Spain), 11–13 June 2027.",ogt:"Pirineos Canyon 2027 · 11–13 June · Boltaña",ogd:"Canyoning gathering in the Pyrenees.",loc:"en_GB",gd:"Canyoning gathering in the Aragonese Pyrenees."},
-  pt:{tag:"Encontro de canyoning nos Pirenéus aragoneses. Programa, canyons e inscrições, em breve.",ig:"Segue-nos no Instagram",mes:"junho",u_dias:"dias",u_horas:"horas",u_min:"min",u_seg:"seg",org:"Organização",
+  pt:{tag:"Encontro de canyoning nos Pirenéus aragoneses. Programa, canyons e inscrições, em breve.",ig:"Segue-nos no Instagram",mes:"junho",u_dias:"dias",u_horas:"horas",u_min:"min",u_seg:"seg",cap:"Faltam para o encontro",insc:"Inscrições: data a anunciar",org:"Organização",
     maps:"Ver Boltaña no Google Maps",timer:"Contagem decrescente até 11 de junho de 2027",cal:"Adicionar 11 a 13 de junho de 2027 ao calendário",calt:"Adicionar ao calendário",
     title:"Pirineos Canyon 2027 · 11 a 13 de junho · Boltaña",desc:"Pirineos Canyon 2027: encontro de canyoning em Boltaña (Huesca, Espanha), 11 a 13 de junho de 2027.",ogt:"Pirineos Canyon 2027 · 11–13 junho · Boltaña",ogd:"Encontro de canyoning nos Pirenéus.",loc:"pt_PT",gd:"Encontro de canyoning nos Pirenéus aragoneses."}};
   var g=document.getElementById("gcal"),base=g.getAttribute("href");
