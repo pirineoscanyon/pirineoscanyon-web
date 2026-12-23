@@ -35,6 +35,15 @@ nav button.on{background:#26262a;color:#fff;font-weight:600;border-left-color:va
 .tman{margin-bottom:10px}.tsv{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px dashed #e4e4e4}.tsave{height:40px;border-radius:10px!important;padding:0 18px!important}.tsave:disabled{cursor:default}.tsave.ghost:disabled{opacity:.55}.tsave.okb{background:#e7f5ea!important;color:#1d6b2f!important;border:1px solid #b9dcc1!important;opacity:1}.tdirty{font-size:13px;color:#b45309;font-weight:600}
 .ohd{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;margin-bottom:4px}.olg{margin-left:auto;font-size:12px;color:#777;display:flex;align-items:center;gap:5px}.olg i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-left:8px}.olg .o0{background:#eef6ee;border:1px solid #b9d8b9}.olg .o1{background:#fff3e0;border:1px solid #f0c78a}.olg .o2{background:#fbe9ec;border:1px solid #e5a3ae}
 .dlab{display:block;margin-bottom:8px}.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}.acell{border:1px solid #e3e3e3;border-radius:12px;padding:8px 0;text-align:center;background:#fff;line-height:1.2}.acell b{display:block;font-size:15px}.acell i{font-style:normal;font-size:12px;font-weight:600;color:#6b7280}.acell.few{background:#fff8ec;border-color:#f0c78a}.acell.few i{color:#b45309}.acell.full{background:#fbe9ec;border-color:#e5a3ae}.acell.full i{color:#AA132E}
+
+/* compacto */
+.tdc{padding:10px 12px!important;margin-top:8px!important}.tdh{margin-bottom:6px!important}.tdh b{font-size:15px!important}
+.tgwrap{display:flex;flex-wrap:wrap;gap:8px 10px}.tgwrap .tgen{margin:0!important;padding:6px 10px!important;flex:1 1 auto}.tgl{margin-bottom:4px!important;font-size:11px!important}
+.tgr{gap:8px!important}.tgr select{height:34px!important;font-size:14px!important;min-width:80px!important;padding:0 26px 0 10px!important}.tbtn,.tsave{height:34px!important}.tgr .tl{gap:2px!important;font-size:11px!important}
+.tdc .tchips{margin-top:8px!important;gap:5px!important}.tchip{padding:2px 5px 2px 10px!important;font-size:12px!important}
+.tsv{margin-top:8px!important;padding-top:8px!important}
+.ohd{margin-bottom:0!important}.agrid{grid-template-columns:repeat(auto-fill,minmax(68px,1fr))!important;gap:6px!important}.acell{padding:5px 0!important;border-radius:10px!important}.acell b{font-size:14px!important}.acell i{font-size:11px!important}.dlab{margin-bottom:5px!important;font-size:13px}
+#tcard .tday.tdc+.tday{margin-top:8px}
 @media(max-width:820px){.ph-top h1{font-size:22px}}
 .ng{font-size:10.5px;text-transform:uppercase;letter-spacing:.12em;color:#6f6f76;padding:16px 14px 5px}
 .sysl{margin-top:auto;display:flex;flex-direction:column;padding-top:10px}
@@ -1299,14 +1308,14 @@ async function vBarr(){
     const cur0=acts.find(x=>x.id===barrSel); const saved=slotsOf(cur0);
     const tOp=window.__tOpen===undefined?!saved.length:window.__tOpen;
     $('#tcard').innerHTML=`<details${tOp?' open':''} ontoggle="window.__tOpen=this.open"><summary style="cursor:pointer;font-weight:700;font-size:16px">Turnos de entrada de este barranco <span class="mut" style="font-weight:400">${saved.length?rangeTxtOf(cur0)+' · '+saved.length+' turnos':'sin definir'}</span></summary>
-    <div class="mut" style="margin:8px 0">Cada barranco tiene sus propios turnos (por ejemplo, cada 30 min en uno y cada hora y media en otro). El cupo por turno se ajusta debajo.</div>
+    <div class="mut" style="margin:8px 0">Cada barranco tiene sus propios turnos. Cupo: ${BM.cupo} personas por turno.</div>
     <div class="tgr" style="margin:0 0 4px"><label class="tl">Copiar los turnos de<select id="cpf" style="min-width:200px"><option value="">Elige un barranco…</option>${acts.filter(x=>x.id!==barrSel).map(x=>`<option value="${x.id}">${esc(x.title)}</option>`).join('')}</select></label><button class="b sm ghost tbtn" data-cp="1">Copiar al editor</button></div>
     ${TD.map(d=>{ const c=cfg(d), dirty=JSON.stringify(tw[d])!==JSON.stringify(twOf(barrSel)[d]), just=!dirty&&window.__tJust&&window.__tJust[barrSel+d], dn=d==='2027-06-12'?'sábado':'domingo';
       return `<div class="tday tdc"><div class="tdh"><b>${DAYLAB[d].replace('Sáb','Sábado').replace('Dom','Domingo')}</b><span class="mut">${tw[d].length} turnos</span></div>
-      <div class="tgen"><div class="tgl">Generar automáticamente</div>
+      <div class="tgwrap"><div class="tgen"><div class="tgl">Generar</div>
         <div class="tgr"><label class="tl">Primera<select id="tf_${d}">${tOpts(c.f)}</select></label><label class="tl">Última<select id="tl_${d}">${tOpts(c.l)}</select></label><label class="tl">Cada<select id="ti_${d}">${iOpts(c.i)}</select></label><button class="b sm tbtn" data-tg="${d}">Generar</button></div></div>
-      <div class="tgen tman"><div class="tgl">Añadir un turno suelto</div>
-        <div class="tgr"><label class="tl">Hora<select id="ta_${d}"><option value="">Elige…</option>${tOpts('',true)}</select></label><button class="b sm ghost tbtn" data-ta="${d}">+ Añadir</button></div></div>
+      <div class="tgen tman"><div class="tgl">Añadir uno suelto</div>
+        <div class="tgr"><label class="tl">Hora<select id="ta_${d}"><option value="">Elige…</option>${tOpts('',true)}</select></label><button class="b sm ghost tbtn" data-ta="${d}">+ Añadir</button></div></div></div>
       <div class="tchips">${tw[d].map(h=>`<span class="tchip">${h}<button data-tx="${d}|${h}" title="Quitar">×</button></span>`).join('')||'<span class="mut">Sin turnos</span>'}</div>
       <div class="tsv"><button class="b sm tsave ${dirty?'red':just?'okb':'ghost'}" data-ts="${d}"${dirty?'':' disabled'}>${dirty?'Guardar turnos del '+dn:just?'✓ Guardado':'Sin cambios'}</button>${dirty?'<span class="tdirty">● Cambios sin guardar</span>':''}${d==='2027-06-13'&&tw['2027-06-12'].length?'<button class="b sm ghost tsave" data-tc="1">Copiar los del sábado</button>':''}</div></div>`}).join('')}
     </details>`;
