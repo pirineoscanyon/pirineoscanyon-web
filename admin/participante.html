@@ -300,6 +300,7 @@ body:not(.full) #dlg{inset:0 auto 0 50%;width:min(400px,100vw);transform:transla
 .backbtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 16px 6px 10px;border:1px solid #d6d6db;border-radius:999px;background:#fff;color:#111;font:600 14px inherit;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06)}.backbtn svg{color:#AA132E;flex:none}.backbtn:hover{background:#f5f5f7}.backbtn:active{transform:scale(.98)}
 @media(max-width:700px){body{padding-top:6px}.steps{flex-wrap:nowrap;overflow-x:auto;margin:0 0 6px;padding:2px 12px 6px;gap:5px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.steps::-webkit-scrollbar{display:none}.steps small,.view{display:none}.steps button{font-size:12px;padding:4px 10px;white-space:nowrap;flex:none}.steps+.tag{font-size:11px;margin:0 12px 6px}}
 .fb-lk a{display:inline-flex!important;align-items:center;gap:5px;background:#fff!important;color:#AA132E!important;border:1.5px solid #AA132E!important;font-weight:600;padding:6px 12px!important;box-shadow:0 1px 2px rgba(0,0,0,.08)}.fb-lk a::after{content:'↗';font-size:12px}.fb-lk a:active{background:#fbeaed!important}
+.fb-lk{display:flex!important;flex-wrap:nowrap;gap:6px}.fb-lk a{flex:1 1 0;min-width:0;justify-content:center;margin:0!important;padding:7px 6px!important;font-size:13px!important;white-space:nowrap}
 </style>
 <style>body.lock .steps,body.lock .phone{display:none}#gate{max-width:420px;margin:18vh auto 0;text-align:center;color:var(--mut)}</style>
 </head>
@@ -438,7 +439,7 @@ function ficha(a){
   if(a.approach_min||a.return_min) tl.push(['Total',fmtDur((a.approach_min||0)+(a.duration_min||0)+(a.return_min||0))]);
   const pk=(i.parkings&&i.parkings[0])?`https://www.google.com/maps/search/?api=1&query=${i.parkings[0].lat},${i.parkings[0].lng}`:'';
   const maps=a.maps_url||pk||mapUrl(a);
-  const links=[[i.wikiloc_url,'Track en Wikiloc'],[i.video_url,'Vídeo'],[a.source_url,'Reseña original']].filter(x=>x[0]).map(x=>`<a href="${esc(x[0])}" target="_blank" rel="noopener">${x[1]}</a>`).join('');
+  const links=[[i.wikiloc_url,'Wikiloc'],[i.video_url,'Vídeo'],[a.source_url,'Reseña']].filter(x=>x[0]).map(x=>`<a href="${esc(x[0])}" target="_blank" rel="noopener">${x[1]}</a>`).join('');
   const T=[['Reseña',[i.intro,i.descenso].filter(Boolean).join('\n\n')||a.description],['Acceso en coche',i.acceso,maps],['Aproximación y retorno',[i.aproximacion,i.retorno&&i.retorno.length>=40?'Retorno: '+i.retorno:''].filter(Boolean).join('\n\n')],['Escapes',i.escapes]].filter(t=>t[1]);
   const g='t'+a.id;
   const tabs=T.length?`<div class="fb-tabs">${T.map((t,k)=>`<input type="radio" name="${g}" id="${g}${k}" ${k?'':'checked'}><label for="${g}${k}">${t[0]}</label>`).join('')}${T.map(t=>`<div class="fb-pn">${t[2]?`<a class="fb-pin" href="${esc(t[2])}" target="_blank" rel="noopener">📍 Abrir parking en Google Maps</a>`:''}<p>${esc(t[1])}</p></div>`).join('')}</div>`:'';
