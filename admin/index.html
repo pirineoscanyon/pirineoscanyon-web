@@ -1265,6 +1265,7 @@ async function vBarr(){
     const nm=data.title.replace(/^Barranco (del |de la |de los |de |el )?/i,'').replace(/^./,c=>c.toUpperCase());
     set('title',nm); set('grade',data.grade); set('length',data.length?data.length+' m':''); set('max_rappel',data.rapeles&&data.rapeles.length?Math.max(...data.rapeles.map(r=>r.len||0))+' m':(data.max_rappel?data.max_rappel+' m':'')); if(data.rapeles&&data.rapeles.length) data.n_rapeles=data.rapeles.length;
     const x=(data.t_recorrido||'').match(/(\d+)\s*h(?:\s*(\d+))?[^-]*$/); if(x) set('duration_min',+x[1]*60+(+x[2]||0));
+    const mm=s=>{ s=String(s||''); const h=s.match(/(\d+)\s*h/i), m=s.match(/(\d+)\s*m/i); return (h?+h[1]*60:0)+(m?+m[1]:0)||null; }; const ap=mm(data.t_aproximacion), rt=mm(data.t_retorno); if(ap!=null) set('approach_min',ap); if(rt!=null) set('return_min',rt);
     set('place',data.poblacion?nm+' ('+data.poblacion+')':'');
     set('approach',[data.acceso,data.aproximacion].filter(Boolean).join('\n\n')); set('description',[data.intro,data.descenso].filter(Boolean).join('\n\n'));
     f.elements.source_url.value=data.source_url;
