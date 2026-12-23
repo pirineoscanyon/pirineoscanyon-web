@@ -797,7 +797,7 @@ function fillForm(f,a){
     if(el.name==='starts_at'||el.name==='ends_at') el.value=toLocalInput(v); else if(el.name==='visible') el.value=String(a.visible); else el.value=v??''; }
 }
 async function saveAct(f,kindFixed){
-  const {id,o}=readForm(f); if(kindFixed) o.kind=kindFixed; if(f.dataset.info) o.info=JSON.parse(f.dataset.info);
+  const {id,o}=readForm(f); if(kindFixed) o.kind=kindFixed; if(o.kind==='barranco') o.capacity=(typeof BM!=='undefined'&&BM.cupo)||10; if(f.dataset.info) o.info=JSON.parse(f.dataset.info);
   await run(id ? sb.from('activities').update(o).eq('id',id) : sb.from('activities').insert(o));
   toast('Guardado');
 }
@@ -1212,7 +1212,7 @@ async function vBarr(){
   let tw=twOf(barrSel);
   const occ={}; bks.forEach(b=>{ if(b.slot_at){ const k=b.activity_id+'|'+hm(b.slot_at)+'|'+dkey(b.slot_at); occ[k]=(occ[k]||0)+1; } });
   const cupo={}; cup.forEach(c=>cupo[c.activity_id+'|'+hm(c.slot_at)+'|'+dkey(c.slot_at)]=c.capacity);
-  const capOf=(a,d,h)=>{ const v=cupo[a.id+'|'+h+'|'+d]; return v==null?a.capacity:v; };
+  
   const grs = await run(sb.from('groups').select('activity_id'));
   const gc={}; grs.forEach(g=>gc[g.activity_id]=(gc[g.activity_id]||0)+1);
   $('#main').innerHTML = `
@@ -1237,7 +1237,7 @@ async function vBarr(){
       </div>
       <h4 class="sh">Plazas</h4>
       <div class="grid">
-        <label>Plazas por turno (personas)<input name="capacity" type="number" min="1" placeholder="ej. 12"></label>
+        <input type="hidden" name="capacity">
         ${vis}
       </div>
       <h4 class="sh">Acceso y reseña</h4>
@@ -1319,7 +1319,7 @@ async function vBarr(){
       L.innerHTML=`<div class="row" style="margin:6px 0 10px"><button class="backbtn" data-back="1"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Todos los barrancos</button><button class="b sm ghost" style="margin-left:auto" data-e="${sel.id}">Editar</button></div>
       <div class="stats"><div class="stat"><b>${t.n}${sel.capacity?' / '+sel.capacity:''}</b>Personas apuntadas</div><div class="stat"><b>${t.g}</b>Grupos</div><div class="stat"><b>${sel.capacity||'—'}</b>Plazas por turno</div></div>
       <div class="card" id="tcard"></div>
-      ${slotsOf(sel).length?`<div class="card">${TD.map(d=>twOf(sel.id)[d].length?`<div class="tday"><b>${DAYLAB[d].replace('Sáb','Sábado').replace('Dom','Domingo')}</b><div class="tchips">${twOf(sel.id)[d].map(h=>{const n=occ[sel.id+'|'+h+'|'+d]||0,cp=capOf(sel,d,h),ov=cupo[sel.id+'|'+h+'|'+d],full=cp!=null&&n>=cp;return `<span class="tocc${full?' full':n?' some':''}"><b>${h}</b>${n} / <input class="cq${ov!=null?' ov':''}" type="number" min="0" inputmode="numeric" data-cq="${d}|${h}" data-a="${sel.id}" value="${ov==null?'':ov}" placeholder="${sel.capacity==null?'∞':sel.capacity}" title="Cupo de este turno (vacío = ${sel.capacity==null?'sin límite':sel.capacity+', el general'})"></span>`;}).join('')}</div></div>`:'').join('')}</div>`:'<div class="card mut">Define primero los turnos de entrada (arriba).</div>'}
+      ${slotsOf(sel).length?`<div class="card">${TD.map(d=>twOf(sel.id)[d].length?`<div class="tday"><b>${DAYLAB[d].replace('Sáb','Sábado').replace('Dom','Domingo')}</b><div class="tchips">${twOf(sel.id)[d].map(h=>{const n=occ[sel.id+'|'+h+'|'+d]||0,cp=BM.cupo,full=cp!=null&&n>=cp;return `<span class="tocc${full?' full':n?' some':''}"><b>${h}</b>${n} / ${cp}</span>`;}).join('')}</div></div>`:'').join('')}</div>`:'<div class="card mut">Define primero los turnos de entrada (arriba).</div>'}
       ${ficha(sel)}`; drawTurnos(); return; }
     const q=barrQ.trim().toLowerCase();
     let list=acts.filter(a=>(!q||(a.title+' '+(a.place||'')).toLowerCase().includes(q))&&(barrDay==='all'||(barrDay==='none'?!a.capacity:true)));
@@ -1472,8 +1472,8 @@ async function vCena(){
 const cnt0=(arr,fn)=>arr.filter(fn).length;
 
 /* ---------- quién está dónde (barrancos en vivo) ---------- */
-let BM={margen:30,descanso:60}; // minutos: cortesía antes de avisar y descanso entre barrancos (tabla app_settings)
-async function loadBM(){ try{ const r=await run(sb.from('app_settings').select('key,value')); r.forEach(x=>{ if(x.key==='barr_margen')BM.margen=+x.value; if(x.key==='barr_descanso')BM.descanso=+x.value; }); }catch(e){} return BM; }
+let BM={margen:30,descanso:60,cupo:10}; // minutos: cortesía antes de avisar y descanso entre barrancos (tabla app_settings)
+async function loadBM(){ try{ const r=await run(sb.from('app_settings').select('key,value')); r.forEach(x=>{ if(x.key==='barr_margen')BM.margen=+x.value; if(x.key==='barr_descanso')BM.descanso=+x.value; if(x.key==='barr_cupo')BM.cupo=+x.value; }); }catch(e){} return BM; }
 const waNum = p => { let d=String(p||'').replace(/\D/g,''); if(d.length===9) d='34'+d; return d; };
 const waLink = (p,t) => { const n=waNum(p); return n ? `https://wa.me/${n}?text=${encodeURIComponent(t)}` : ''; };
 const fmtDur = m => { m=Math.max(0,Math.round(m)); const h=Math.floor(m/60), r=m%60; return h ? h+' h'+(r?' '+r+' min':'') : r+' min'; };
