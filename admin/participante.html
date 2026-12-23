@@ -279,6 +279,13 @@ input:focus-visible,button:focus-visible{outline:3px solid #e8a0ad;outline-offse
 .tslot.off{opacity:.38;text-decoration:line-through;cursor:not-allowed}
 .tag.apuntado{background:#fff3c4;color:#6b5200}.tag.en_ruta{background:#ffd9b8;color:#7a3500}.tag.finalizado{background:#d5efd9;color:#1f6b34}
 .app .tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}
+
+.fb-h{padding:10px 16px!important}.fb-h .fb-t h3{font-size:19px!important}.fb-h .sub{margin-top:2px}.fb-t{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.fb-g{margin:0}
+.fb-st{grid-template-columns:repeat(3,1fr)!important}.fb-st div{padding:8px 4px}.fb-st b{font-size:16px}
+.fb-b{padding:10px 16px 12px}
+.fb-tl2 div{padding:6px 10px!important}.fb-mid{margin-top:4px!important}.fb-more{margin-top:8px;border-top:1px solid #eee;padding-top:8px}.fb-more summary{cursor:pointer;font-weight:600;font-size:14px;color:#AA132E;list-style:none}.fb-more summary::-webkit-details-marker{display:none}.fb-more summary::before{content:"+ ";font-weight:700}.fb-more[open] summary::before{content:"− "}
+.app .card{padding:12px 14px;margin-bottom:12px}
+body:not(.full) #dlg{inset:0 auto 0 50%;width:min(400px,100vw);transform:translateX(-50%)}body:not(.full) #dlg .sheet{max-width:none;border-radius:16px 16px 0 0}
 </style>
 <style>body.lock .steps,body.lock .phone{display:none}#gate{max-width:420px;margin:18vh auto 0;text-align:center;color:var(--mut)}</style>
 </head>
@@ -411,9 +418,9 @@ function ficha(a){
   const maxR=rs.length?Math.max(...rs.map(r=>r.len||0))+' m':(a.max_rappel||'');
   const st=[['⏱',a.duration_min?fmtDur(a.duration_min):(i.t_recorrido||''),'Descenso'],['↔',a.length,'Longitud'],['↧',i.desnivel?i.desnivel+' m':'','Desnivel'],['⛓',nR||'','Rápeles'],['⤓',maxR,'Rápel máx.'],['〰',a.flow,'Caudal']].filter(x=>x[1]);
   const tl=[];
-  if(i.t_aproximacion) tl.push(['Aproximación',i.t_aproximacion]);
-  tl.push(['Descenso',(i.t_recorrido||'')+(nR?` · ${nR} rápeles`:'')]);
-  if(i.t_retorno) tl.push(['Retorno',i.t_retorno+(i.retorno&&i.retorno.length<40?' · '+i.retorno:'')]);
+  if(a.approach_min) tl.push(['Aproximación',fmtDur(a.approach_min)]); else if(i.t_aproximacion) tl.push(['Aproximación',i.t_aproximacion]);
+  tl.push(['Descenso',(a.duration_min?fmtDur(a.duration_min):(i.t_recorrido||''))+(nR?` · ${nR} rápeles`:'')]);
+  if(a.return_min) tl.push(['Retorno',fmtDur(a.return_min)]); else if(i.t_retorno) tl.push(['Retorno',i.t_retorno+(i.retorno&&i.retorno.length<40?' · '+i.retorno:'')]);
   const pk=(i.parkings&&i.parkings[0])?`https://www.google.com/maps/search/?api=1&query=${i.parkings[0].lat},${i.parkings[0].lng}`:'';
   const maps=a.maps_url||pk||mapUrl(a);
   const links=[[i.wikiloc_url,'Track en Wikiloc'],[i.video_url,'Vídeo'],[a.source_url,'Reseña original']].filter(x=>x[0]).map(x=>`<a href="${esc(x[0])}" target="_blank" rel="noopener">${x[1]}</a>`).join('');
@@ -423,11 +430,11 @@ function ficha(a){
   return `<div class="fb${col===ROMAN.I?' lt':''}" style="--gc:${col}">
    <div class="fb-h"><div class="fb-t"><h3>${esc(a.title)}</h3>${a.grade?`<span class="fb-g">${esc(a.grade)}</span>`:''}</div><div class="sub">${esc(i.poblacion||a.place||'')}</div></div>
    ${st.length?`<div class="fb-st">${st.map(x=>`<div><i>${x[0]}</i><b>${esc(String(x[1]))}</b><span>${x[2]}</span></div>`).join('')}</div>`:''}
-   <div class="fb-b">
+   <div class="fb-b"><div class="fb-mid"><div class="fb-tl2">${tl.map(t=>`<div><span>${t[0]}</span><b>${esc(t[1])}</b></div>`).join('')}</div>${links?`<div class="fb-lk">${links}</div>`:''}</div>
+    <details class="fb-more"><summary>Topografía, acceso y reseña</summary>
     <div class="fb-topo">${i.topo_url?`<a href="${esc(a.source_url||i.topo_url)}" target="_blank" rel="noopener"><img class="fb-img" src="${esc(i.topo_url)}" alt="Topografía de ${esc(a.title)}" loading="lazy"></a><div class="fb-lg">Topografía: Barranquismo.net, vía <a href="${esc(a.source_url||'https://www.docuwiki.infobarrancos.es')}" target="_blank" rel="noopener">InfoBarrancos</a> (CC BY-SA 4.0)</div>`:`<div class="fb-sc">${croquis(i,col)||'<div class="mut">Sin topografía todavía</div>'}</div>`}</div>
-    <div class="fb-mid"><div class="fb-tl2">${tl.map(t=>`<div><span>${t[0]}</span><b>${esc(t[1])}</b></div>`).join('')}</div>${links?`<div class="fb-lk">${links}</div>`:''}</div>
     ${tabs}
-    ${a.source_url?`<div class="fb-at">Datos y texto adaptados de InfoBarrancos (docuwiki.infobarrancos.es), CC BY-SA 4.0. Topografía redibujada a partir de la original de Barranquismo.net.</div>`:''}</div></div>`;
+    ${a.source_url?`<div class="fb-at">Datos y texto adaptados de InfoBarrancos (docuwiki.infobarrancos.es), CC BY-SA 4.0. Topografía redibujada a partir de la original de Barranquismo.net.</div>`:''}</details></div></div>`;
 }
 
 function dlgOpen(h){var d=document.getElementById('dlg');d.querySelector('.sheet').innerHTML=h;d.classList.add('open')}
@@ -469,12 +476,14 @@ function icsDownload(only){var ev=[],Z=function(t){return new Date(t).toISOStrin
    var bt=document.querySelector('#dlg [data-join]');if(bt)bt.onclick=function(){if(JOINED[a.id]){delete JOINED[a.id];dlgClose();draw();say('Ya no estás apuntado');return}var s0=new Date(a.starts_at).getTime(),e0=new Date(a.ends_at||s0+3600000).getTime(),c=busy(s0,e0,a.id);if(c){detail(a,'No puedes apuntarte a «'+esc(a.title)+'» porque coincide con «'+esc(c)+'», a la que ya estás apuntado. Para apuntarte a esta, bórrate antes de la otra.');return}JOINED[a.id]={t:a.title,s:s0,e:e0,p:a.place||''};draw();detail(a);say('Apuntado ✓')}}
   draw()})}
 function vBarr(el){
- Promise.all([sb.from('activities').select('*').eq('kind','barranco').eq('visible',true).order('title'),sb.from('turnos').select('starts_at').order('starts_at')]).then(function(rs){
-  var acts=rs[0].data||[],tur=rs[1].data||[],TD=['2027-06-12','2027-06-13'],tw={};TD.forEach(function(d){tw[d]=tur.filter(function(t){return dkey(t.starts_at)===d}).map(function(t){return hm(t.starts_at)})});
-  var rangeTxt=TD.map(function(d){return tw[d].length?DAYLAB[d].slice(0,3)+' '+tw[d][0]+'–'+tw[d][tw[d].length-1]:''}).filter(Boolean).join(' · ');
+ Promise.all([sb.from('activities').select('*').eq('kind','barranco').eq('visible',true).order('title'),sb.from('barranco_turnos').select('activity_id,starts_at').order('starts_at')]).then(function(rs){
+  var acts=rs[0].data||[],tur=rs[1].data||[],TD=['2027-06-12','2027-06-13'];
+  function twOf(a){var o={};TD.forEach(function(d){o[d]=tur.filter(function(t){return t.activity_id===a.id&&dkey(t.starts_at)===d}).map(function(t){return hm(t.starts_at)}).sort()});return o}
+  function rangeOf(a){var w=twOf(a);return TD.map(function(d){return w[d].length?DAYLAB[d].slice(0,3)+' '+w[d][0]+'–'+w[d][w[d].length-1]:''}).filter(Boolean).join(' · ')}
+  function tot(a){return (a.approach_min||0)+(a.duration_min||180)+(a.return_min||0)}
 
   function slotFree(a,d,h){var b=BK[a.id];return a.capacity?a.capacity-(b&&b.d===d&&b.h===h?b.n:0):null}
-  function dayHint(a,d,hs){var dur=(a.duration_min||180),blocks=[],first=null;Object.keys(BK).forEach(function(k){var j=BK[k];if(k!==BSEL&&dkey(j.s)===d)blocks.push(j)});if(!blocks.length)return '';hs.forEach(function(t){if(first)return;var s1=Date.parse(d+'T'+t+':00+02:00');if(!busy(s1,s1+(dur+MG+DS)*60000,'b'+BSEL))first=t});var b=blocks[0];return '<div class="mut" style="font-size:13px;margin:2px 0 6px">Ya tienes «'+esc(b.t)+'» ese día (hasta las '+hm(b.blk||b.e)+' contando margen y descanso). '+(first?'Puedes entrar a este desde las <b>'+first+'</b>.':'Hoy ya no hay turnos libres para este barranco.')+'</div>'}
+  function dayHint(a,d,hs){var dur=tot(a),blocks=[],first=null;Object.keys(BK).forEach(function(k){var j=BK[k];if(k!==BSEL&&dkey(j.s)===d)blocks.push(j)});if(!blocks.length)return '';hs.forEach(function(t){if(first)return;var s1=Date.parse(d+'T'+t+':00+02:00');if(!busy(s1,s1+(dur+MG+DS)*60000,'b'+BSEL))first=t});var b=blocks[0];return '<div class="mut" style="font-size:13px;margin:2px 0 6px">Ya tienes «'+esc(b.t)+'» ese día (hasta las '+hm(b.blk||b.e)+' contando margen y descanso). '+(first?'Puedes entrar a este desde las <b>'+first+'</b>.':'Hoy ya no hay turnos libres para este barranco.')+'</div>'}
   function marcar(b){var st=b.st||'apuntado',lab={apuntado:'Pendiente de salir',en_ruta:'En ruta',finalizado:'Terminado'}[st],who=function(n,t){return n?(n==='Tú'?'por ti':'por '+esc(n))+' a las '+t:''},h='<div class="card"><h3 style="margin-top:0">El día del barranco</h3><div style="margin-bottom:8px"><span class="tag '+st+'">'+lab+'</span></div>';
    if(b.by)h+='<div class="mut">Salida marcada '+who(b.by,b.t0)+'</div>';if(b.by2)h+='<div class="mut">Llegada marcada '+who(b.by2,b.t1)+'</div>';
    h+='<div class="mut" style="margin:8px 0 12px">Cualquier persona de tu grupo puede marcarlo, por si quien organiza no tiene cobertura. Solo cuenta la primera vez que se pulsa.</div><div class="rw">'+(st==='apuntado'?'<button class="b red" data-mark="start">Empezamos</button>':st==='en_ruta'?'<button class="b red" data-mark="finish">Hemos terminado</button>':'<span class="mut">¡Barranco completado!</span>')+'</div>';
@@ -488,14 +497,14 @@ function vBarr(el){
     '<div style="font-size:14px;font-weight:600;margin-bottom:6px">Tu grupo'+(a.capacity?' <span class="mut" style="font-weight:400">· caben '+a.capacity+' personas contigo</span>':'')+'</div><div class="gfs">'+Array.from({length:n},function(_,i){return '<input class="gi" placeholder="Código de la persona '+(i+2)+'" value="'+esc(b.m[i]||'')+'" inputmode="numeric">'}).join('')+'</div>'+
     (a.capacity?'':'<div class="rw" style="margin:8px 0 0"><button class="b sm ghost" data-add="1">+ Añadir persona</button></div>')+
     '<div class="rw" style="margin:12px 0 0"><button class="b red" data-sg="1">Guardar grupo</button><button class="b ghost" data-quit="1">Quitar mi turno</button><button class="b ghost" data-icsb="1">📅 Añadir a mi calendario</button></div>'+(MSG?'<div class="warn">'+MSG+'</div>':'')+'</div>'}
-   var days=TD.filter(function(d){return tw[d].length});if(!days.length)return h+'<div class="mut">Turnos por definir.</div></div>';
-   return h+'<div class="mut">1. Elige tu hora de entrada. Después podrás añadir a tu grupo.</div>'+days.map(function(d){return '<div class="tday"><b>'+DAYLAB[d].replace('Sáb','Sábado').replace('Dom','Domingo')+'</b>'+dayHint(a,d,tw[d])+'<div class="tchips">'+tw[d].map(function(t){var s1=Date.parse(d+'T'+t+':00+02:00'),e1=s1+((a.duration_min||180)+MG+DS)*60000,o=busy(s1,e1,'b'+BSEL);return '<button type="button" class="tslot'+(o?' off':'')+(PICK&&PICK.d===d&&PICK.h===t?' sel':'')+'"'+(o?' disabled title="Coincide con '+esc(o)+'"':'')+' data-sl="'+d+'|'+t+'"><b>'+t+'</b></button>'}).join('')+'</div></div>'}).join('')+
+   var tw=twOf(a),days=TD.filter(function(d){return tw[d].length});if(!days.length)return h+'<div class="mut">Turnos por definir.</div></div>';
+   return h+'<div class="mut">1. Elige tu hora de entrada. Después podrás añadir a tu grupo.</div>'+days.map(function(d){return '<div class="tday"><b>'+DAYLAB[d].replace('Sáb','Sábado').replace('Dom','Domingo')+'</b>'+dayHint(a,d,tw[d])+'<div class="tchips">'+tw[d].map(function(t){var s1=Date.parse(d+'T'+t+':00+02:00'),e1=s1+(tot(a)+MG+DS)*60000,o=busy(s1,e1,'b'+BSEL);return '<button type="button" class="tslot'+(o?' off':'')+(PICK&&PICK.d===d&&PICK.h===t?' sel':'')+'"'+(o?' disabled title="Coincide con '+esc(o)+'"':'')+' data-sl="'+d+'|'+t+'"><b>'+t+'</b></button>'}).join('')+'</div></div>'}).join('')+
    '<div class="rw" style="margin:12px 0 0"><button class="b red" data-ap="1">Reservar turno</button></div>'+(MSG?'<div class="warn">'+MSG+'</div>':'')+'</div>'}
   function draw(){var sel=BSEL&&acts.filter(function(x){return x.id===BSEL})[0];
-   if(sel){el.innerHTML='<div class="rw"><button class="b sm ghost" data-back="1">← Todos los barrancos</button></div>'+ficha(sel)+grupo(sel)+(BK[sel.id]&&CHECKIN?marcar(BK[sel.id]):'');return}
+   if(sel){el.innerHTML='<div class="rw"><button class="b sm ghost" data-back="1">← Todos los barrancos</button></div>'+grupo(sel)+(BK[sel.id]&&CHECKIN?marcar(BK[sel.id]):'')+ficha(sel);return}
    var q=BQ.trim().toLowerCase(),list=acts.filter(function(a){return !q||(a.title+' '+(a.place||'')).toLowerCase().indexOf(q)>=0});
    el.innerHTML='<div class="rw"><input id="bq" placeholder="Buscar barranco…" value="'+esc(BQ)+'" style="max-width:240px"><span class="mut" style="margin-left:auto">'+list.length+' de '+acts.length+'</span></div><div class="bgrid">'+(list.map(function(a){var i=a.info||{},c=gradeColor(a.grade);
-    return '<div class="bc'+(c===ROMAN.I?' lt':'')+'" data-s="'+a.id+'" style="--gc:'+c+'"><div class="bc-h"><b>'+esc(a.title)+'</b>'+(a.grade?'<span>'+esc(a.grade)+'</span>':'')+'</div><div class="bc-sub">'+esc(i.poblacion||a.place||'')+'</div><div class="bc-time">'+(rangeTxt?'<b>'+rangeTxt+'</b> entradas':'<span class="mut">Turnos por definir</span>')+'</div><div class="bc-f">'+[a.duration_min&&fmtDur(a.duration_min),(i.rapeles&&i.rapeles.length)&&i.rapeles.length+' rápeles'].filter(Boolean).join(' · ')+'</div></div>'}).join('')||'<div class="card mut">Ningún barranco con ese filtro.</div>')+'</div>';
+    return '<div class="bc'+(c===ROMAN.I?' lt':'')+'" data-s="'+a.id+'" style="--gc:'+c+'"><div class="bc-h"><b>'+esc(a.title)+'</b>'+(a.grade?'<span>'+esc(a.grade)+'</span>':'')+'</div><div class="bc-sub">'+esc(i.poblacion||a.place||'')+'</div><div class="bc-time">'+(rangeOf(a)?'<b>'+rangeOf(a)+'</b> entradas':'<span class="mut">Turnos por definir</span>')+'</div><div class="bc-f">'+[a.duration_min&&fmtDur(a.duration_min),(i.rapeles&&i.rapeles.length)&&i.rapeles.length+' rápeles'].filter(Boolean).join(' · ')+'</div></div>'}).join('')||'<div class="card mut">Ningún barranco con ese filtro.</div>')+'</div>';
    var qi=document.getElementById('bq');qi.oninput=function(){BQ=qi.value;var p=qi.selectionStart;draw();var n=document.getElementById('bq');n.focus();n.setSelectionRange(p,p)}}
   el.onclick=function(e){var gmi=document.getElementById('gm');if(gmi)GM=gmi.value;if(e.target.closest('[data-back]')){BSEL=null;PICK=null;MSG='';draw();return}
    var sl=e.target.closest('[data-sl]');if(sl){var q=sl.dataset.sl.split('|');PICK={d:q[0],h:q[1]};MSG='';draw();return}
@@ -503,7 +512,7 @@ function vBarr(el){
    var mk=e.target.closest('[data-mark]');if(mk){var bb=BK[BSEL],now=hm(Date.now());if(mk.dataset.mark==='start'){if(bb.st!=='apuntado'){MSG='Ya lo ha marcado '+esc(bb.by)+'.';}else{bb.st='en_ruta';bb.by='Tú';bb.t0=now;MSG='';say('Salida registrada. ¡Buen barranco!')}}else{if(bb.st==='finalizado'){MSG='Ya lo ha marcado '+esc(bb.by2)+'.'}else{bb.st='finalizado';bb.by2='Tú';bb.t1=now;MSG='';say('Llegada registrada. ¡Enhorabuena!')}}draw();return}
    if(e.target.closest('[data-icsb]')){icsDownload('b'+BSEL);return}
    if(e.target.closest('[data-quit]')){delete BK[BSEL];MSG='';draw();say('Grupo quitado');return}
-   if(e.target.closest('[data-ap]')){var a=acts.filter(function(x){return x.id===BSEL})[0];if(!PICK){MSG='Elige primero un turno.';draw();return}var s0=Date.parse(PICK.d+'T'+PICK.h+':00+02:00'),e0=s0+((a.duration_min||180)+MG+DS)*60000,o=busy(s0,e0,'b'+BSEL);if(o){MSG='No puedes reservar este turno porque coincide con «'+esc(o)+'», a la que ya estás apuntado. Para apuntarte a este, bórrate antes de la otra.';draw();return}BK[BSEL]={d:PICK.d,h:PICK.h,m:[],t:a.title,s:s0,e:s0+(a.duration_min||60)*60000,blk:s0+((a.duration_min||180)+MG+DS)*60000,st:'apuntado',p:a.place||''};PICK=null;MSG='';draw();say('Turno reservado. Te hemos enviado un correo de confirmación');return}
+   if(e.target.closest('[data-ap]')){var a=acts.filter(function(x){return x.id===BSEL})[0];if(!PICK){MSG='Elige primero un turno.';draw();return}var s0=Date.parse(PICK.d+'T'+PICK.h+':00+02:00'),e0=s0+(tot(a)+MG+DS)*60000,o=busy(s0,e0,'b'+BSEL);if(o){MSG='No puedes reservar este turno porque coincide con «'+esc(o)+'», a la que ya estás apuntado. Para apuntarte a este, bórrate antes de la otra.';draw();return}BK[BSEL]={d:PICK.d,h:PICK.h,m:[],t:a.title,s:s0,e:s0+(a.duration_min||60)*60000,blk:s0+(tot(a)+MG+DS)*60000,st:'apuntado',p:a.place||''};PICK=null;MSG='';draw();say('Turno reservado. Te hemos enviado un correo de confirmación');return}
    if(e.target.closest('[data-add]')){var cur=[].map.call(el.querySelectorAll('.gi'),function(x){return x.value.trim()});cur.push('');BK[BSEL].m=cur;draw();return}
    if(e.target.closest('[data-sg]')){var vs=[].map.call(el.querySelectorAll('.gi'),function(x){return x.value.trim()}).filter(Boolean);if(vs.some(function(v){return !/^\d{3}$/.test(v)})){MSG='Los códigos tienen 3 cifras, por ejemplo 007.';BK[BSEL].m=vs;draw();return}if(new Set(vs).size!==vs.length||vs.indexOf('012')>=0){MSG='Hay códigos repetidos.';draw();return}BK[BSEL].m=vs;MSG='';draw();say('Grupo guardado ✓');return}
   var c=e.target.closest('[data-s]');if(c){BSEL=c.dataset.s;draw();window.scrollTo({top:0})}};
