@@ -1245,6 +1245,7 @@ async function vBarr(){
       <input type="hidden" name="source_url">
       <div class="row" style="margin-top:12px"><button class="b red">Guardar</button><button type="button" class="b ghost" id="cl">Cancelar</button><button type="button" class="b ghost hide" id="dl">Borrar</button></div>
     </form></div>
+  <div class="card" id="mcard"></div>
   <div class="card" id="tcard"></div>
   <div id="blist"></div>`;
   const f=$('#bf'); let cur=null;
@@ -1283,6 +1284,23 @@ async function vBarr(){
     </details>`;
   };
   drawTurnos();
+  await loadBM();
+  const hmAdd=(h,m)=>{ const [H,M]=h.split(':').map(Number); const t=H*60+M+m; return String(Math.floor(t/60)%24).padStart(2,'0')+':'+String(t%60).padStart(2,'0'); };
+  const drawMar=()=>{
+    const rows=acts.filter(a=>a.duration_min).map(a=>`<tr><td>${esc(a.title)}</td><td>${fmtDur(a.duration_min)}</td><td>${hmAdd('10:00',a.duration_min+BM.margen)}</td><td>${hmAdd('10:00',a.duration_min+BM.margen+BM.descanso)}</td></tr>`).join('');
+    const sin=acts.filter(a=>!a.duration_min).length;
+    $('#mcard').innerHTML=`<details><summary style="cursor:pointer;font-weight:700;font-size:16px">Tiempos y márgenes <span class="mut" style="font-weight:400">cortesía ${BM.margen} min · descanso ${BM.descanso} min</span></summary>
+    <div class="mut" style="margin:8px 0">La duración de cada barranco se pone en su ficha. Aquí se fijan los dos márgenes, iguales para todos.</div>
+    <div class="row"><label class="tl">Margen de cortesía (min)<input type="number" id="bm1" min="0" step="5" value="${BM.margen}" style="width:90px"></label>
+    <label class="tl">Descanso entre barrancos (min)<input type="number" id="bm2" min="0" step="5" value="${BM.descanso}" style="width:90px"></label>
+    <button class="b sm red" id="bms">Guardar</button></div>
+    <div class="mut" style="margin:10px 0 6px"><b>Cortesía:</b> tiempo extra sobre la duración antes de avisar de que un grupo no ha llegado (y tiempo de espera para salir). <b>Descanso:</b> hueco que se exige tras terminar un barranco para poder apuntarse a otro. Un participante no puede tener dos barrancos a la vez, pero sí uno y luego otro cuando ya le da tiempo.</div>
+    ${rows?`<div class="scroll"><table class="rt"><thead><tr><th>Barranco</th><th>Duración</th><th>Si entra a las 10:00, aviso si no llega a las</th><th>Puede entrar a otro desde las</th></tr></thead><tbody>${rows}</tbody></table></div>`:''}
+    ${sin?`<div class="mut" style="margin-top:8px">⚠ ${sin} barranco${sin>1?'s':''} sin duración: se usan 3 h por defecto. Ponla en su ficha.</div>`:''}
+    </details>`;
+    $('#bms').onclick=async()=>{ const m=Math.max(0,+$('#bm1').value||0), d=Math.max(0,+$('#bm2').value||0); try{ await run(sb.from('app_settings').upsert([{key:'barr_margen',value:m},{key:'barr_descanso',value:d}])); BM.margen=m; BM.descanso=d; toast('Márgenes guardados'); drawMar(); }catch(e){ toast('No se pudo guardar'); } };
+  };
+  drawMar();
   const stOf=a=>({n:bk[a.id]||0,g:gc[a.id]||0});
   const tot=a=>a.capacity&&slotsAll().length?a.capacity*slotsAll().length:0;
   const drawList=()=>{
@@ -1442,7 +1460,8 @@ async function vCena(){
 const cnt0=(arr,fn)=>arr.filter(fn).length;
 
 /* ---------- quién está dónde (barrancos en vivo) ---------- */
-const SALIDA_MARGEN=30, VUELTA_MARGEN=60; // minutos de cortesía antes de avisar
+let BM={margen:30,descanso:60}; // minutos: cortesía antes de avisar y descanso entre barrancos (tabla app_settings)
+async function loadBM(){ try{ const r=await run(sb.from('app_settings').select('key,value')); r.forEach(x=>{ if(x.key==='barr_margen')BM.margen=+x.value; if(x.key==='barr_descanso')BM.descanso=+x.value; }); }catch(e){} return BM; }
 const waNum = p => { let d=String(p||'').replace(/\D/g,''); if(d.length===9) d='34'+d; return d; };
 const waLink = (p,t) => { const n=waNum(p); return n ? `https://wa.me/${n}?text=${encodeURIComponent(t)}` : ''; };
 const fmtDur = m => { m=Math.max(0,Math.round(m)); const h=Math.floor(m/60), r=m%60; return h ? h+' h'+(r?' '+r+' min':'') : r+' min'; };
@@ -1451,8 +1470,9 @@ const barrTabsHtml=()=>`<div class="seg" style="margin:0"><button data-bm="gest"
 const bindBarrTabs=()=>document.querySelectorAll('[data-bm]').forEach(b=>b.onclick=()=>{ barrMode=b.dataset.bm; show('barr'); });
 let live=null, dondeFilter='';
 async function vDonde(){
+  await loadBM();
   const [grs,mem,acts,bAll] = await Promise.all([
-    run(sb.from('groups').select('id,size,status,slot_at,started_at,finished_at,activity:activities(id,title,starts_at,ends_at,duration_min),leader:participants!leader_id(full_name,code,phone)')),
+    run(sb.from('groups').select('id,size,status,slot_at,started_at,finished_at,activity:activities(id,title,starts_at,ends_at,duration_min),leader:participants!leader_id(full_name,code,phone),starter:participants!started_by(full_name),finisher:participants!finished_by(full_name)')),
     run(sb.from('bookings').select('group_id,participant:participants(full_name,code)').not('group_id','is',null)),
     run(sb.from('activities').select('id,kind,title,starts_at').neq('kind','barranco').neq('kind','cena').neq('kind','acreditacion').order('starts_at')),
     run(sb.from('activities').select('id,title').eq('kind','barranco').order('title'))
@@ -1462,9 +1482,9 @@ async function vDonde(){
   const info = g => {
     const a=g.activity, st=g.started_at?new Date(g.started_at).getTime():null;
     let deadline=null;
-    if(g.status==='en_ruta'){ if(a.duration_min&&st) deadline=st+(a.duration_min+VUELTA_MARGEN)*60000; else if(a.ends_at) deadline=new Date(a.ends_at).getTime(); }
+    if(g.status==='en_ruta'){ if(a.duration_min&&st) deadline=st+(a.duration_min+BM.margen)*60000; else if(a.ends_at) deadline=new Date(a.ends_at).getTime(); }
     const late = g.status==='en_ruta' && deadline && now>deadline;
-    const noshow = g.status==='apuntado' && a.starts_at && now>new Date(a.starts_at).getTime()+SALIDA_MARGEN*60000;
+    const noshow = g.status==='apuntado' && a.starts_at && now>new Date(a.starts_at).getTime()+BM.margen*60000;
     return {late,noshow,st,deadline};
   };
   const all = grs.map(g=>({g,...info(g),m:mem.filter(x=>x.group_id===g.id)}));
@@ -1484,6 +1504,7 @@ async function vDonde(){
     <div class="gh"><b>${esc(x.g.activity.title)}</b><span class="tag ${x.g.status}">${x.g.status.replace('_',' ')}</span></div>
     <div class="mut">Grupo de ${x.g.size} · ${esc(x.g.leader.full_name)} (${pad(x.g.leader.code)})${x.g.leader.phone?' · '+esc(x.g.leader.phone):''}</div>
     <div class="mut">${x.g.activity.starts_at?'Salida prevista '+hm(x.g.activity.starts_at):''}${x.st?' · salió '+hm(x.g.started_at)+' · lleva '+fmtDur((x.g.finished_at?new Date(x.g.finished_at).getTime():now)/60000-x.st/60000):''}${x.g.finished_at?' · llegó '+hm(x.g.finished_at):''}</div>
+    ${(x.g.starter||x.g.finisher)?`<div class="mut">${x.g.starter?'Salida marcada por '+esc(x.g.starter.full_name):''}${x.g.finisher?(x.g.starter?' · ':'')+'llegada marcada por '+esc(x.g.finisher.full_name):''}</div>`:''}
     <div class="gm">${people(x)}</div>
     <div class="row" style="margin:8px 0 0">${btns(x)}${(x.late||x.noshow)?wa(x):''}</div></div>`;
   const late=list.filter(x=>x.late), noshow=list.filter(x=>x.noshow);
@@ -1492,7 +1513,7 @@ async function vDonde(){
   const bindSeg = bindBarrTabs;
   $('#main').innerHTML = `
   ${head}
-  <div class="mut" style="margin-bottom:12px">Se actualiza solo cada 30 s. Avisa si un grupo pasa del tiempo previsto (+${VUELTA_MARGEN} min) o si no ha salido ${SALIDA_MARGEN} min después de su hora.</div>
+  <div class="mut" style="margin-bottom:12px">Se actualiza solo cada 30 s. Avisa si un grupo pasa del tiempo previsto (+${BM.margen} min) o si no ha salido ${BM.margen} min después de su hora.</div>
   <div class="stats">
     <div class="stat"><b>${list.filter(x=>x.g.status==='en_ruta').length}</b>En ruta</div>
     <div class="stat"><b>${list.filter(x=>x.g.status==='apuntado').length}</b>Apuntados sin salir</div>
