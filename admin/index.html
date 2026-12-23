@@ -410,6 +410,7 @@ table.rt tr:has(td[data-l="Camiseta"]) td.c-act{order:3;flex:1 1 100%;flex-wrap:
 table.rt tr:has(td[data-l="Camiseta"]) td.c-act .tag,table.rt tr:has(td[data-l="Camiseta"]) td.c-act .mut{white-space:nowrap;flex:none}
 table.rt tr:has(td[data-l="Camiseta"]) td.c-act .b{flex:1 1 0;min-height:36px;font-size:13px;white-space:nowrap}
 }
+.backbtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 16px 6px 10px;border:1px solid #d6d6db;border-radius:999px;background:#fff;color:#111;font:600 14px inherit;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06)}.backbtn svg{color:#AA132E;flex:none}.backbtn:hover{background:#f5f5f7}.backbtn:active{transform:scale(.98)}
 </style>
 </head>
 <body>
@@ -1265,7 +1266,7 @@ async function vBarr(){
     const nm=data.title.replace(/^Barranco (del |de la |de los |de |el )?/i,'').replace(/^./,c=>c.toUpperCase());
     set('title',nm); set('grade',data.grade); set('length',data.length?data.length+' m':''); set('max_rappel',data.rapeles&&data.rapeles.length?Math.max(...data.rapeles.map(r=>r.len||0))+' m':(data.max_rappel?data.max_rappel+' m':'')); if(data.rapeles&&data.rapeles.length) data.n_rapeles=data.rapeles.length;
     const x=(data.t_recorrido||'').match(/(\d+)\s*h(?:\s*(\d+))?[^-]*$/); if(x) set('duration_min',+x[1]*60+(+x[2]||0));
-    const mm=s=>{ s=String(s||''); const h=s.match(/(\d+)\s*h/i), m=s.match(/(\d+)\s*m/i); return (h?+h[1]*60:0)+(m?+m[1]:0)||null; }; const ap=mm(data.t_aproximacion), rt=mm(data.t_retorno); if(ap!=null) set('approach_min',ap); if(rt!=null) set('return_min',rt);
+    const mm=s=>{ s=String(s||''); const v=Math.max(0,...s.split(/\s*-\s*/).map(x=>{ const h=x.match(/(\d+)\s*h/i), m=x.match(/(\d+)\s*m/i); return (h?+h[1]*60:0)+(m?+m[1]:0); })); return v||null; }; const ap=mm(data.t_aproximacion), rt=mm(data.t_retorno); if(ap!=null) set('approach_min',ap); if(rt!=null) set('return_min',rt);
     set('place',data.poblacion?nm+' ('+data.poblacion+')':'');
     set('approach',[data.acceso,data.aproximacion].filter(Boolean).join('\n\n')); set('description',[data.intro,data.descenso].filter(Boolean).join('\n\n'));
     f.elements.source_url.value=data.source_url;
@@ -1280,7 +1281,8 @@ async function vBarr(){
   const gen=(f,l,i)=>{ const toM=x=>{const [H,M]=x.split(':').map(Number);return H*60+M;}; const out=[]; for(let t=toM(f);t<=toM(l)&&i>0;t+=i) out.push(String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')); return out; };
   const drawTurnos=()=>{
     const cur0=acts.find(x=>x.id===barrSel); const saved=slotsOf(cur0);
-    $('#tcard').innerHTML=`<details${saved.length?'':' open'}><summary style="cursor:pointer;font-weight:700;font-size:16px">Turnos de entrada de este barranco <span class="mut" style="font-weight:400">${saved.length?rangeTxtOf(cur0)+' · '+saved.length+' turnos':'sin definir'}</span></summary>
+    const tOp=window.__tOpen===undefined?!saved.length:window.__tOpen;
+    $('#tcard').innerHTML=`<details${tOp?' open':''} ontoggle="window.__tOpen=this.open"><summary style="cursor:pointer;font-weight:700;font-size:16px">Turnos de entrada de este barranco <span class="mut" style="font-weight:400">${saved.length?rangeTxtOf(cur0)+' · '+saved.length+' turnos':'sin definir'}</span></summary>
     <div class="mut" style="margin:8px 0">Cada barranco tiene sus propios turnos (por ejemplo, cada 30 min en uno y cada hora y media en otro). El cupo por turno se ajusta debajo.</div>
     <div class="row" style="margin:0 0 8px"><label class="tl">Copiar los turnos de<select id="cpf"><option value="">Elige un barranco…</option>${acts.filter(x=>x.id!==barrSel).map(x=>`<option value="${x.id}">${esc(x.title)}</option>`).join('')}</select></label><button class="b sm ghost" data-cp="1">Copiar al editor</button></div>
     ${TD.map(d=>`<div class="tday"><div class="row"><b style="min-width:90px">${DAYLAB[d].replace('Sáb','Sábado').replace('Dom','Domingo')}</b>
@@ -1312,9 +1314,9 @@ async function vBarr(){
   const stOf=a=>({n:bk[a.id]||0,g:gc[a.id]||0});
   const tot=a=>a.capacity&&slotsOf(a).length?a.capacity*slotsOf(a).length:0;
   const drawList=()=>{
-    const L=$('#blist'); const sel=barrSel&&acts.find(x=>x.id===barrSel);
+    const L=$('#blist'); const sel=barrSel&&acts.find(x=>x.id===barrSel); $('#mcard').classList.toggle('hide',!!sel);
     if(sel){ const t=stOf(sel);
-      L.innerHTML=`<div class="row" style="margin:6px 0 10px"><button class="b sm ghost" data-back="1">← Todos los barrancos</button><button class="b sm ghost" style="margin-left:auto" data-e="${sel.id}">Editar</button></div>
+      L.innerHTML=`<div class="row" style="margin:6px 0 10px"><button class="backbtn" data-back="1"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Todos los barrancos</button><button class="b sm ghost" style="margin-left:auto" data-e="${sel.id}">Editar</button></div>
       <div class="stats"><div class="stat"><b>${t.n}${sel.capacity?' / '+sel.capacity:''}</b>Personas apuntadas</div><div class="stat"><b>${t.g}</b>Grupos</div><div class="stat"><b>${sel.capacity||'—'}</b>Plazas por turno</div></div>
       <div class="card" id="tcard"></div>
       ${slotsOf(sel).length?`<div class="card">${TD.map(d=>twOf(sel.id)[d].length?`<div class="tday"><b>${DAYLAB[d].replace('Sáb','Sábado').replace('Dom','Domingo')}</b><div class="tchips">${twOf(sel.id)[d].map(h=>{const n=occ[sel.id+'|'+h+'|'+d]||0,cp=capOf(sel,d,h),ov=cupo[sel.id+'|'+h+'|'+d],full=cp!=null&&n>=cp;return `<span class="tocc${full?' full':n?' some':''}"><b>${h}</b>${n} / <input class="cq${ov!=null?' ov':''}" type="number" min="0" inputmode="numeric" data-cq="${d}|${h}" data-a="${sel.id}" value="${ov==null?'':ov}" placeholder="${sel.capacity==null?'∞':sel.capacity}" title="Cupo de este turno (vacío = ${sel.capacity==null?'sin límite':sel.capacity+', el general'})"></span>`;}).join('')}</div></div>`:'').join('')}</div>`:'<div class="card mut">Define primero los turnos de entrada (arriba).</div>'}
@@ -1347,8 +1349,8 @@ async function vBarr(){
     const tx=t.closest('[data-tx]'); if(tx){ const [k,h]=tx.dataset.tx.split('|'); tw[k]=tw[k].filter(x=>x!==h); return drawTurnos(); }
     if(t.closest('[data-tc]')){ tw['2027-06-13']=[...tw['2027-06-12']]; return drawTurnos(); }
     const cp=t.closest('[data-cp]'); if(cp){ const v=$('#cpf').value; if(!v) return toast('Elige un barranco'); tw=twOf(v); return drawTurnos(); }
-    const ts=t.closest('[data-ts]'); if(ts){ const k=ts.dataset.ts; run(sb.rpc('admin_set_barranco_turnos',{p_activity:barrSel,p_day:k,p_times:tw[k]})).then(()=>{ toast('Turnos guardados'); vBarr(); }).catch(e=>toast(e.message||'Error')); return; }
-    const c=t.closest('[data-s]'); if(c){ barrSel=c.dataset.s; tw=twOf(barrSel); drawList(); window.scrollTo({top:0}); } };
+    const ts=t.closest('[data-ts]'); if(ts){ const k=ts.dataset.ts; run(sb.rpc('admin_set_barranco_turnos',{p_activity:barrSel,p_day:k,p_times:tw[k]})).then(()=>{ (TB[barrSel]=TB[barrSel]||{})[k]=tw[k].slice(); window.__tOpen=true; toast('Turnos guardados'); drawList(); }).catch(e=>toast(e.message||'Error')); return; }
+    const c=t.closest('[data-s]'); if(c){ barrSel=c.dataset.s; tw=twOf(barrSel); window.__tOpen=undefined; drawList(); window.scrollTo({top:0}); } };
 }
 
 /* ---------- cena ---------- */
