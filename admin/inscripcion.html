@@ -79,7 +79,7 @@ form{display:flex;flex-direction:column;gap:14px}
 /* asterisco: sale solo cuando el campo es obligatorio en ese momento */
 label:has(+ :required)::after,.chk:has(input:required) span::after,.rq::after,.reqn b{content:" *";color:#FF4D5E;font-weight:700}
 @supports (content:"a" / "b"){label:has(+ :required)::after,.chk:has(input:required) span::after,.rq::after{content:" *" / ""}}
-.reqn{margin:0;font-size:.9rem;color:#cfcfd4}label:has(+ #pco){margin-top:14px}label:has(+ #pco[hidden]){display:none}
+.reqn{margin:0;font-size:.9rem;color:#cfcfd4}.clubf label:has(+ input){margin-top:14px}.clubf label:has(+ input[hidden]){display:none}
 label{display:block;font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:.95rem;color:#fff;margin-bottom:6px}
 input,select{width:100%;font:inherit;color:var(--paper);background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:13px 14px;font-size:1rem}
 select option{color:#111}
@@ -172,9 +172,10 @@ function clone(n){var h=tpl.replace(/ id="([a-z]+)"/g,function(m,a){return ' id=
 function setReq(root,on){root.querySelectorAll("[required]").forEach(function(e){e.required=on})}
 function render(){var k=$("pk").value,col=k==="colaborador",n=col?+$("cnn").value:1,box=$("people");
  $("kn").textContent=T[k].n;$("pk1").textContent=T[k].p;
- $("prow").hidden=k!=="participante";document.querySelectorAll(".clubf").forEach(function(e){e.hidden=k!=="participante";e.querySelector("select").required=(k==="participante");var o=e.querySelector("input");if(o)o.required=(k==="participante"&&!o.hidden)});$("cb").hidden=!col;$("cons").hidden=!col;$("payb").hidden=!col;$("cm").required=col;$("consi").required=col&&n>1;
+ $("prow").hidden=k!=="participante";$("cb").hidden=!col;$("cons").hidden=!col;$("payb").hidden=!col;$("cm").required=col;$("consi").required=col&&n>1;
  while(box.children.length>n)box.lastChild.remove();
  for(var i=box.children.length+1;i<=n;i++)box.appendChild(clone(i));
+ document.querySelectorAll(".clubf").forEach(function(e){e.hidden=k!=="participante";e.querySelector("select").required=(k==="participante");var o=e.querySelector("input");if(o)o.required=(k==="participante"&&!o.hidden)});
  box.querySelectorAll(".ptl").forEach(function(e){e.hidden=!col});if(window.__lk!==col){box.querySelectorAll(".pb").forEach(function(d){d.open=!col})}window.__lk=col;stat();
  $("pv").textContent=k==="ponente"?"Gratis · 0 €":(col?(n+" × Por definir"):"Por definir");
  $("pn2").textContent=col?"Pagáis todos juntos. El total es el número de personas por el precio de colaborador.":"";
