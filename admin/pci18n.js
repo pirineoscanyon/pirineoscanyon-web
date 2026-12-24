@@ -8,6 +8,10 @@ try{var s=localStorage.getItem('pcLang');if(LANGS.indexOf(s)>=0)LANG=s;else{var 
 
 /* exactos: [es, en, pt] */
 var D=[
+["Aceptar","Accept","Aceitar"],["Rechazar","Decline","Recusar"],
+["Invitación a un barranco","Canyon invitation","Convite para um canyon"],["te ha invitado a","has invited you to","convidou-te para"],["tu plaza está reservada hasta entonces","your place is held until then","o teu lugar está reservado até lá"],
+["Se ha liberado tu plaza. Si aún quieres ir, pídele que te invite otra vez.","Your place has been released. If you still want to go, ask them to invite you again.","O teu lugar foi libertado. Se ainda quiseres ir, pede que te convide outra vez."],
+["invitación enviada, tiene 1 hora para aceptar","invitation sent, they have 1 hour to accept","convite enviado, tem 1 hora para aceitar"],["al guardar le llegará la invitación y tendrá 1 hora para aceptar","they will get the invitation when you save and will have 1 hour to accept","ao guardar, receberá o convite e terá 1 hora para aceitar"],
 ["Protección de datos", "Data protection", "Proteção de dados"],
 ["He leído la", "I have read the", "Li a"],
 ["política de privacidad", "privacy policy", "política de privacidade"],
@@ -187,6 +191,10 @@ var IDX={};D.forEach(function(r){IDX[r[0]]={en:r[1],pt:r[2]}});
 
 /* con variables: [regex, en, pt] */
 var R=[
+[/^✓ Has aceptado la invitación de (.+)\. Ya sale en tu Programa\.$/,"✓ You have accepted the invitation from $1. It is now in your Schedule.","✓ Aceitaste o convite de $1. Já aparece no teu Programa."],
+[/^Has rechazado la invitación de (.+)\. Se ha liberado la plaza\.$/,"You have declined the invitation from $1. The place has been released.","Recusaste o convite de $1. O lugar foi libertado."],
+[/^caduca en (\d+) min$/,'expires in $1 min','expira em $1 min'],
+[/^La invitación de (.+) ha caducado$/,'The invitation from $1 has expired','O convite de $1 expirou'],
 [/^Ya hay una inscripción con este correo: (.+)$/,'There is already a registration with this email: $1','Já existe uma inscrição com este e-mail: $1'],
 [/^Cada persona necesita un correo distinto\. Este está repetido: (.+)$/,'Each person needs a different email. This one is repeated: $1','Cada pessoa precisa de um e-mail diferente. Este está repetido: $1'],
 [/^Hola, (.+)$/,'Hi, $1','Olá, $1'],
