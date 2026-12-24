@@ -128,10 +128,9 @@ window.PCMap={mount,CAT,dir,view,esc};
   /* ===== Mapa ilustrado (datos OpenStreetMap guardados en Supabase: map_art) ===== */
   (function(){
     var ArtC={};function mk(es){ if(ArtC[es]) return ArtC[es];
-    /* limpio: planos suaves y calles blancas · suave: ilustrado con árboles pequeños y discretos */
+    /* estilo limpio: planos suaves y calles blancas (elegido el 24 dic) */
     var ST={
-      limpio:{land:'#f3f4f1',res:'#eceef0',farm:'#f0f2ea',meadow:'#e9efe0',wood:'#d3e3cd',woodE:'#c3d7bc',resE:'#e2e5e8',scrub:'#e0ead8',rock:'#e6e5e2',cem:'#dfe8d9',park:'#dfebd6',sport:'#d6e8cc',ind:'#e7e8eb',water:'#8fc6e0',waterE:'#b9dcec',roadE:'#cfd3d8',road:'#ffffff',main:'#ffe9b0',foot:'#c4bfb4',bl:'#dcdfe4',blE:'#c0c5cd',roof:null,tree:null,txt:'#5a6068',pl:'#23262b',font:'600 {}px system-ui,sans-serif'},
-      suave:{land:'#eef1e6',res:'#ebe9e4',farm:'#edf1df',meadow:'#e4ecd6',wood:'#cbdfc2',woodE:'#b7d0ad',resE:'#dedbd4',scrub:'#dbe7cf',rock:'#e2dfd8',cem:'#d8e5d0',park:'#d9e8cf',sport:'#cfe4c4',ind:'#e4e2de',water:'#7fbcd8',waterE:'#b4d9e8',roadE:'#cdc9c0',road:'#ffffff',main:'#ffe6a6',foot:'#bdb29d',bl:'#e4cfc4',blE:'#c4a698',roof:'#d5bbae',tree:['#a9c8a0','#98bb92'],txt:'#5d564c',pl:'#2b2a27',font:'600 {}px system-ui,sans-serif'}
+      limpio:{land:'#f3f4f1',res:'#eceef0',farm:'#f0f2ea',meadow:'#e9efe0',wood:'#d3e3cd',woodE:'#c3d7bc',resE:'#e2e5e8',scrub:'#e0ead8',rock:'#e6e5e2',cem:'#dfe8d9',park:'#dfebd6',sport:'#d6e8cc',ind:'#e7e8eb',water:'#8fc6e0',waterE:'#b9dcec',roadE:'#cfd3d8',road:'#ffffff',main:'#ffe9b0',foot:'#c4bfb4',bl:'#dcdfe4',blE:'#c0c5cd',roof:null,tree:null,txt:'#5a6068',pl:'#23262b',font:'600 {}px system-ui,sans-serif'}
     };
     var C=ST[es];
     var CR=L.CRS.EPSG3857, LU=[C.res,C.farm,C.meadow,C.wood,C.scrub,C.rock,C.cem,C.park,C.sport,C.ind,C.farm];
@@ -154,13 +153,6 @@ window.PCMap={mount,CAT,dir,view,esc};
         g.lineCap='round';g.lineJoin='round';
         /* usos del suelo (orden: campo, prado, urbano, bosque...) */
         [1,2,10,5,6,7,8,9,0,4,3].forEach(function(ty){P.lu.forEach(function(f){if(f.t!==ty||!vis(f.b))return;path(f.p,true);g.fillStyle=LU[ty];g.fill();if(ty===3||ty===0||ty===4){g.strokeStyle=ty===0?C.resE:C.woodE;g.lineWidth=Math.max(1,1.6*k);g.stroke()}})});
-        /* árboles solo dentro de bosque cartografiado */
-        if(z>=14&&C.tree){var r=Math.max(2.4,2.9*k),sp=r*3.4,x0=Math.floor((ox-r*2)/sp),x1=Math.ceil((ox+S+r*2)/sp),y0=Math.floor((oy-r*3)/sp),y1=Math.ceil((oy+S+r*2)/sp),T=[];
-          var W=P.lu.filter(function(f){return f.t===3&&vis(f.b)});
-          for(var gx=x0;gx<=x1;gx++)for(var gy=y0;gy<=y1;gy++){var px=(gx+.15+rnd(gx,gy,z)*.7)*sp,py=(gy+.15+rnd(gy,gx,z+7)*.7)*sp;
-            for(var i=0;i<W.length;i++){var f=W[i],bb=f.b;if(px<bb[0]||px>bb[2]||py<bb[1]||py>bb[3])continue;if(pip(px,py,f.p)){T.push([px,py,.8+rnd(gx,gy,z+3)*.5,rnd(gx,gy,z+11)>.45]);break}}}
-          T.sort(function(a,b){return a[1]-b[1]});
-          T.forEach(function(t){var x=t[0]-ox,y=t[1]-oy,q=r*t[2];g.fillStyle=C.tree[t[3]?0:1];g.beginPath();if(t[3]){g.moveTo(x,y-q*1.5);g.lineTo(x+q*.8,y+q*.6);g.lineTo(x-q*.8,y+q*.6);g.closePath()}else g.arc(x,y,q*.85,0,6.3);g.fill()})}
         /* agua */
         P.wat.forEach(function(f){if(!vis(f.b))return;var p=f.p,cl=Math.abs(p[0]-p[p.length-2])<1&&Math.abs(p[1]-p[p.length-1])<1;path(p,cl);if(cl){g.fillStyle=C.water;g.fill()}g.strokeStyle=C.waterE;g.lineWidth=Math.max(2,4*k);g.stroke()});
         P.riv.forEach(function(f){if(!vis(f.b))return;var w=Math.max(f.t?3:1.2,(f.t?7:1.8)*k);path(f.p);g.strokeStyle=C.waterE;g.lineWidth=w+Math.max(2,3*k);g.stroke()});
@@ -187,7 +179,7 @@ window.PCMap={mount,CAT,dir,view,esc};
       try{var tk=JSON.parse(localStorage.getItem('sb-ckbxfcnmcbplngawqlnr-auth-token')||'null');if(!tk||!tk.access_token)return;
         fetch('https://ckbxfcnmcbplngawqlnr.supabase.co/rest/v1/map_art?id=eq.boltana2&select=data',{headers:{apikey:'sb_publishable_32IfkuMvhWYIlxnhf_fyxA_pxWaMjFs',Authorization:'Bearer '+tk.access_token}}).then(function(r){return r.ok?r.json():[]}).then(function(a){
           if(!a||!a[0])return;var nu=function(es){var A=mk(es);return new A(a[0].data,{tileSize:256,maxZoom:19,attribution:'Dibujo con datos © OpenStreetMap'})},art=nu('limpio');
-          ctl.addBaseLayer(art,'Dibujo limpio');ctl.addBaseLayer(nu('suave'),'Dibujo con árboles');if(map.hasLayer(fallback))map.removeLayer(fallback);art.addTo(map)}).catch(function(){})}catch(e){}
+          ctl.addBaseLayer(art,'Dibujo');if(map.hasLayer(fallback))map.removeLayer(fallback);art.addTo(map)}).catch(function(){})}catch(e){}
     };
   })();
 
