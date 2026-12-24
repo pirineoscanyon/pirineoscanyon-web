@@ -103,6 +103,8 @@ main{flex:1;min-width:0;max-width:1120px;margin:0 auto;padding:26px 28px}
 .st{width:auto;min-width:300px;max-width:420px;border-collapse:collapse;font-size:15px}
 .st th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);text-align:center;padding:6px 14px;border-bottom:2px solid var(--line)}
 .st th:first-child,.st td:first-child{text-align:left;font-weight:600}
+@media(max-width:820px){.marcas table.rt tr{grid-template-columns:minmax(0,1fr)}.marcas table.rt td[data-l]{flex-wrap:wrap;min-width:0}.marcas table.rt td[data-l]::before{flex:0 0 78px}.marcas table.rt td.c-act::before{display:none}.marcas table.rt td.c-act .b{flex:1 1 100%}.marcas code{overflow-wrap:anywhere}}
+.marcas .b:disabled{opacity:.4;cursor:default}
 .st td:last-child{white-space:nowrap}
 @media(max-width:600px){.st th,.st td{padding-left:8px!important;padding-right:8px!important}}
 .st td{text-align:center;padding:7px 14px;border-bottom:1px solid var(--line)}
@@ -740,6 +742,8 @@ function clubDialog(C,g){
     try{ await clubJoin(C,jo?[g.id,jo.id]:[g.id],nm); done(jo?'Clubes agrupados':'Nombre guardado'); }catch{} };
   d.showModal();
 }
+/* una persona de marca se puede aceptar si ya está pagada, o si paga en efectivo al llegar (igual que en la lista) */
+const marcaAcc=r=>r.status==='pagado'||(r.status==='pendiente'&&r.pay_method==='efectivo');
 async function vPart(){
   const CI = tab==='ci';
   if(!CI && inscTab==='pre') return vPrecios();
@@ -811,15 +815,15 @@ async function vPart(){
     all.filter(r=>r.kind==='colaborador'&&gk(r)&&r.status!=='rechazado').forEach(r=>{ const k=gk(r); if(!G.has(k)) G.set(k,{k,name:r.company.trim(),m:[]}); G.get(k).m.push(r); });
     if(!G.size) return '';
     const L=[...G.values()].sort((a,b)=>a.name.localeCompare(b.name));
-    return `<details class="card shirts manual marcas"${vPart.marcas?' open':''}><summary>Marcas colaboradoras <span class="mut">· ${L.length} marcas · ${L.reduce((t,g)=>t+g.m.length,0)} personas</span></summary><div class="scroll" style="margin-top:10px"><table class="rt"><thead><tr><th>Marca</th><th>Personas</th><th>Importe</th><th>Cobro</th><th>Estado</th><th>Concepto de la transferencia</th><th>Grupo</th></tr></thead><tbody>${L.map(g=>{
-      const n=g.m.length, tot=g.m.reduce((t,r)=>t+Number(r.amount||0),0), cob=g.m.filter(isPaid).reduce((t,r)=>t+Number(r.amount||0),0), pend=g.m.filter(r=>Number(r.amount)>0&&!isPaid(r)).length, acc=g.m.filter(r=>r.status==='aceptado').length, porAcc=n-acc,
+    return `<details class="card shirts manual marcas"${vPart.marcas?' open':''}><summary>Marcas colaboradoras <span class="mut">· ${L.length} ${L.length===1?'marca':'marcas'} · ${(x=>x+(x===1?' persona':' personas'))(L.reduce((t,g)=>t+g.m.length,0))}</span></summary><div class="scroll" style="margin-top:10px"><table class="rt"><thead><tr><th>Marca</th><th>Personas</th><th>Importe</th><th>Cobro</th><th>Estado</th><th>Concepto de la transferencia</th><th>Grupo</th></tr></thead><tbody>${L.map(g=>{
+      const n=g.m.length, tot=g.m.reduce((t,r)=>t+Number(r.amount||0),0), cob=g.m.filter(isPaid).reduce((t,r)=>t+Number(r.amount||0),0), pend=g.m.filter(r=>Number(r.amount)>0&&!isPaid(r)).length, acc=g.m.filter(r=>r.status==='aceptado').length, porAcc=g.m.filter(marcaAcc).length,
         meth=[...new Set(g.m.map(r=>PAYL[r.pay_method]).filter(Boolean))].join(' / ')||'<span class="mut">sin forma de pago</span>', ref='PC27 · '+g.name.toUpperCase()+' · '+n+(n===1?' persona':' personas');
       return `<tr><td data-l="Marca"><b>${esc(g.name)}</b></td><td data-l="Personas">${n}</td><td data-l="Importe">${eur(tot)||'<span class="mut">sin importe</span>'}</td>
         <td data-l="Cobro">${meth}<div class="mut">Cobrado ${eur(cob)||'0 €'} · por cobrar ${pend} ${pend===1?'persona':'personas'}</div></td>
         <td data-l="Estado">${acc} de ${n} aceptadas</td>
         <td data-l="Concepto"><code>${esc(ref)}</code> <button class="b sm ghost" data-mcopy="${esc(ref)}">Copiar</button></td>
-        <td data-l="Grupo" class="c-act"><button class="b sm" data-mg="pay" data-mk="${esc(g.k)}" ${pend?'':'disabled'}>Cobrar grupo${pend?' ('+pend+')':''}</button> <button class="b sm" data-mg="acc" data-mk="${esc(g.k)}" ${porAcc?'':'disabled'}>Aceptar grupo${porAcc?' ('+porAcc+')':''}</button> <button class="b sm ghost" data-mg="rej" data-mk="${esc(g.k)}">Rechazar grupo</button></td></tr>`; }).join('')}</tbody></table></div>
-      <div class="mut" style="margin-top:8px">Un solo cobro por el total de la marca. «Cobrar grupo» marca como cobradas a todas las personas de la marca (y como «pagado» las de pasarela o transferencia, para poder aceptarlas). «Aceptar grupo» acepta a todas las que se puedan aceptar. El concepto es el que debe poner la marca en la transferencia.</div></details>`; })()}
+        <td data-l="Grupo" class="c-act"><button class="b sm" data-mg="pay" data-mk="${esc(g.k)}" ${pend?'':'disabled'}>Cobrar grupo${pend?' ('+pend+')':''}</button> <button class="b sm" data-mg="acc" data-mk="${esc(g.k)}" ${porAcc?'':`disabled title="${acc===n?'Ya están todas aceptadas':'Primero hay que cobrar el grupo'}"`}>Aceptar grupo${porAcc?' ('+porAcc+')':''}</button> <button class="b sm ghost" data-mg="rej" data-mk="${esc(g.k)}">Rechazar grupo</button></td></tr>`; }).join('')}</tbody></table></div>
+      <div class="mut" style="margin-top:8px">Un solo cobro por el total de la marca. «Cobrar grupo» marca como cobradas a todas las personas de la marca (y como «pagado» las de pasarela o transferencia, para poder aceptarlas). «Aceptar grupo» acepta a las que ya han pagado o pagan en efectivo al llegar. El concepto es el que debe poner la marca en la transferencia.</div></details>`; })()}
   <details class="card addman"><summary><span class="plus"><svg viewBox="0 0 12 12" width="12" height="12"><path d="M6 1v10M1 6h10" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span> Añadir persona a mano <span class="mut">· invitaciones, colaboradores o plazas extra</span></summary>
     <form id="np" class="row" style="margin-top:12px">
       <input name="first_name" required placeholder="Nombre" style="flex:1;min-width:140px"><input name="last_name" required placeholder="Apellidos" style="flex:2;min-width:180px"><input name="dni" placeholder="DNI / NIE" style="flex:1;min-width:110px">
@@ -893,13 +897,13 @@ async function vPart(){
   document.querySelectorAll('button[data-mg]').forEach(b=>b.onclick=async()=>{
     const k=b.dataset.mk, mem=all.filter(r=>r.kind==='colaborador'&&(r.company||'').trim().toLowerCase()===k&&r.status!=='rechazado'); if(!mem.length) return;
     const nm=mem[0].company.trim(), act=b.dataset.mg; let why=null;
-    if(act==='pay'){ const T=mem.filter(r=>Number(r.amount)>0&&!isPaid(r)); if(!T.length||!confirm('¿Marcar como cobradas a '+T.length+' personas de '+nm+' ('+eur(T.reduce((t,r)=>t+Number(r.amount),0))+')?')) return; }
-    if(act==='acc'){ const T=mem.filter(r=>r.status!=='aceptado'); if(!T.length||!confirm('¿Aceptar a '+T.length+' personas de '+nm+'?')) return; }
+    if(act==='pay'){ const T=mem.filter(r=>Number(r.amount)>0&&!isPaid(r)); if(!T.length||!confirm('¿Marcar como cobradas a '+T.length+(T.length===1?' persona de ':' personas de ')+nm+' ('+eur(T.reduce((t,r)=>t+Number(r.amount),0))+')?')) return; }
+    if(act==='acc'){ const T=mem.filter(marcaAcc); if(!T.length||!confirm('¿Aceptar a '+T.length+(T.length===1?' persona de ':' personas de ')+nm+'?')) return; }
     if(act==='rej'){ why=prompt('Motivo del rechazo de toda la marca «'+nm+'» ('+mem.length+' personas):'); if(why===null) return; if(!confirm('¿Rechazar a las '+mem.length+' personas de '+nm+'?')) return; why=why.trim()||null; }
     document.querySelectorAll('button[data-mg]').forEach(x=>x.disabled=true); let ok=0, fail=[];
     for(const r of mem){ try{
       if(act==='pay'){ if(!(Number(r.amount)>0)||isPaid(r)) continue; const a=await sb.rpc('admin_set_payment',{p_id:r.id,p_method:null,p_paid:true}); if(a.error) throw a.error; if(r.status==='pendiente'&&r.pay_method!=='efectivo'){ const c=await sb.rpc('admin_set_status',{p_id:r.id,p_status:'pagado'}); if(c.error) throw c.error; } ok++; }
-      else if(act==='acc'){ if(r.status==='aceptado') continue; const a=await sb.rpc('admin_set_status',{p_id:r.id,p_status:'aceptado'}); if(a.error) throw a.error; ok++; }
+      else if(act==='acc'){ if(!marcaAcc(r)) continue; const a=await sb.rpc('admin_set_status',{p_id:r.id,p_status:'aceptado'}); if(a.error) throw a.error; ok++; }
       else { const a=await sb.rpc('admin_set_status',{p_id:r.id,p_status:'rechazado'}); if(a.error) throw a.error; const u=await sb.from('participants').update({reject_reason:why}).eq('id',r.id); if(u.error) throw u.error; ok++; }
     }catch(er){ fail.push((r.full_name||'')+': '+(er.message||er)); } }
     toast((act==='pay'?'Cobradas':act==='acc'?'Aceptadas':'Rechazadas')+': '+ok+(fail.length?' · fallaron '+fail.length+' → '+fail[0]:''),!!fail.length); vPart.marcas=true; show(tab); });
