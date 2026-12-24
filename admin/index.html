@@ -691,7 +691,7 @@ function openFicha(r){
   const fpay=d.querySelector('#fpay'); if(fpay) fpay.onclick=async()=>{ fpay.disabled=true; try{ await run(sb.rpc('admin_set_payment',{p_id:r.id,p_method:null,p_paid:!isPaid(r)})); toast(isPaid(r)?'Cobro deshecho':'Cobrado ✓'); d.close(); show(tab); }catch{ fpay.disabled=false; } };
   d.querySelector('#fcan').onclick=()=>openFicha(r);
   d.querySelectorAll('[data-sa]').forEach(b=>b.onclick=async()=>{ b.disabled=true; try{ let why=null; if(b.dataset.sa==='rechazado'){ why=prompt('Motivo del rechazo (se guarda en la ficha):'); if(why===null){ b.disabled=false; return; } why=why.trim()||null; }
-    await run(sb.rpc('admin_set_status',{p_id:r.id,p_status:b.dataset.sa})); if(b.dataset.sa==='rechazado') await run(sb.from('participants').update({reject_reason:why}).eq('id',r.id)); toast('Estado actualizado'); d.close(); show(tab); }catch{ b.disabled=false; } });
+    await run(sb.rpc('admin_set_status',{p_id:r.id,p_status:b.dataset.sa})); if(b.dataset.sa==='rechazado') await run(sb.rpc('admin_set_reject_reason',{p_id:r.id,p_reason:why})); toast('Estado actualizado'); d.close(); show(tab); }catch{ b.disabled=false; } });
   d.querySelector('#ff').onsubmit=async e=>{ e.preventDefault(); const f=new FormData(e.target), g=k=>(f.get(k)||'').toString().trim();
     const upd={first_name:g('first_name'),last_name:g('last_name'),full_name:(g('first_name')+' '+g('last_name')).trim(),dni:nz(g('dni')),phone:nz(g('phone')),shirt_cut:nz(g('shirt_cut')),shirt_size:nz(g('shirt_size')),menu:nz(g('menu')),gluten_free:f.get('gluten_free')==='on',allergies:nz(g('allergies')),emergency_first_name:nz(g('emergency_first_name')),emergency_last_name:nz(g('emergency_last_name')),emergency_phone:nz(g('emergency_phone'))};
     upd.company=nz(g('company')); upd.club=nz(g('club')); if(g('cupo')) upd.cupo=g('cupo'); upd.club_otro=upd.club==='otro'?nz(g('club_otro')):null; if(upd.club==='otro'&&!upd.club_otro) upd.club='ninguno';
@@ -908,7 +908,7 @@ async function vPart(){
       show(tab); }catch{ ci.disabled=false; } return; }
     const b=e.target.closest('button[data-a]'); if(!b) return; b.disabled=true;
     try{ let why=null; if(b.dataset.a==='rechazado'){ why=prompt('Motivo del rechazo (se guarda en la ficha y servirá para el aviso a la persona). Ej.: «Revisa y vuelve a apuntarte como participante»:'); if(why===null){ b.disabled=false; return; } why=why.trim()||null; }
-      await run(sb.rpc('admin_set_status',{p_id:b.dataset.id,p_status:b.dataset.a})); if(b.dataset.a==='rechazado') await run(sb.from('participants').update({reject_reason:why}).eq('id',b.dataset.id)); toast('Estado actualizado'); show(tab); }catch{ b.disabled=false; }
+      await run(sb.rpc('admin_set_status',{p_id:b.dataset.id,p_status:b.dataset.a})); if(b.dataset.a==='rechazado') await run(sb.rpc('admin_set_reject_reason',{p_id:b.dataset.id,p_reason:why})); toast('Estado actualizado'); show(tab); }catch{ b.disabled=false; }
   };
   document.querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>{ inscTab=b.dataset.it; show('part'); });
   const copiaM=async b=>{ try{ await navigator.clipboard.writeText(b.dataset.mcopy); toast('Concepto copiado'); }catch{ prompt('Copia el concepto:',b.dataset.mcopy); } };
@@ -922,7 +922,7 @@ async function vPart(){
     for(const r of mem){ try{
       if(act==='pay'){ if(!(Number(r.amount)>0)||isPaid(r)) continue; await marcaCobra(r); ok++; }
       else if(act==='acc'){ if(!marcaAcc(r)) continue; const a=await sb.rpc('admin_set_status',{p_id:r.id,p_status:'aceptado'}); if(a.error) throw a.error; ok++; }
-      else { const a=await sb.rpc('admin_set_status',{p_id:r.id,p_status:'rechazado'}); if(a.error) throw a.error; const u=await sb.from('participants').update({reject_reason:why}).eq('id',r.id); if(u.error) throw u.error; ok++; }
+      else { const a=await sb.rpc('admin_set_status',{p_id:r.id,p_status:'rechazado'}); if(a.error) throw a.error; const u=await sb.rpc('admin_set_reject_reason',{p_id:r.id,p_reason:why}); if(u.error) throw u.error; ok++; }
     }catch(er){ fail.push((r.full_name||'')+': '+(er.message||er)); } }
     toast((act==='pay'?'Cobradas':act==='acc'?'Aceptadas':'Rechazadas')+': '+ok+(fail.length?' · fallaron '+fail.length+' → '+fail[0]:''),!!fail.length); show(tab); };
 
