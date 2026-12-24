@@ -12,6 +12,7 @@ var D=[
 ['Ninguno','None','Nenhum'],
 ['Otro','Other','Outro'],
 ['Nombre de tu club (vacío si no tienes)','Your club’s name (leave blank if none)','Nome do teu clube (vazio se não tiveres)'],
+['Campo obligatorio','Required field','Campo obrigatório'],
 ['Nombre de tu club','Your club’s name','Nome do teu clube'],
 ['Club CAS','CAS Club','Clube CAS'],
 ['Club Nabaín','Nabaín Club','Clube Nabaín'],

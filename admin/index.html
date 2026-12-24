@@ -25,6 +25,9 @@ nav button.on{background:#26262a;color:#fff;font-weight:600;border-left-color:va
 .phd .ph-top button.b{font-weight:600;padding:10px 18px;border-radius:10px;white-space:nowrap}
 .phd .seg{display:flex;gap:26px;background:none;padding:0;border-radius:0;margin:18px 0 18px;border-bottom:0;box-shadow:inset 0 -1px var(--line);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
 .phd .seg button{border:0;background:none;box-shadow:none;border-radius:0;padding:10px 0 11px;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:0;flex:none;white-space:nowrap;font-size:15px}
+.phd .seg button.segx{margin-left:auto;font-size:13px;color:#8e8e93;font-weight:400}
+.phd .seg button.segx:hover{color:var(--ink)}
+.phd .seg button.segx.on{color:var(--ink);font-weight:600;border-bottom-color:#8e8e93}
 .phd .seg button.on{background:none;box-shadow:none;color:var(--ink);font-weight:700;border-bottom-color:var(--red)}
 
 .tdc{background:#fafafa;border:1px solid #eee;border-radius:14px;padding:14px!important;margin-top:12px}.tdh{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}.tdh b{font-size:16px}
@@ -774,7 +777,7 @@ async function vPart(){
     <div class="scroll"><table class="rt"><thead><tr><th>Código</th><th>Nombre</th><th>Tipo</th><th>Camiseta</th><th>Check-in</th></tr></thead><tbody id="pt"></tbody></table></div>
   </div>` : `
   <h2 style="margin:0">Inscripciones</h2>
-  <div class="seg"><button data-it="sol" class="on">Solicitudes</button><button data-it="cam">Camisetas</button><button data-it="pre">Precios</button></div>
+  <div class="seg"><button data-it="sol" class="on">Solicitudes</button><button data-it="pre">Precios</button><button data-it="cam" class="segx">Camisetas</button></div>
   ${(()=>{ const acc=all.filter(r=>r.status==='aceptado'), pubN=acc.filter(r=>r.kind==='participante'&&r.cupo!=='reserva').length, resN=acc.filter(r=>r.kind==='participante'&&r.cupo==='reserva').length, colN=acc.filter(r=>r.kind==='colaborador').length, ponN=acc.filter(r=>r.kind==='ponente').length, invN=acc.filter(r=>r.kind==='invitado').length, extN=resN+colN+ponN+invN, tot=pubN+extN, pc=(v,m)=>m?Math.round(100*v/m)+' %':'0 %', full=pubN>=AF_PUB;
     return `<div class="aforo" style="display:block"><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><b>Aforo del evento</b><span class="mut">· ${AF_PUB} plazas públicas para participantes; el resto, sin tope</span>${full?'<span class="tag rechazado">Cupo público completo: cerrar inscripciones</span>':''}</div>
     <div style="display:grid;gap:8px;margin-top:8px"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="min-width:120px"><b>Público</b></span><div class="bar"><i style="width:${Math.min(100,100*pubN/AF_PUB)}%"></i></div><span><b>${pubN}</b> de ${AF_PUB} (${pc(pubN,AF_PUB)}) · <b>${Math.max(0,AF_PUB-pubN)}</b> libres</span></div>
@@ -1817,7 +1820,7 @@ async function vCamisetas(){
   const ac=(await run(sb.from('participants').select('status,shirt_cut,shirt_size'))).filter(r=>r.status==='aceptado'), con=ac.filter(r=>r.shirt_cut&&r.shirt_size), sin=ac.length-con.length;
   const n=(c,z)=>con.filter(r=>r.shirt_cut===c&&r.shirt_size===z).length, tc=c=>con.filter(r=>r.shirt_cut===c).length, pc=v=>con.length?Math.round(v*100/con.length)+' %':'0 %', cell=v=>v?`<b>${v}</b>`:'<span class="mut">·</span>';
   $('#main').innerHTML=`<h2 style="margin:0">Inscripciones</h2>
-    <div class="seg"><button data-it="sol">Solicitudes</button><button data-it="cam" class="on">Camisetas</button><button data-it="pre">Precios</button></div>
+    <div class="seg"><button data-it="sol">Solicitudes</button><button data-it="pre">Precios</button><button data-it="cam" class="segx on">Camisetas</button></div>
     <div class="card" style="max-width:640px"><h3 style="margin:0 0 4px">Camisetas por talla</h3>
     <div class="mut" style="margin-bottom:12px">${con.length} con corte y talla de ${ac.length} personas aceptadas${sin?` · <b>${sin} sin indicar</b>`:''}</div>
     <table class="st" style="width:100%;max-width:none"><thead><tr><th>Talla</th><th>Hombre</th><th>Mujer</th><th>Total</th><th>%</th></tr></thead><tbody>
@@ -1830,7 +1833,7 @@ async function vPrecios(){
   const P=Object.fromEntries(pr.map(x=>[x.kind,x.amount])), act=ppl.filter(x=>x.status!=='rechazado');
   const n=k=>act.filter(x=>x.kind===k).length, sum=act.reduce((t,x)=>t+Number(x.amount||0),0), cob=act.filter(x=>x.paid_at||x.status==='pagado').reduce((t,x)=>t+Number(x.amount||0),0);
   $('#main').innerHTML=`<h2 style="margin:0">Inscripciones</h2>
-    <div class="seg"><button data-it="sol">Solicitudes</button><button data-it="cam">Camisetas</button><button data-it="pre" class="on">Precios</button></div>
+    <div class="seg"><button data-it="sol">Solicitudes</button><button data-it="pre" class="on">Precios</button><button data-it="cam" class="segx">Camisetas</button></div>
     <div class="card" style="max-width:640px"><h3 style="margin:0 0 4px">Importe por persona</h3>
     <div class="mut" style="margin-bottom:14px">Es el importe que se pone por defecto según el tipo de persona. Cada ficha puede tener un importe distinto.</div>
     <form id="prf" class="fg" style="grid-template-columns:1fr 1fr">
