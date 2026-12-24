@@ -25,9 +25,6 @@ nav button.on{background:#26262a;color:#fff;font-weight:600;border-left-color:va
 .phd .ph-top button.b{font-weight:600;padding:10px 18px;border-radius:10px;white-space:nowrap}
 .phd .seg{display:flex;gap:26px;background:none;padding:0;border-radius:0;margin:18px 0 18px;border-bottom:0;box-shadow:inset 0 -1px var(--line);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
 .phd .seg button{border:0;background:none;box-shadow:none;border-radius:0;padding:10px 0 11px;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:0;flex:none;white-space:nowrap;font-size:15px}
-.phd .seg button.segx{margin-left:auto;font-size:13px;color:#8e8e93;font-weight:400}
-.phd .seg button.segx:hover{color:var(--ink)}
-.phd .seg button.segx.on{color:var(--ink);font-weight:600;border-bottom-color:#8e8e93}
 .phd .seg button.on{background:none;box-shadow:none;color:var(--ink);font-weight:700;border-bottom-color:var(--red)}
 
 .tdc{background:#fafafa;border:1px solid #eee;border-radius:14px;padding:14px!important;margin-top:12px}.tdh{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}.tdh b{font-size:16px}
@@ -662,7 +659,7 @@ function openFicha(r){
   const opt=(val,l,cur)=>`<option value="${val}" ${val===(cur||'')?'selected':''}>${l}</option>`;
   const st=r.status;
   d.innerHTML=`<form method="dialog" id="ff">
-    <div class="fh"><div><h2 style="margin:0">${v(r.full_name)}</h2><div class="mut">${r.code?'Código '+pad(r.code)+' · ':''}${PK[r.kind]||''} · <span class="tag ${st}">${st}</span> · Inscrito el ${new Date(r.created_at).toLocaleDateString('es-ES')}${r.checked_in_at?' · Check-in '+hm(r.checked_in_at):''}</div></div><button type="button" class="xbtn" data-x aria-label="Cerrar" title="Cerrar">✕</button></div>
+    <div class="fh"><div><h2 style="margin:0">${v(r.full_name)}</h2><div class="mut">${r.code?'Código '+pad(r.code)+' · ':''}${PK[r.kind]||''} · <span class="tag ${st}">${st}</span> · Inscrito el ${new Date(r.created_at).toLocaleDateString('es-ES')}${r.checked_in_at?' · Check-in '+hm(r.checked_in_at):''}</div>${st==='rechazado'&&r.reject_reason?`<div class="mut" style="margin-top:4px"><b>Motivo del rechazo:</b> ${v(r.reject_reason)}</div>`:''}</div><button type="button" class="xbtn" data-x aria-label="Cerrar" title="Cerrar">✕</button></div>
     <div class="fs">Datos personales</div>
     <div class="fg">${fld('first_name','Nombre',fn,'text','required')}${fld('last_name','Apellidos',ln,'text','required')}${fld('dni','DNI / NIE',r.dni)}${fld('phone','Móvil',r.phone,'tel')}${fld('email_ro','Correo (no editable)',r.email,'email','disabled')}<label class="fk"><span>Tipo</span><select name="kind">${Object.keys(PK).map(k=>opt(k,PK[k],r.kind)).join('')}</select></label>${fld('company','Marca / empresa',r.company)}<label class="fk"><span>Club</span><select name="club">${opt('','Sin indicar',r.club)}${Object.keys(CLUBL).map(k=>opt(k,CLUBL[k],r.club)).join('')}</select></label><label class="fk"><span>Nombre del club (si es otro)</span><input name="club_otro" value="${esc(r.club_otro||'')}" placeholder="Vacío = ninguno"></label>${r.kind==='participante'?`<label class="fk"><span>Cupo</span><select name="cupo"><option value="publico"${r.cupo!=='reserva'?' selected':''}>Público</option><option value="reserva"${r.cupo==='reserva'?' selected':''}>Reserva de la organización</option></select></label>`:''}</div>
     ${isFree(r)?'':`<div class="fs">Pago</div>
@@ -684,7 +681,8 @@ function openFicha(r){
   d.querySelector('#fedit').onclick=()=>setEd(true);
   const fpay=d.querySelector('#fpay'); if(fpay) fpay.onclick=async()=>{ fpay.disabled=true; try{ await run(sb.rpc('admin_set_payment',{p_id:r.id,p_method:null,p_paid:!isPaid(r)})); toast(isPaid(r)?'Cobro deshecho':'Cobrado ✓'); d.close(); show(tab); }catch{ fpay.disabled=false; } };
   d.querySelector('#fcan').onclick=()=>openFicha(r);
-  d.querySelectorAll('[data-sa]').forEach(b=>b.onclick=async()=>{ b.disabled=true; try{ await run(sb.rpc('admin_set_status',{p_id:r.id,p_status:b.dataset.sa})); toast('Estado actualizado'); d.close(); show(tab); }catch{ b.disabled=false; } });
+  d.querySelectorAll('[data-sa]').forEach(b=>b.onclick=async()=>{ b.disabled=true; try{ let why=null; if(b.dataset.sa==='rechazado'){ why=prompt('Motivo del rechazo (se guarda en la ficha):'); if(why===null){ b.disabled=false; return; } why=why.trim()||null; }
+    await run(sb.rpc('admin_set_status',{p_id:r.id,p_status:b.dataset.sa})); if(b.dataset.sa==='rechazado') await run(sb.from('participants').update({reject_reason:why}).eq('id',r.id)); toast('Estado actualizado'); d.close(); show(tab); }catch{ b.disabled=false; } });
   d.querySelector('#ff').onsubmit=async e=>{ e.preventDefault(); const f=new FormData(e.target), g=k=>(f.get(k)||'').toString().trim();
     const upd={first_name:g('first_name'),last_name:g('last_name'),full_name:(g('first_name')+' '+g('last_name')).trim(),dni:nz(g('dni')),phone:nz(g('phone')),shirt_cut:nz(g('shirt_cut')),shirt_size:nz(g('shirt_size')),menu:nz(g('menu')),gluten_free:f.get('gluten_free')==='on',allergies:nz(g('allergies')),emergency_first_name:nz(g('emergency_first_name')),emergency_last_name:nz(g('emergency_last_name')),emergency_phone:nz(g('emergency_phone'))};
     upd.company=nz(g('company')); upd.club=nz(g('club')); if(g('cupo')) upd.cupo=g('cupo'); upd.club_otro=upd.club==='otro'?nz(g('club_otro')):null; if(upd.club==='otro'&&!upd.club_otro) upd.club='ninguno';
@@ -776,7 +774,7 @@ async function vPart(){
     <div class="scroll"><table class="rt"><thead><tr><th>Código</th><th>Nombre</th><th>Tipo</th><th>Camiseta</th><th>Check-in</th></tr></thead><tbody id="pt"></tbody></table></div>
   </div>` : `
   <h2 style="margin:0">Inscripciones</h2>
-  <div class="seg"><button data-it="sol" class="on">Solicitudes</button><button data-it="pre">Precios</button><button data-it="cam" class="segx">Camisetas</button></div>
+  <div class="seg"><button data-it="sol" class="on">Solicitudes</button><button data-it="cam">Camisetas</button><button data-it="pre">Precios</button></div>
   ${(()=>{ const acc=all.filter(r=>r.status==='aceptado'), pubN=acc.filter(r=>r.kind==='participante'&&r.cupo!=='reserva').length, resN=acc.filter(r=>r.kind==='participante'&&r.cupo==='reserva').length, colN=acc.filter(r=>r.kind==='colaborador').length, ponN=acc.filter(r=>r.kind==='ponente').length, invN=acc.filter(r=>r.kind==='invitado').length, extN=resN+colN+ponN+invN, tot=pubN+extN, pc=(v,m)=>m?Math.round(100*v/m)+' %':'0 %', full=pubN>=AF_PUB;
     return `<div class="aforo" style="display:block"><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><b>Aforo del evento</b><span class="mut">· ${AF_PUB} plazas públicas para participantes; el resto, sin tope</span>${full?'<span class="tag rechazado">Cupo público completo: cerrar inscripciones</span>':''}</div>
     <div style="display:grid;gap:8px;margin-top:8px"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="min-width:120px"><b>Público</b></span><div class="bar"><i style="width:${Math.min(100,100*pubN/AF_PUB)}%"></i></div><span><b>${pubN}</b> de ${AF_PUB} (${pc(pubN,AF_PUB)}) · <b>${Math.max(0,AF_PUB-pubN)}</b> libres</span></div>
@@ -806,6 +804,19 @@ async function vPart(){
     </div>
     <div class="scroll"><table class="rt"><thead><tr><th>Código</th><th>Nombre</th><th>Correo</th><th>Tipo</th><th>Estado</th><th>Pago</th><th>Acciones</th></tr></thead><tbody id="pt"></tbody></table></div>
   </div>
+  ${(()=>{ const gk=r=>(r.company||'').trim().toLowerCase(), G=new Map();
+    all.filter(r=>r.kind==='colaborador'&&gk(r)&&r.status!=='rechazado').forEach(r=>{ const k=gk(r); if(!G.has(k)) G.set(k,{k,name:r.company.trim(),m:[]}); G.get(k).m.push(r); });
+    if(!G.size) return '';
+    const L=[...G.values()].sort((a,b)=>a.name.localeCompare(b.name));
+    return `<details class="card shirts manual marcas"${vPart.marcas?' open':''}><summary>Marcas colaboradoras <span class="mut">· ${L.length} marcas · ${L.reduce((t,g)=>t+g.m.length,0)} personas</span></summary><div class="scroll" style="margin-top:10px"><table class="rt"><thead><tr><th>Marca</th><th>Personas</th><th>Importe</th><th>Cobro</th><th>Estado</th><th>Concepto de la transferencia</th><th>Grupo</th></tr></thead><tbody>${L.map(g=>{
+      const n=g.m.length, tot=g.m.reduce((t,r)=>t+Number(r.amount||0),0), cob=g.m.filter(isPaid).reduce((t,r)=>t+Number(r.amount||0),0), pend=g.m.filter(r=>Number(r.amount)>0&&!isPaid(r)).length, acc=g.m.filter(r=>r.status==='aceptado').length, porAcc=n-acc,
+        meth=[...new Set(g.m.map(r=>PAYL[r.pay_method]).filter(Boolean))].join(' / ')||'<span class="mut">sin forma de pago</span>', ref='PC27 · '+g.name.toUpperCase()+' · '+n+(n===1?' persona':' personas');
+      return `<tr><td data-l="Marca"><b>${esc(g.name)}</b></td><td data-l="Personas">${n}</td><td data-l="Importe">${eur(tot)||'<span class="mut">sin importe</span>'}</td>
+        <td data-l="Cobro">${meth}<div class="mut">Cobrado ${eur(cob)||'0 €'} · por cobrar ${pend} ${pend===1?'persona':'personas'}</div></td>
+        <td data-l="Estado">${acc} de ${n} aceptadas</td>
+        <td data-l="Concepto"><code>${esc(ref)}</code> <button class="b sm ghost" data-mcopy="${esc(ref)}">Copiar</button></td>
+        <td data-l="Grupo" class="c-act"><button class="b sm" data-mg="pay" data-mk="${esc(g.k)}" ${pend?'':'disabled'}>Cobrar grupo${pend?' ('+pend+')':''}</button> <button class="b sm" data-mg="acc" data-mk="${esc(g.k)}" ${porAcc?'':'disabled'}>Aceptar grupo${porAcc?' ('+porAcc+')':''}</button> <button class="b sm ghost" data-mg="rej" data-mk="${esc(g.k)}">Rechazar grupo</button></td></tr>`; }).join('')}</tbody></table></div>
+      <div class="mut" style="margin-top:8px">Un solo cobro por el total de la marca. «Cobrar grupo» marca como cobradas a todas las personas de la marca (y como «pagado» las de pasarela o transferencia, para poder aceptarlas). «Aceptar grupo» acepta a todas las que se puedan aceptar. El concepto es el que debe poner la marca en la transferencia.</div></details>`; })()}
   <details class="card addman"><summary><span class="plus"><svg viewBox="0 0 12 12" width="12" height="12"><path d="M6 1v10M1 6h10" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span> Añadir persona a mano <span class="mut">· invitaciones, colaboradores o plazas extra</span></summary>
     <form id="np" class="row" style="margin-top:12px">
       <input name="first_name" required placeholder="Nombre" style="flex:1;min-width:140px"><input name="last_name" required placeholder="Apellidos" style="flex:2;min-width:180px"><input name="dni" placeholder="DNI / NIE" style="flex:1;min-width:110px">
@@ -841,7 +852,7 @@ async function vPart(){
     : list.map(r=>`
       <tr class="rowf" data-rid="${r.id}"><td class="c-code" data-l="Código">${r.code?pad(r.code):'—'}</td><td class="c-name">${who(r)}</td><td class="c-mail">${esc(r.email)}</td>
       <td data-l="Tipo"><span class="tag">${PK[r.kind]}</span>${r.kind==='participante'&&r.cupo==='reserva'?' <span class="tag">Favor</span>':''}${isSocio(r.club)?` <span class="tag aceptado">${r.club==='cas'?'CAS':'Nabaín'}</span>`:(r.club==='otro'&&CL.of(r)!=='ninguno'?` <span class="tag"${r.club_otro?` title="Escribió: ${esc(r.club_otro)}"`:''}>${esc(CL.name(r)||r.club_otro)}</span>`:'')}</td>
-      <td data-l="Estado"><span class="tag ${r.status}">${r.status}</span></td>
+      <td data-l="Estado"><span class="tag ${r.status}">${r.status}</span>${r.status==='rechazado'&&r.reject_reason?`<div class="mut" style="font-size:12px;max-width:200px">${esc(r.reject_reason)}</div>`:''}</td>
       <td data-l="Pago">${isFree(r)?'<span class="mut">Gratis</span>':`<b>${eur(r.amount)||'<span class="mut">sin importe</span>'}</b>${r.pay_method?`<div class="mut">${PAYL[r.pay_method]}</div>`:''}${Number(r.amount)>0?`<div><span class="tag ${isPaid(r)?'aceptado':'pendiente'}">${isPaid(r)?'Cobrado':'Por cobrar'}</span></div>`:''}`}</td>
       <td class="c-act">
         ${(r.kind==='participante'||r.kind==='colaborador')&&r.status==='pendiente'?`<button class="b sm" data-a="pagado" data-id="${r.id}">Marcar pagado</button>`:''}
@@ -871,9 +882,25 @@ async function vPart(){
       else if(confirm('¿Deshacer el check-in de esta persona?')){ await run(sb.rpc('admin_participant_undo_checkin',{p_id:ci.dataset.id})); toast('Check-in deshecho'); }
       show(tab); }catch{ ci.disabled=false; } return; }
     const b=e.target.closest('button[data-a]'); if(!b) return; b.disabled=true;
-    try{ await run(sb.rpc('admin_set_status',{p_id:b.dataset.id,p_status:b.dataset.a})); toast('Estado actualizado'); show(tab); }catch{ b.disabled=false; }
+    try{ let why=null; if(b.dataset.a==='rechazado'){ why=prompt('Motivo del rechazo (se guarda en la ficha y servirá para el aviso a la persona). Ej.: «Revisa y vuelve a apuntarte como participante»:'); if(why===null){ b.disabled=false; return; } why=why.trim()||null; }
+      await run(sb.rpc('admin_set_status',{p_id:b.dataset.id,p_status:b.dataset.a})); if(b.dataset.a==='rechazado') await run(sb.from('participants').update({reject_reason:why}).eq('id',b.dataset.id)); toast('Estado actualizado'); show(tab); }catch{ b.disabled=false; }
   };
   document.querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>{ inscTab=b.dataset.it; show('part'); });
+  document.querySelectorAll('[data-mcopy]').forEach(b=>b.onclick=async()=>{ try{ await navigator.clipboard.writeText(b.dataset.mcopy); toast('Concepto copiado'); }catch{ prompt('Copia el concepto:',b.dataset.mcopy); } });
+  document.querySelectorAll('button[data-mg]').forEach(b=>b.onclick=async()=>{
+    const k=b.dataset.mk, mem=all.filter(r=>r.kind==='colaborador'&&(r.company||'').trim().toLowerCase()===k&&r.status!=='rechazado'); if(!mem.length) return;
+    const nm=mem[0].company.trim(), act=b.dataset.mg; let why=null;
+    if(act==='pay'){ const T=mem.filter(r=>Number(r.amount)>0&&!isPaid(r)); if(!T.length||!confirm('¿Marcar como cobradas a '+T.length+' personas de '+nm+' ('+eur(T.reduce((t,r)=>t+Number(r.amount),0))+')?')) return; }
+    if(act==='acc'){ const T=mem.filter(r=>r.status!=='aceptado'); if(!T.length||!confirm('¿Aceptar a '+T.length+' personas de '+nm+'?')) return; }
+    if(act==='rej'){ why=prompt('Motivo del rechazo de toda la marca «'+nm+'» ('+mem.length+' personas):'); if(why===null) return; if(!confirm('¿Rechazar a las '+mem.length+' personas de '+nm+'?')) return; why=why.trim()||null; }
+    document.querySelectorAll('button[data-mg]').forEach(x=>x.disabled=true); let ok=0, fail=[];
+    for(const r of mem){ try{
+      if(act==='pay'){ if(!(Number(r.amount)>0)||isPaid(r)) continue; const a=await sb.rpc('admin_set_payment',{p_id:r.id,p_method:null,p_paid:true}); if(a.error) throw a.error; if(r.status==='pendiente'&&r.pay_method!=='efectivo'){ const c=await sb.rpc('admin_set_status',{p_id:r.id,p_status:'pagado'}); if(c.error) throw c.error; } ok++; }
+      else if(act==='acc'){ if(r.status==='aceptado') continue; const a=await sb.rpc('admin_set_status',{p_id:r.id,p_status:'aceptado'}); if(a.error) throw a.error; ok++; }
+      else { const a=await sb.rpc('admin_set_status',{p_id:r.id,p_status:'rechazado'}); if(a.error) throw a.error; const u=await sb.from('participants').update({reject_reason:why}).eq('id',r.id); if(u.error) throw u.error; ok++; }
+    }catch(er){ fail.push((r.full_name||'')+': '+(er.message||er)); } }
+    toast((act==='pay'?'Cobradas':act==='acc'?'Aceptadas':'Rechazadas')+': '+ok+(fail.length?' · fallaron '+fail.length+' → '+fail[0]:''),!!fail.length); vPart.marcas=true; show(tab); });
+
   if(CI){
     const quick = async () => {
       const v=$('#qc').value.trim(); if(!v) return;
@@ -1789,7 +1816,7 @@ async function vCamisetas(){
   const ac=(await run(sb.from('participants').select('status,shirt_cut,shirt_size'))).filter(r=>r.status==='aceptado'), con=ac.filter(r=>r.shirt_cut&&r.shirt_size), sin=ac.length-con.length;
   const n=(c,z)=>con.filter(r=>r.shirt_cut===c&&r.shirt_size===z).length, tc=c=>con.filter(r=>r.shirt_cut===c).length, pc=v=>con.length?Math.round(v*100/con.length)+' %':'0 %', cell=v=>v?`<b>${v}</b>`:'<span class="mut">·</span>';
   $('#main').innerHTML=`<h2 style="margin:0">Inscripciones</h2>
-    <div class="seg"><button data-it="sol">Solicitudes</button><button data-it="pre">Precios</button><button data-it="cam" class="segx on">Camisetas</button></div>
+    <div class="seg"><button data-it="sol">Solicitudes</button><button data-it="cam" class="on">Camisetas</button><button data-it="pre">Precios</button></div>
     <div class="card" style="max-width:640px"><h3 style="margin:0 0 4px">Camisetas por talla</h3>
     <div class="mut" style="margin-bottom:12px">${con.length} con corte y talla de ${ac.length} personas aceptadas${sin?` · <b>${sin} sin indicar</b>`:''}</div>
     <table class="st" style="width:100%;max-width:none"><thead><tr><th>Talla</th><th>Hombre</th><th>Mujer</th><th>Total</th><th>%</th></tr></thead><tbody>
@@ -1802,7 +1829,7 @@ async function vPrecios(){
   const P=Object.fromEntries(pr.map(x=>[x.kind,x.amount])), act=ppl.filter(x=>x.status!=='rechazado');
   const n=k=>act.filter(x=>x.kind===k).length, sum=act.reduce((t,x)=>t+Number(x.amount||0),0), cob=act.filter(x=>x.paid_at||x.status==='pagado').reduce((t,x)=>t+Number(x.amount||0),0);
   $('#main').innerHTML=`<h2 style="margin:0">Inscripciones</h2>
-    <div class="seg"><button data-it="sol">Solicitudes</button><button data-it="pre" class="on">Precios</button><button data-it="cam" class="segx">Camisetas</button></div>
+    <div class="seg"><button data-it="sol">Solicitudes</button><button data-it="cam">Camisetas</button><button data-it="pre" class="on">Precios</button></div>
     <div class="card" style="max-width:640px"><h3 style="margin:0 0 4px">Importe por persona</h3>
     <div class="mut" style="margin-bottom:14px">Es el importe que se pone por defecto según el tipo de persona. Cada ficha puede tener un importe distinto.</div>
     <form id="prf" class="fg" style="grid-template-columns:1fr 1fr">
