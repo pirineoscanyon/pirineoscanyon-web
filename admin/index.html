@@ -103,8 +103,12 @@ main{flex:1;min-width:0;max-width:1120px;margin:0 auto;padding:26px 28px}
 .st{width:auto;min-width:300px;max-width:420px;border-collapse:collapse;font-size:15px}
 .st th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);text-align:center;padding:6px 14px;border-bottom:2px solid var(--line)}
 .st th:first-child,.st td:first-child{text-align:left;font-weight:600}
-@media(max-width:820px){.marcas table.rt tr{grid-template-columns:minmax(0,1fr)}.marcas table.rt td[data-l]{flex-wrap:wrap;min-width:0}.marcas table.rt td[data-l]::before{flex:0 0 78px}.marcas table.rt td.c-act::before{display:none}.marcas table.rt td.c-act .b{flex:1 1 100%}.marcas code{overflow-wrap:anywhere}}
-.marcas .b:disabled{opacity:.4;cursor:default}
+@media(max-width:820px){.rt td.c-act .acts{flex:1 1 100%;width:100%}.gente>summary{flex-wrap:wrap}}
+.gente{padding:0}.gente>summary{cursor:pointer;font-weight:700;font-size:16px;padding:15px 16px;display:flex;align-items:center;gap:8px;list-style:none}.gente>summary::-webkit-details-marker{display:none}.gente>summary::before{content:'▸';color:var(--red);font-size:15px}.gente[open]>summary::before{content:'▾'}.gente>summary .mut{font-weight:400;font-size:13.5px}.gente>summary:hover{background:#fafafa;border-radius:12px}.gente>.gbody{padding:0 16px 14px}
+.gsec{margin:14px 0 8px;font-size:14px}.gsec:first-child{margin-top:2px}.gsec .mut{font-weight:400}
+.mk{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:#fff}.mk>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;padding:11px 14px}.mk>summary::-webkit-details-marker{display:none}.mk>summary::before{content:'▸';color:var(--red)}.mk[open]>summary::before{content:'▾'}.mk>summary:hover{background:#fafafa;border-radius:12px}.mkb{padding:2px 14px 12px}.mkc{margin:10px 0 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.mkb .scroll{margin-top:8px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.mk .b:disabled{opacity:.4;cursor:default}
+@media(max-width:820px){.mkb>.acts .b{flex:1 1 40%}.mkb>.acts .b:first-child{flex-basis:100%}.mk>summary{padding:11px 12px}.mkb{padding:2px 10px 8px}}
 .st td:last-child{white-space:nowrap}
 @media(max-width:600px){.st th,.st td{padding-left:8px!important;padding-right:8px!important}}
 .st td{text-align:center;padding:7px 14px;border-bottom:1px solid var(--line)}
@@ -591,7 +595,7 @@ let inscTab='sol';
 function show(t){
   if(t==='prec'){ inscTab='pre'; t='part'; }
   if(t==='prog'){ actTab='cal'; t='act'; }
-  clearInterval(live); tab=t; try{history.replaceState(null,'','#'+t)}catch(e){} document.querySelectorAll('#nav button,.sysl button,#tabbar button[data-t],#more button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); { const mb=$('#moreb'); if(mb) mb.classList.toggle('on',['prog','mapa','cena','vis','avis','log'].includes(t)); window.scrollTo(0,0); }
+  if(t!==tab) vPart.f=null; clearInterval(live); tab=t; try{history.replaceState(null,'','#'+t)}catch(e){} document.querySelectorAll('#nav button,.sysl button,#tabbar button[data-t],#more button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); { const mb=$('#moreb'); if(mb) mb.classList.toggle('on',['prog','mapa','cena','vis','avis','log'].includes(t)); window.scrollTo(0,0); }
   ({part:vPart,ci:vPart,prog:vProg,barr:()=>barrMode==='seg'?vDonde():vBarr(),act:vAct,mapa:vMapa,cena:vCena,vis:vVis,avis:vAvis,log:vLog})[t]();
   if(t==='barr'&&barrMode==='seg') live=setInterval(()=>{ if(tab==='barr' && barrMode==='seg' && !document.hidden) vDonde(); },30000);
 }
@@ -669,7 +673,7 @@ function openFicha(r){
     <div class="fg">${fld('first_name','Nombre',fn,'text','required')}${fld('last_name','Apellidos',ln,'text','required')}${fld('dni','DNI / NIE',r.dni)}${fld('phone','Móvil',r.phone,'tel')}${fld('email_ro','Correo (no editable)',r.email,'email','disabled')}<label class="fk"><span>Tipo</span><select name="kind">${Object.keys(PK).map(k=>opt(k,PK[k],r.kind)).join('')}</select></label>${fld('company','Marca / empresa',r.company)}<label class="fk"><span>Club</span><select name="club">${opt('','Sin indicar',r.club)}${Object.keys(CLUBL).map(k=>opt(k,CLUBL[k],r.club)).join('')}</select></label><label class="fk"><span>Nombre del club (si es otro)</span><input name="club_otro" value="${esc(r.club_otro||'')}" placeholder="Vacío = ninguno"></label>${r.kind==='participante'?`<label class="fk"><span>Cupo</span><select name="cupo"><option value="publico"${r.cupo!=='reserva'?' selected':''}>Público</option><option value="reserva"${r.cupo==='reserva'?' selected':''}>Reserva de la organización</option></select></label>`:''}</div>
     ${isFree(r)?'':`<div class="fs">Pago</div>
     <div class="fg">${fld('amount','Importe (€)',r.amount,'number','step="0.01" min="0"')}<label class="fk"><span>Forma de pago</span><select name="pay_method">${opt('','Sin elegir',r.pay_method)}${Object.keys(PAYL).map(k=>opt(k,PAYL[k],r.pay_method)).join('')}</select></label>
-      <div class="fk"><span>Estado del cobro</span><div style="display:flex;gap:8px;align-items:center;min-height:38px"><span class="tag ${isPaid(r)?'aceptado':'pendiente'}">${isPaid(r)?'Cobrado'+(r.paid_at?' · '+new Date(r.paid_at).toLocaleDateString('es-ES'):''):'Por cobrar'}</span><button type="button" class="b sm ${isPaid(r)?'ghost':''}" id="fpay">${isPaid(r)?'Deshacer cobro':'Marcar cobrado'}</button></div></div></div>`}
+      <div class="fk"><span>Estado del cobro</span><div style="display:flex;gap:8px;align-items:center;min-height:38px"><span class="tag ${isPaid(r)?'aceptado':'pendiente'}">${isPaid(r)?'Cobrado'+(r.paid_at?' · '+new Date(r.paid_at).toLocaleDateString('es-ES'):''):'Por cobrar'}</span>${porMarca(r)&&!isPaid(r)?'<span class="mut">Se cobra por marca, en su bloque del listado</span>':`<button type="button" class="b sm ${isPaid(r)?'ghost':''}" id="fpay">${isPaid(r)?'Deshacer cobro':'Marcar cobrado'}</button>`}</div></div></div>`}
     <div class="fs">Camiseta y cena</div>
     <div class="fg"><label class="fk"><span>Corte</span><select name="shirt_cut">${opt('','—',r.shirt_cut)}${opt('hombre','Hombre',r.shirt_cut)}${opt('mujer','Mujer',r.shirt_cut)}</select></label>
       <label class="fk"><span>Talla</span><select name="shirt_size"><option value="">—</option>${SIZES.map(z=>`<option ${z===r.shirt_size?'selected':''}>${z}</option>`).join('')}</select></label>
@@ -744,6 +748,9 @@ function clubDialog(C,g){
 }
 /* una persona de marca se puede aceptar si ya está pagada, o si paga en efectivo al llegar (igual que en la lista) */
 const marcaAcc=r=>r.status==='pagado'||(r.status==='pendiente'&&r.pay_method==='efectivo');
+/* colaborador con marca: el cobro es uno por marca, no por persona */
+const marcaK=r=>(r.company||'').trim().toLowerCase(), porMarca=r=>r.kind==='colaborador'&&!!marcaK(r);
+async function marcaCobra(r){ const a=await sb.rpc('admin_set_payment',{p_id:r.id,p_method:null,p_paid:true}); if(a.error) throw a.error; if(r.status==='pendiente'&&r.pay_method!=='efectivo'){ const c=await sb.rpc('admin_set_status',{p_id:r.id,p_status:'pagado'}); if(c.error) throw c.error; } }
 async function vPart(){
   const CI = tab==='ci';
   if(!CI && inscTab==='pre') return vPrecios();
@@ -802,28 +809,15 @@ async function vPart(){
     <span class="due" data-st="cobrar" title="Personas con importe sin cobrar"><b>${dueRows.length}</b> Por cobrar${dueTot?' · '+eur(dueTot):''}</span>
   </div>
 
-  <div class="card">
-    <div class="row sticky-s">
-      <input id="q" placeholder="Buscar nombre, correo o código" style="flex:1;min-width:200px">
+  <div class="card" style="margin-bottom:12px">
+    <div class="row sticky-s" style="margin:0">
+      <input id="q" placeholder="Buscar nombre, correo, código o marca" style="flex:1;min-width:200px">
       <select id="sf"><option value="">Todos los estados</option><option>pendiente</option><option>pagado</option><option>aceptado</option><option>rechazado</option><option value="cobrar">por cobrar</option></select>
       <select id="kf"><option value="">Todos los tipos</option><option value="participante">Participantes</option><option value="colaborador">Colaboradores</option><option value="ponente">Ponentes</option><option value="invitado">Invitados</option></select>
       <button class="b ghost" id="exp">Exportar CSV</button>
     </div>
-    <div class="scroll"><table class="rt"><thead><tr><th>Código</th><th>Nombre</th><th>Correo</th><th>Tipo</th><th>Estado</th><th>Pago</th><th>Acciones</th></tr></thead><tbody id="pt"></tbody></table></div>
   </div>
-  ${(()=>{ const gk=r=>(r.company||'').trim().toLowerCase(), G=new Map();
-    all.filter(r=>r.kind==='colaborador'&&gk(r)&&r.status!=='rechazado').forEach(r=>{ const k=gk(r); if(!G.has(k)) G.set(k,{k,name:r.company.trim(),m:[]}); G.get(k).m.push(r); });
-    if(!G.size) return '';
-    const L=[...G.values()].sort((a,b)=>a.name.localeCompare(b.name));
-    return `<details class="card shirts manual marcas"${vPart.marcas?' open':''}><summary>Marcas colaboradoras <span class="mut">· ${L.length} ${L.length===1?'marca':'marcas'} · ${(x=>x+(x===1?' persona':' personas'))(L.reduce((t,g)=>t+g.m.length,0))}</span></summary><div class="scroll" style="margin-top:10px"><table class="rt"><thead><tr><th>Marca</th><th>Personas</th><th>Importe</th><th>Cobro</th><th>Estado</th><th>Concepto de la transferencia</th><th>Grupo</th></tr></thead><tbody>${L.map(g=>{
-      const n=g.m.length, tot=g.m.reduce((t,r)=>t+Number(r.amount||0),0), cob=g.m.filter(isPaid).reduce((t,r)=>t+Number(r.amount||0),0), pend=g.m.filter(r=>Number(r.amount)>0&&!isPaid(r)).length, acc=g.m.filter(r=>r.status==='aceptado').length, porAcc=g.m.filter(marcaAcc).length,
-        meth=[...new Set(g.m.map(r=>PAYL[r.pay_method]).filter(Boolean))].join(' / ')||'<span class="mut">sin forma de pago</span>', ref='PC27 · '+g.name.toUpperCase()+' · '+n+(n===1?' persona':' personas');
-      return `<tr><td data-l="Marca"><b>${esc(g.name)}</b></td><td data-l="Personas">${n}</td><td data-l="Importe">${eur(tot)||'<span class="mut">sin importe</span>'}</td>
-        <td data-l="Cobro">${meth}<div class="mut">Cobrado ${eur(cob)||'0 €'} · por cobrar ${pend} ${pend===1?'persona':'personas'}</div></td>
-        <td data-l="Estado">${acc} de ${n} aceptadas</td>
-        <td data-l="Concepto"><code>${esc(ref)}</code> <button class="b sm ghost" data-mcopy="${esc(ref)}">Copiar</button></td>
-        <td data-l="Grupo" class="c-act"><button class="b sm" data-mg="pay" data-mk="${esc(g.k)}" ${pend?'':'disabled'}>Cobrar grupo${pend?' ('+pend+')':''}</button> <button class="b sm" data-mg="acc" data-mk="${esc(g.k)}" ${porAcc?'':`disabled title="${acc===n?'Ya están todas aceptadas':'Primero hay que cobrar el grupo'}"`}>Aceptar grupo${porAcc?' ('+porAcc+')':''}</button> <button class="b sm ghost" data-mg="rej" data-mk="${esc(g.k)}">Rechazar grupo</button></td></tr>`; }).join('')}</tbody></table></div>
-      <div class="mut" style="margin-top:8px">Un solo cobro por el total de la marca. «Cobrar grupo» marca como cobradas a todas las personas de la marca (y como «pagado» las de pasarela o transferencia, para poder aceptarlas). «Aceptar grupo» acepta a las que ya han pagado o pagan en efectivo al llegar. El concepto es el que debe poner la marca en la transferencia.</div></details>`; })()}
+  <div id="pt"></div>
   <details class="card addman"><summary><span class="plus"><svg viewBox="0 0 12 12" width="12" height="12"><path d="M6 1v10M1 6h10" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span> Añadir persona a mano <span class="mut">· invitaciones, colaboradores o plazas extra</span></summary>
     <form id="np" class="row" style="margin-top:12px">
       <input name="first_name" required placeholder="Nombre" style="flex:1;min-width:140px"><input name="last_name" required placeholder="Apellidos" style="flex:2;min-width:180px"><input name="dni" placeholder="DNI / NIE" style="flex:1;min-width:110px">
@@ -849,29 +843,51 @@ async function vPart(){
       const rowC=(l,v)=>`<tr><td>${l}</td><td><b>${v}</b></td><td>${pc(v)}</td></tr>`, oth=CL.list.filter(g=>g.id!=='cas'&&g.id!=='nabain').map(g=>[g,cnt(g)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]||a[0].label.localeCompare(b[0].label));
       const gl=g=>`<a href="#" data-cg="${esc(g.id)}" title="Agrupar o cambiar el nombre">${esc(g.label)}</a>${g.forms.size>1?`<div class="mut" style="font-weight:400;font-size:12px">${[...g.forms.keys()].map(esc).join(' · ')}</div>`:''}`;
       return `<details class="card shirts manual clubs"${vPart.clubs?' open':''}><summary>Asistentes por club <span class="mut">· ${T} participantes aceptados${CL.sug.length?` · <b>${CL.sug.length} por revisar</b>`:''}</span></summary><div style="margin-top:10px">${CL.sug.length?`<div class="mut" style="margin-bottom:4px">¿Son el mismo club?</div>${CL.sug.map(([a,b],i)=>`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:4px 0"><span style="flex:1;min-width:180px;max-width:420px"><b>${esc(a.label)}</b> <span class="mut">y</span> <b>${esc(b.label)}</b></span><button type="button" class="b sm" data-cy="${i}">Sí, juntar</button><button type="button" class="b sm ghost" data-cn="${i}">No</button></div>`).join('')}<div style="height:10px"></div>`:''}<table class="st"><thead><tr><th>Club</th><th>Personas</th><th>%</th></tr></thead><tbody>${rowC('Club CAS',c('cas'))}${rowC('Club Nabaín',c('nabain'))}${oth.map(([g,v])=>rowC(gl(g),v)).join('')}${rowC('Sin club',c('ninguno'))}${rowC('Sin indicar',c(''))}<tr class="tot"><td>Total</td><td>${T}</td><td>${T?'100 %':'0 %'}</td></tr></tbody></table></div></details>`; })(); })()}`;
-  const who = r => `<span class="av">${initials(r.full_name)}</span><span style="display:inline-block;vertical-align:middle"><a href="#" class="fl" data-f="${r.id}">${esc(r.full_name)}</a><div class="mut">${esc(r.phone||'')}</div>${(!CI&&r.kind==='colaborador')?`<div style="display:flex;gap:6px;margin-top:4px"><input data-co="${r.id}" value="${esc(r.company||'')}" placeholder="Marca / empresa" style="width:150px;font-size:12px;padding:4px 6px"></div>`:''}</span>`;
-  const draw = () => {
-    const q = $('#q').value.toLowerCase(), s = $('#sf').value, kf = $('#kf')?$('#kf').value:'';
-    const list = rows.filter(r => (!kf||r.kind===kf) && (!s || (s==='cobrar'?due(r):CI ? (s==='falta'?!r.checked_in_at:s==='bolsa'?!!r.bag_given:!!r.checked_in_at) : r.status===s)) && (!q || (r.full_name+' '+r.email+' '+(r.code?pad(r.code):'')).toLowerCase().includes(q)));
-    $('#pt').innerHTML = (CI ? list.map(r=>`
-      <tr class="rowf" data-rid="${r.id}"><td class="c-code" data-l="Código">${pad(r.code)}</td><td class="c-name">${who(r)}</td><td data-l="Tipo"><span class="tag">${PK[r.kind]}</span>${r.kind==='participante'&&r.cupo==='reserva'?' <span class="tag">Favor</span>':''}${r.companion_of?` <span class="tag">+1 de ${esc((all.find(x=>x.id===r.companion_of)||{}).full_name||'—')}</span>`:''}${due(r)?` <span class="tag pendiente">Por cobrar ${eur(r.amount)}</span>`:''}</td><td data-l="Camiseta">${r.shirt_cut&&r.shirt_size?(r.shirt_cut==='hombre'?'Hombre':'Mujer')+' · '+esc(r.shirt_size):'<span class="mut">—</span>'}</td>
-      <td class="c-act">${r.checked_in_at?`<span class="tag aceptado">✓ ${hm(r.checked_in_at)}</span>${r.bag_given?' <span class="mut">bolsa entregada</span>':''} <button class="b sm ghost" data-ci="undo" data-id="${r.id}">Deshacer</button>`:`<span class="tag pendiente">Pendiente</span>`}${due(r)?` <button class="b sm red" data-cobro="${r.id}">Cobrado ${eur(r.amount)}</button>`:''}</td></tr>`)
-    : list.map(r=>`
+  const who = r => `<span class="av">${initials(r.full_name)}</span><span style="display:inline-block;vertical-align:middle"><a href="#" class="fl" data-f="${r.id}">${esc(r.full_name)}</a><div class="mut">${esc(r.phone||'')}</div>${(!CI&&r.kind==='colaborador'&&!porMarca(r))?`<div style="display:flex;gap:6px;margin-top:4px"><input data-co="${r.id}" value="${esc(r.company||'')}" placeholder="Marca / empresa" style="width:150px;font-size:12px;padding:4px 6px"></div>`:''}</span>`;
+  const fila = (r,pub)=>`
       <tr class="rowf" data-rid="${r.id}"><td class="c-code" data-l="Código">${r.code?pad(r.code):'—'}</td><td class="c-name">${who(r)}</td><td class="c-mail">${esc(r.email)}</td>
-      <td data-l="Tipo"><span class="tag">${PK[r.kind]}</span>${r.kind==='participante'&&r.cupo==='reserva'?' <span class="tag">Favor</span>':''}${r.companion_of?` <span class="tag">+1 de ${esc((all.find(x=>x.id===r.companion_of)||{}).full_name||'—')}</span>`:''}${isSocio(r.club)?` <span class="tag aceptado">${r.club==='cas'?'CAS':'Nabaín'}</span>`:(r.club==='otro'&&CL.of(r)!=='ninguno'?` <span class="tag"${r.club_otro?` title="Escribió: ${esc(r.club_otro)}"`:''}>${esc(CL.name(r)||r.club_otro)}</span>`:'')}</td>
+      <td data-l="Tipo">${pub?'':`<span class="tag">${PK[r.kind]}</span>`}${r.kind==='participante'&&r.cupo==='reserva'?' <span class="tag">Favor</span>':''}${r.companion_of?` <span class="tag">+1 de ${esc((all.find(x=>x.id===r.companion_of)||{}).full_name||'—')}</span>`:''}${isSocio(r.club)?` <span class="tag aceptado">${r.club==='cas'?'CAS':'Nabaín'}</span>`:(r.club==='otro'&&CL.of(r)!=='ninguno'?` <span class="tag"${r.club_otro?` title="Escribió: ${esc(r.club_otro)}"`:''}>${esc(CL.name(r)||r.club_otro)}</span>`:'')}</td>
       <td data-l="Estado"><span class="tag ${r.status}">${r.status}</span>${r.status==='rechazado'&&r.reject_reason?`<div class="mut" style="font-size:12px;max-width:200px">${esc(r.reject_reason)}</div>`:''}</td>
       <td data-l="Pago">${isFree(r)?'<span class="mut">Gratis</span>':`<b>${eur(r.amount)||'<span class="mut">sin importe</span>'}</b>${r.pay_method?`<div class="mut">${PAYL[r.pay_method]}</div>`:''}${Number(r.amount)>0?`<div><span class="tag ${isPaid(r)?'aceptado':'pendiente'}">${isPaid(r)?'Cobrado':'Por cobrar'}</span></div>`:''}`}</td>
-      <td class="c-act">
-        ${(r.kind==='participante'||r.kind==='colaborador')&&r.status==='pendiente'?`<button class="b sm" data-a="pagado" data-id="${r.id}">Marcar pagado</button>`:''}
+      <td class="c-act"><div class="acts">
+        ${porMarca(r)&&r.status==='pendiente'?`<span class="mut" style="font-size:12.5px">Se cobra por marca</span>`:''}
+        ${(r.kind==='participante'||(r.kind==='colaborador'&&!porMarca(r)))&&r.status==='pendiente'?`<button class="b sm" data-a="pagado" data-id="${r.id}">Marcar pagado</button>`:''}
         ${(r.kind==='participante'?r.status==='pagado':r.kind==='colaborador'?(r.status==='pagado'||(r.status==='pendiente'&&r.pay_method==='efectivo')):(r.status==='pendiente'||r.status==='pagado'))?`<button class="b sm red" data-a="aceptado" data-id="${r.id}">Aceptar</button>`:''}
         ${r.status!=='rechazado'&&r.status!=='aceptado'?`<button class="b sm ghost" data-a="rechazado" data-id="${r.id}">Rechazar</button>`:''}
-        ${r.status==='aceptado'||r.status==='rechazado'?`<button class="b sm ghost" data-a="pendiente" data-id="${r.id}">Volver a pendiente</button>`:''}
-      </td></tr>`)).join('') || `<tr><td colspan="${CI?5:7}" class="mut">Sin resultados</td></tr>`;
+        ${r.status==='aceptado'||r.status==='rechazado'?`<button class="b sm ghost" data-a="pendiente" data-id="${r.id}">Volver a pendiente</button>`:''}</div></td></tr>`;
+  /* dos listados: participantes del cupo público, y el resto (marcas con su gente, ponentes, invitados y favores) */
+  const tabla = (L,pub) => `<div class="scroll"><table class="rt"><thead><tr><th>Código</th><th>Nombre</th><th>Correo</th><th>${pub?'Club':'Tipo'}</th><th>Estado</th><th>Pago</th><th>Acciones</th></tr></thead><tbody>${L.map(r=>fila(r,pub)).join('')}</tbody></table></div>`;
+  const nP = n => n+(n===1?' persona':' personas');
+  const marca = (k,L,abre) => { const T=all.filter(r=>porMarca(r)&&marcaK(r)===k), m=T.filter(r=>r.status!=='rechazado'), nm=T[0].company.trim(), n=m.length, sum=l=>l.reduce((t,r)=>t+Number(r.amount||0),0), tot=sum(m), cob=sum(m.filter(isPaid)), pend=m.filter(r=>Number(r.amount)>0&&!isPaid(r)).length, acc=m.filter(r=>r.status==='aceptado').length, por=m.filter(marcaAcc).length,
+      meth=[...new Set(m.map(r=>PAYL[r.pay_method]).filter(Boolean))].join(' / '), ref='PC27 · '+nm.toUpperCase()+' · '+nP(n);
+    return `<details class="mk" data-ok="m:${esc(k)}"${abre?' open':''}><summary><b>${esc(nm)}</b><span class="mut">${nP(n)}${tot?' · '+eur(tot):' · sin importe'}${meth?' · '+meth:''}</span>${pend?`<span class="tag pendiente">Por cobrar ${eur(tot-cob)}</span>`:(tot?'<span class="tag aceptado">Cobrado</span>':'')}<span class="tag ${n&&acc===n?'aceptado':''}">${acc} de ${n} ${n===1?'aceptada':'aceptadas'}</span></summary>
+      <div class="mkb"><div class="acts"><button class="b sm" data-mg="pay" data-mk="${esc(k)}" ${pend?'':`disabled title="${tot?'Ya está todo cobrado':'Falta poner el importe'}"`}>Cobrar marca${pend?' · '+eur(tot-cob):''}</button><button class="b sm red" data-mg="acc" data-mk="${esc(k)}" ${por?'':`disabled title="${n&&acc===n?'Ya están todas aceptadas':'Primero hay que cobrar a la marca'}"`}>Aceptar marca${por?' ('+por+')':''}</button><button class="b sm ghost" data-mg="rej" data-mk="${esc(k)}" ${n?'':'disabled'}>Rechazar marca</button></div>
+      ${/transferencia/i.test(meth)?`<div class="mut mkc">Concepto de la transferencia: <code>${esc(ref)}</code> <button class="b sm ghost" data-mcopy="${esc(ref)}">Copiar</button></div>`:''}${tabla(L)}</div></details>`; };
+  const abierto = vPart.ab = vPart.ab||new Set();
+  const drawP = list => { const f=!!($('#q').value||$('#sf').value||$('#kf').value), pubF=r=>r.kind==='participante'&&r.cupo!=='reserva', A=list.filter(pubF), B=list.filter(r=>!pubF(r)), tA=all.filter(pubF), tB=all.filter(r=>!pubF(r));
+    const res=L=>{ const x=s=>L.filter(r=>r.status===s).length; return `${x('pendiente')?` · ${x('pendiente')} ${x('pendiente')===1?'pendiente':'pendientes'} de pago`:''}${x('pagado')?` · <b>${x('pagado')} por aceptar</b>`:''}`; };
+    const cab=(id,t,sub,cont,n)=>`<details class="card gente" data-ok="${id}"${f?(n?' open':''):abierto.has(id)?' open':''}><summary>${t} <span class="mut">${sub}</span></summary><div class="gbody">${cont}</div></details>`;
+    const ks=[...new Set(B.filter(porMarca).map(marcaK))].sort(), sec=(t,L)=>L.length?`<h3 class="gsec">${t} <span class="mut">· ${L.length}</span></h3>${tabla(L)}`:'';
+    const pon=B.filter(r=>r.kind==='ponente'), ponL=pon.flatMap(r=>[r,...B.filter(x=>x.companion_of===r.id)]), inv=B.filter(r=>r.kind==='invitado'&&!ponL.includes(r));
+    const nul='<div class="mut" style="padding:4px 0">Nadie con este filtro.</div>';
+    $('#pt').innerHTML=cab('pub','Participantes',`· ${f?A.length+' de ':''}${tA.length} · cupo público de ${AF_PUB}${res(f?A:tA)}`,A.length?tabla(A,true):nul,A.length)
+      +cab('res','Marcas, ponentes, invitados y favores',`· ${f?B.length+' de ':''}${tB.length} · fuera del cupo${res(f?B:tB)}`,B.length?(ks.length?`<h3 class="gsec">Marcas <span class="mut">· ${ks.length}</span></h3>${ks.map(k=>marca(k,B.filter(r=>porMarca(r)&&marcaK(r)===k),f||abierto.has('m:'+k))).join('')}`:'')+sec('Colaboradores sin marca',B.filter(r=>r.kind==='colaborador'&&!porMarca(r)))+sec('Ponentes'+(ponL.length>pon.length?' y acompañantes':''),ponL)+sec('Invitados',inv)+sec('Favores',B.filter(r=>r.kind==='participante')):nul,B.length);
+    $('#pt').dataset.f=f?'1':''; };
+  const draw = () => {
+    const q = $('#q').value.toLowerCase(), s = $('#sf').value, kf = $('#kf')?$('#kf').value:'';
+    const list = rows.filter(r => (!kf||r.kind===kf) && (!s || (s==='cobrar'?due(r):CI ? (s==='falta'?!r.checked_in_at:s==='bolsa'?!!r.bag_given:!!r.checked_in_at) : r.status===s)) && (!q || (r.full_name+' '+r.email+' '+(CI?'':(r.company||'')+' ')+(r.code?pad(r.code):'')).toLowerCase().includes(q)));
+    if(!CI){ vPart.f=[$('#q').value,$('#sf').value,$('#kf').value]; drawP(list); return; }
+    $('#pt').innerHTML = (CI ? list.map(r=>`
+      <tr class="rowf" data-rid="${r.id}"><td class="c-code" data-l="Código">${pad(r.code)}</td><td class="c-name">${who(r)}</td><td data-l="Tipo"><span class="tag">${PK[r.kind]}</span>${r.kind==='participante'&&r.cupo==='reserva'?' <span class="tag">Favor</span>':''}${r.companion_of?` <span class="tag">+1 de ${esc((all.find(x=>x.id===r.companion_of)||{}).full_name||'—')}</span>`:''}${due(r)?` <span class="tag pendiente">Por cobrar ${eur(r.amount)}</span>`:''}</td><td data-l="Camiseta">${r.shirt_cut&&r.shirt_size?(r.shirt_cut==='hombre'?'Hombre':'Mujer')+' · '+esc(r.shirt_size):'<span class="mut">—</span>'}</td>
+      <td class="c-act">${r.checked_in_at?`<span class="tag aceptado">✓ ${hm(r.checked_in_at)}</span>${r.bag_given?' <span class="mut">bolsa entregada</span>':''} <button class="b sm ghost" data-ci="undo" data-id="${r.id}">Deshacer</button>`:`<span class="tag pendiente">Pendiente</span>`}${due(r)?(porMarca(r)?(m=>` <button class="b sm red" data-mcob="${esc(marcaK(r))}">Cobrar ${esc(r.company.trim())} · ${eur(m.reduce((t,x)=>t+Number(x.amount),0))}</button>`)(all.filter(x=>porMarca(x)&&marcaK(x)===marcaK(r)&&due(x))):` <button class="b sm red" data-cobro="${r.id}">Cobrado ${eur(r.amount)}</button>`):''}</td></tr>`)
+    : []).join('') || `<tr><td colspan="5" class="mut">Sin resultados</td></tr>`;
   };
+  if(!CI){ if(vPart.f) [$('#q').value,$('#sf').value,$('#kf').value]=vPart.f; $('#pt').addEventListener('toggle',e=>{ const k=e.target.dataset.ok; if(!k||$('#pt').dataset.f||!e.target.isConnected) return; e.target.open?abierto.add(k):abierto.delete(k); },true); }
+  [['clubs','.clubs']].forEach(([k,q])=>{ const d=document.querySelector('details'+q); if(d) d.addEventListener('toggle',()=>{ vPart[k]=d.open; }); });
   draw(); $('#q').oninput=draw; $('#sf').onchange=draw;
-  document.querySelectorAll('.insc [data-st],.insc [data-kd]').forEach(el=>el.onclick=()=>{ $('#sf').value=el.dataset.st||''; if($('#kf')) $('#kf').value=el.dataset.kd||''; $('#q').value=''; draw(); document.querySelectorAll('.insc [data-st],.insc [data-kd]').forEach(x=>x.classList.toggle('on',x===el)); $('#pt').closest('.card').scrollIntoView({behavior:'smooth',block:'start'}); });
+  document.querySelectorAll('.insc [data-st],.insc [data-kd]').forEach(el=>el.onclick=()=>{ $('#sf').value=el.dataset.st||''; if($('#kf')) $('#kf').value=el.dataset.kd||''; $('#q').value=''; if(!CI&&!el.dataset.st&&!el.dataset.kd) abierto.add('pub').add('res'); draw(); document.querySelectorAll('.insc [data-st],.insc [data-kd]').forEach(x=>x.classList.toggle('on',x===el)); (CI?$('#pt').closest('.card'):$('#q').closest('.card')).scrollIntoView({behavior:'smooth',block:'start'}); });
   $('#pt').onchange = async e => {
-    const co=e.target.closest('input[data-co]'); if(co){ try{ await run(sb.from('participants').update({company:co.value.trim()||null}).eq('id',co.dataset.co)); toast('Marca guardada'); }catch{} return; }
+    const co=e.target.closest('input[data-co]'); if(co){ try{ await run(sb.from('participants').update({company:co.value.trim()||null}).eq('id',co.dataset.co)); toast('Marca guardada'); show(tab); }catch{} return; }
     const cu=e.target.closest('select[data-cid]');
     if(cu){ try{ await run(sb.from('participants').update({shirt_cut:cu.value||null}).eq('id',cu.dataset.cid)); toast('Corte guardado'); }catch{} return; }
     const z=e.target.closest('select[data-sid]');
@@ -882,6 +898,8 @@ async function vPart(){
   $('#pt').onclick = async e => {
     const fb=e.target.closest('a[data-f]'); if(fb){ e.preventDefault(); const rr=all.find(x=>String(x.id)===fb.dataset.f); if(rr) openFicha(rr); return; }
     const tr=e.target.closest('tr[data-rid]'); if(tr && !e.target.closest('button,select,input,textarea,label,a')){ const rr=all.find(x=>String(x.id)===tr.dataset.rid); if(rr){ openFicha(rr); return; } }
+    const mc=e.target.closest('[data-mcopy]'); if(mc){ copiaM(mc); return; } const mg=e.target.closest('button[data-mg]'); if(mg){ accionM(mg); return; }
+    const mb=e.target.closest('button[data-mcob]'); if(mb){ const M=all.filter(x=>porMarca(x)&&marcaK(x)===mb.dataset.mcob&&due(x)); if(!M.length||!confirm('¿Cobrar a '+M[0].company.trim()+' el total de '+M.length+(M.length===1?' persona':' personas')+' ('+eur(M.reduce((t,x)=>t+Number(x.amount),0))+')?')) return; mb.disabled=true; let er=null; for(const x of M){ try{ await marcaCobra(x); }catch(z){ er=z; } } ciNote=''; toast(er?'No se pudo cobrar a todas: '+er.message:'Marca cobrada ✓',!!er); show(tab); return; }
     const cb=e.target.closest('button[data-cobro]'); if(cb){ cb.disabled=true; try{ await run(sb.rpc('admin_set_payment',{p_id:cb.dataset.cobro,p_method:null,p_paid:true})); ciNote=''; toast('Cobrado ✓'); show(tab); }catch{ cb.disabled=false; } return; }
     const ci=e.target.closest('button[data-ci]');
     if(ci){ ci.disabled=true; try{
@@ -893,8 +911,8 @@ async function vPart(){
       await run(sb.rpc('admin_set_status',{p_id:b.dataset.id,p_status:b.dataset.a})); if(b.dataset.a==='rechazado') await run(sb.from('participants').update({reject_reason:why}).eq('id',b.dataset.id)); toast('Estado actualizado'); show(tab); }catch{ b.disabled=false; }
   };
   document.querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>{ inscTab=b.dataset.it; show('part'); });
-  document.querySelectorAll('[data-mcopy]').forEach(b=>b.onclick=async()=>{ try{ await navigator.clipboard.writeText(b.dataset.mcopy); toast('Concepto copiado'); }catch{ prompt('Copia el concepto:',b.dataset.mcopy); } });
-  document.querySelectorAll('button[data-mg]').forEach(b=>b.onclick=async()=>{
+  const copiaM=async b=>{ try{ await navigator.clipboard.writeText(b.dataset.mcopy); toast('Concepto copiado'); }catch{ prompt('Copia el concepto:',b.dataset.mcopy); } };
+  const accionM=async b=>{
     const k=b.dataset.mk, mem=all.filter(r=>r.kind==='colaborador'&&(r.company||'').trim().toLowerCase()===k&&r.status!=='rechazado'); if(!mem.length) return;
     const nm=mem[0].company.trim(), act=b.dataset.mg; let why=null;
     if(act==='pay'){ const T=mem.filter(r=>Number(r.amount)>0&&!isPaid(r)); if(!T.length||!confirm('¿Marcar como cobradas a '+T.length+(T.length===1?' persona de ':' personas de ')+nm+' ('+eur(T.reduce((t,r)=>t+Number(r.amount),0))+')?')) return; }
@@ -902,11 +920,11 @@ async function vPart(){
     if(act==='rej'){ why=prompt('Motivo del rechazo de toda la marca «'+nm+'» ('+mem.length+' personas):'); if(why===null) return; if(!confirm('¿Rechazar a las '+mem.length+' personas de '+nm+'?')) return; why=why.trim()||null; }
     document.querySelectorAll('button[data-mg]').forEach(x=>x.disabled=true); let ok=0, fail=[];
     for(const r of mem){ try{
-      if(act==='pay'){ if(!(Number(r.amount)>0)||isPaid(r)) continue; const a=await sb.rpc('admin_set_payment',{p_id:r.id,p_method:null,p_paid:true}); if(a.error) throw a.error; if(r.status==='pendiente'&&r.pay_method!=='efectivo'){ const c=await sb.rpc('admin_set_status',{p_id:r.id,p_status:'pagado'}); if(c.error) throw c.error; } ok++; }
+      if(act==='pay'){ if(!(Number(r.amount)>0)||isPaid(r)) continue; await marcaCobra(r); ok++; }
       else if(act==='acc'){ if(!marcaAcc(r)) continue; const a=await sb.rpc('admin_set_status',{p_id:r.id,p_status:'aceptado'}); if(a.error) throw a.error; ok++; }
       else { const a=await sb.rpc('admin_set_status',{p_id:r.id,p_status:'rechazado'}); if(a.error) throw a.error; const u=await sb.from('participants').update({reject_reason:why}).eq('id',r.id); if(u.error) throw u.error; ok++; }
     }catch(er){ fail.push((r.full_name||'')+': '+(er.message||er)); } }
-    toast((act==='pay'?'Cobradas':act==='acc'?'Aceptadas':'Rechazadas')+': '+ok+(fail.length?' · fallaron '+fail.length+' → '+fail[0]:''),!!fail.length); vPart.marcas=true; show(tab); });
+    toast((act==='pay'?'Cobradas':act==='acc'?'Aceptadas':'Rechazadas')+': '+ok+(fail.length?' · fallaron '+fail.length+' → '+fail[0]:''),!!fail.length); show(tab); };
 
   if(CI){
     const quick = async () => {
@@ -928,7 +946,7 @@ async function vPart(){
       toast('Participante añadido'); show(tab);
     };
   }
-  if(!CI){ const cd=document.querySelector('details.clubs'); vPart.clubs=false; cd.onclick=async e=>{ const t=e.target.closest('[data-cg],[data-cy],[data-cn]'); if(!t) return; e.preventDefault();
+  if(!CI){ const cd=document.querySelector('details.clubs'); cd.onclick=async e=>{ const t=e.target.closest('[data-cg],[data-cy],[data-cn]'); if(!t) return; e.preventDefault();
     if(t.dataset.cg!=null){ clubDialog(CL,CL.list.find(g=>g.id===t.dataset.cg)); return; }
     const [a,b,pk]=CL.sug[+(t.dataset.cy??t.dataset.cn)], fx=x=>x.id==='cas'||x.id==='nabain'; t.disabled=true;
     try{ if(t.dataset.cn!=null) await run(sb.from('club_alias').upsert({key:pk,club:null})); else { const w=fx(a)?a:fx(b)?b:(a.n!==b.n?(a.n>b.n?a:b):(a.label.length>=b.label.length?a:b)); await clubJoin(CL,[a.id,b.id],w.label); } toast(t.dataset.cn!=null?'Quedan separados':'Clubes agrupados'); vPart.clubs=true; show(tab); }catch{ t.disabled=false; } }; }
