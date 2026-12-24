@@ -8,7 +8,8 @@ try{var s=localStorage.getItem('pcLang');if(LANGS.indexOf(s)>=0)LANG=s;else{var 
 
 /* exactos: [es, en, pt] */
 var D=[
-["Pulsa una charla o actividad para ver el detalle y apuntarte (las informativas no necesitan inscripción).","Tap a talk or activity to see the details and sign up (information-only ones do not need sign-up).","Toca numa palestra ou atividade para ver os detalhes e te inscreveres (as informativas não precisam de inscrição)."],["Tu turno de barranco","Your canyon slot","O teu turno de canyon"],
+["Pulsa para decir a qué hora llegas","Tap to say what time you arrive","Toca para dizer a que horas chegas"],
+["Pulsa una charla o actividad para ver el detalle y apuntarte (las informativas no necesitan inscripción). En el check-in puedes decir a qué hora llegarás.","Tap a talk or activity to see the details and sign up (information-only ones do not need sign-up). In check-in you can say what time you will arrive.","Toca numa palestra ou atividade para ver os detalhes e te inscreveres (as informativas não precisam de inscrição). No check-in podes dizer a que horas chegas."],["Tu turno de barranco","Your canyon slot","O teu turno de canyon"],
 ["Aceptar","Accept","Aceitar"],["Rechazar","Decline","Recusar"],
 ["Invitación a un barranco","Canyon invitation","Convite para um canyon"],["te ha invitado a","has invited you to","convidou-te para"],["tu plaza está reservada hasta entonces","your place is held until then","o teu lugar está reservado até lá"],
 ["Se ha liberado tu plaza. Si aún quieres ir, pídele que te invite otra vez.","Your place has been released. If you still want to go, ask them to invite you again.","O teu lugar foi libertado. Se ainda quiseres ir, pede que te convide outra vez."],
@@ -192,6 +193,7 @@ var IDX={};D.forEach(function(r){IDX[r[0]]={en:r[1],pt:r[2]}});
 
 /* con variables: [regex, en, pt] */
 var R=[
+[/^Llegas (.+) ✓$/,'You arrive $1 ✓','Chegas $1 ✓'],
 [/^✓ Has aceptado la invitación de (.+)\. Ya sale en tu Programa\.$/,"✓ You have accepted the invitation from $1. It is now in your Schedule.","✓ Aceitaste o convite de $1. Já aparece no teu Programa."],
 [/^Has rechazado la invitación de (.+)\. Se ha liberado la plaza\.$/,"You have declined the invitation from $1. The place has been released.","Recusaste o convite de $1. O lugar foi libertado."],
 [/^caduca en (\d+) min$/,'expires in $1 min','expira em $1 min'],
