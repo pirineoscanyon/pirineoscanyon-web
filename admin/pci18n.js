@@ -8,6 +8,20 @@ try{var s=localStorage.getItem('pcLang');if(LANGS.indexOf(s)>=0)LANG=s;else{var 
 
 /* exactos: [es, en, pt] */
 var D=[
+["Protección de datos", "Data protection", "Proteção de dados"],
+["He leído la", "I have read the", "Li a"],
+["política de privacidad", "privacy policy", "política de privacidade"],
+["Acepto que la organización use las alergias, intolerancias y necesidades de menú indicadas solo para preparar la cena.", "I agree to the organisation using the allergies, intolerances and menu needs indicated only to prepare the dinner.", "Aceito que a organização use as alergias, intolerâncias e necessidades de menu indicadas apenas para preparar o jantar."],
+["Usaremos tus datos para gestionar tu inscripción y tu participación en el encuentro. Puedes acceder a ellos, corregirlos o pedir que los borremos escribiendo a pirineoscanyon@gmail.com.", "We will use your details to manage your registration and your participation in the event. You can access them, correct them or ask us to delete them by writing to pirineoscanyon@gmail.com.", "Usaremos os teus dados para gerir a tua inscrição e a tua participação no encontro. Podes aceder a eles, corrigi-los ou pedir que os apaguemos escrevendo para pirineoscanyon@gmail.com."],
+["Volver y revisar los datos", "Go back and check the details", "Voltar e rever os dados"],
+["Las inscripciones están cerradas.", "Registration is closed.", "As inscrições estão fechadas."],
+["Se han agotado las plazas. Si queda alguna libre, volveremos a abrir las inscripciones.", "All places have been taken. If any become free, we will reopen registration.", "Os lugares esgotaram. Se algum ficar livre, voltaremos a abrir as inscrições."],
+["Falta algún dato o no es válido. Vuelve y revísalo.", "Some information is missing or not valid. Go back and check it.", "Falta algum dado ou não é válido. Volta e revê."],
+["Algún correo electrónico no es válido. Vuelve y revísalo.", "An email address is not valid. Go back and check it.", "Algum e-mail não é válido. Volta e revê."],
+["Falta confirmar que tienes el permiso de las demás personas.", "You still need to confirm you have the other people's permission.", "Falta confirmar que tens a autorização das outras pessoas."],
+["Falta aceptar la política de privacidad.", "You still need to accept the privacy policy.", "Falta aceitar a política de privacidade."],
+["Falta aceptar el uso de las alergias e intolerancias.", "You still need to accept the use of allergies and intolerances.", "Falta aceitar o uso das alergias e intolerâncias."],
+["No se ha podido enviar. Comprueba tu conexión y vuelve a intentarlo.", "It could not be sent. Check your connection and try again.", "Não foi possível enviar. Verifica a tua ligação e tenta novamente."],
 ['Club al que perteneces','Club you belong to','Clube a que pertences'],
 ['Ninguno','None','Nenhum'],
 ['Otro','Other','Outro'],
@@ -173,6 +187,8 @@ var IDX={};D.forEach(function(r){IDX[r[0]]={en:r[1],pt:r[2]}});
 
 /* con variables: [regex, en, pt] */
 var R=[
+[/^Ya hay una inscripción con este correo: (.+)$/,'There is already a registration with this email: $1','Já existe uma inscrição com este e-mail: $1'],
+[/^Cada persona necesita un correo distinto\. Este está repetido: (.+)$/,'Each person needs a different email. This one is repeated: $1','Cada pessoa precisa de um e-mail diferente. Este está repetido: $1'],
 [/^Hola, (.+)$/,'Hi, $1','Olá, $1'],
 [/^(Hombre|Mujer) · talla (\S+)$/,function(m,l){return[T1(m[1]),'size '+m[2]]},null],
 [/^Alergias: (.+)$/,'Allergies: $1','Alergias: $1'],

@@ -107,6 +107,7 @@ main{flex:1;min-width:0;max-width:1120px;margin:0 auto;padding:26px 28px}
 .gente{padding:0}.gente>summary{cursor:pointer;font-weight:700;font-size:16px;padding:15px 16px;display:flex;align-items:center;gap:8px;list-style:none}.gente>summary::-webkit-details-marker{display:none}.gente>summary::before{content:'▸';color:var(--red);font-size:15px}.gente[open]>summary::before{content:'▾'}.gente>summary .mut{font-weight:400;font-size:13.5px}.gente>summary:hover{background:#fafafa;border-radius:12px}.gente>.gbody{padding:0 16px 14px}
 @media(min-width:821px) and (max-width:1199px){#pt td.c-mail{overflow-wrap:anywhere;min-width:105px}.gente .gbody{margin:0 -14px}}
 #pt .pg .tag{margin:0 0 0 6px}#pt .pg b{padding:0;margin:0}.pg{display:flex;align-items:center;gap:6px;white-space:nowrap}.c-pago .mut,td[data-l="Estado"]>.tag,.mk>summary .tag{white-space:nowrap}
+.fest{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;border-top:1px dashed #ccc;margin-top:4px;padding-top:10px}.fest .acts{margin-left:auto}.fest .b:disabled{opacity:.4;cursor:default}@media(max-width:820px){.fest .acts{margin-left:0;width:100%}.fest .acts .b{flex:1;text-align:center}}
 .gsec{margin:14px 0 8px;font-size:14px}.gsec:first-child{margin-top:2px}.gsec .mut{font-weight:400}
 .mk{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:#fff}.mk>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;padding:11px 14px}.mk>summary::-webkit-details-marker{display:none}.mk>summary::before{content:'▸';color:var(--red)}.mk[open]>summary::before{content:'▾'}.mk>summary:hover{background:#fafafa;border-radius:12px}.mkb{padding:2px 14px 12px}.mkc{margin:10px 0 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.mkb .scroll{margin-top:8px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.mk .b:disabled{opacity:.4;cursor:default}
@@ -759,10 +760,14 @@ async function vPart(){
   if(!CI && inscTab==='cam') return vCamisetas();
   const all = await run(sb.from('participants').select('*').order('created_at',{ascending:false}));
   const pricing = Object.fromEntries((await run(sb.from('pricing').select('*'))).map(x=>[x.kind,x.amount]));
+  const AJ = CI ? {} : Object.fromEntries((await run(sb.from('app_settings').select('key,value'))).map(x=>[x.key,+x.value]));
   const CL = CI ? null : clubGroups(all.filter(r=>r.status!=='rechazado'), await run(sb.from('club_alias').select('key,club')));
   const rows = CI ? all.filter(r=>r.status==='aceptado') : all;
   const dueRows = rows.filter(due), dueTot = dueRows.reduce((t,r)=>t+Number(r.amount||0),0);
   const c = s => all.filter(r=>r.status===s).length;
+  /* formulario de inscripción: solo se abre con precios y política de privacidad; la base de datos lo vuelve a comprobar */
+  const formEstado = () => { const falta=[...(['participante','colaborador'].some(k=>pricing[k]==null)?['fijar los precios de participante y colaborador']:[]),...(AJ.privacidad_lista===1?[]:['la política de privacidad definitiva'])], on=AJ.inscripciones_abiertas===1&&!falta.length, oc=all.filter(r=>r.kind==='participante'&&r.status!=='rechazado').length, lleno=oc>=AF_PUB;
+    return `<div class="fest"><b>Formulario de inscripción</b><span class="tag ${on?(lleno?'pagado':'aceptado'):''}">${on?(lleno?'Completo':'Abierto'):'Cerrado al público'}</span><span class="mut">${on||!falta.length?`${oc} de ${AF_PUB} plazas ocupadas, contando las pendientes. ${on?(lleno?'No admite más participantes; si rechazas a alguien, vuelve a admitir.':'Se cierra solo al llegar a '+AF_PUB+'.'):''}`:'Falta '+falta.join(' y ')+'.'}</span><span class="acts"><a class="b sm ghost" href="/admin/inscripcion.html" target="_blank" rel="noopener" style="text-decoration:none">Ver formulario</a><button class="b sm ${on?'ghost':'red'}" id="festb" data-on="${on?1:0}" ${!on&&falta.length?'disabled':''}>${on?'Cerrar inscripciones':'Abrir inscripciones'}</button></span></div>`; };
   const done = rows.filter(r=>r.checked_in_at).length;
   const initials = n => esc(n.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase());
   $('#main').innerHTML = CI ? `
@@ -795,7 +800,7 @@ async function vPart(){
     return `<div class="aforo" style="display:block"><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><b>Aforo del evento</b><span class="mut">· ${AF_PUB} plazas públicas para participantes; el resto, sin tope</span>${full?'<span class="tag rechazado">Cupo público completo: cerrar inscripciones</span>':''}</div>
     <div style="display:grid;gap:8px;margin-top:8px"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="min-width:120px"><b>Público</b></span><div class="bar"><i style="width:${Math.min(100,100*pubN/AF_PUB)}%"></i></div><span><b>${pubN}</b> de ${AF_PUB} (${pc(pubN,AF_PUB)}) · <b>${Math.max(0,AF_PUB-pubN)}</b> libres</span></div>
     <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="min-width:120px"><b>Sin tope</b></span><div class="bar"><i style="width:${tot?100*extN/tot:0}%;background:#1D4F8A"></i></div><span><b>${extN}</b> (${pc(extN,tot)} del total) · marcas ${colN}, ponentes ${ponN}, invitados ${invN}</span></div>
-    <div><b>Total: ${tot}</b> <span class="mut">· cuentan todos para camisetas, bolsas y cena (${pc(pubN,tot)} público y ${pc(extN,tot)} sin tope)</span></div></div></div>`; })()}
+    <div><b>Total: ${tot}</b> <span class="mut">· cuentan todos para camisetas, bolsas y cena (${pc(pubN,tot)} público y ${pc(extN,tot)} sin tope)</span></div>${formEstado()}</div></div>`; })()}
   <div class="stats insc main">
     <div class="stat" data-st="" title="Ver todas"><b>${all.length}</b>Solicitudes</div>
     <div class="stat" data-st="pendiente" title="Ver estas personas"><b>${c('pendiente')}</b>Pendientes de pago</div>
@@ -912,6 +917,7 @@ async function vPart(){
       await run(sb.rpc('admin_set_status',{p_id:b.dataset.id,p_status:b.dataset.a})); if(b.dataset.a==='rechazado') await run(sb.rpc('admin_set_reject_reason',{p_id:b.dataset.id,p_reason:why})); toast('Estado actualizado'); show(tab); }catch{ b.disabled=false; }
   };
   document.querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>{ inscTab=b.dataset.it; show('part'); });
+  if(!CI&&$('#festb')) $('#festb').onclick=async()=>{ const b=$('#festb'), on=b.dataset.on==='1'; if(!confirm(on?'¿Cerrar las inscripciones? Nadie podrá apuntarse por el formulario hasta que las vuelvas a abrir.':'¿Abrir las inscripciones? Cualquiera con el enlace del formulario podrá apuntarse.')) return; b.disabled=true; try{ await run(sb.from('app_settings').update({value:on?0:1}).eq('key','inscripciones_abiertas')); toast(on?'Inscripciones cerradas':'Inscripciones abiertas'); show(tab); }catch{ b.disabled=false; } };
   const copiaM=async b=>{ try{ await navigator.clipboard.writeText(b.dataset.mcopy); toast('Concepto copiado'); }catch{ prompt('Copia el concepto:',b.dataset.mcopy); } };
   const accionM=async b=>{
     const k=b.dataset.mk, mem=all.filter(r=>r.kind==='colaborador'&&(r.company||'').trim().toLowerCase()===k&&r.status!=='rechazado'); if(!mem.length) return;
