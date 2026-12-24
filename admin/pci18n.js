@@ -35,7 +35,7 @@ var D=[
 ['Pagarás el total con tarjeta al enviar la inscripción.','You will pay the total by card when you submit.','Pagarás o total com cartão ao enviar a inscrição.'],
 ['Te enviaremos los datos bancarios y la referencia para que hagas una única transferencia por todo el grupo.','We will send you the bank details and reference for a single transfer for the whole group.','Enviaremos os dados bancários e a referência para fazeres uma única transferência por todo o grupo.'],
 ['Pagarás el total en efectivo al llegar al encuentro, en la entrega de bolsas.','You will pay the total in cash on arrival, at bag pick-up.','Pagarás o total em dinheiro à chegada, na entrega dos sacos.'],
-['Vengo con un acompañante (+1 gratis)','I\'m coming with a companion (+1, free)','Vou com um acompanhante (+1 grátis)'],
+['Vengo con acompañante (+1)','I\'m coming with a companion (+1)','Vou com acompanhante (+1)'],
 ['Rellena también los datos de tu acompañante: cuenta para la cena, la camiseta y la bolsa igual que cualquier otra persona. No paga nada.','Please also fill in your companion\'s details: they count for dinner, T-shirt and bag like anyone else. They pay nothing.','Preenche também os dados do teu acompanhante: conta para o jantar, a t-shirt e o saco como qualquer outra pessoa. Não paga nada.'],
 ['Confirmo que tengo el permiso de las demás personas para dar sus datos a la organización.','I confirm I have the other people\'s permission to give their details to the organisation.','Confirmo que tenho a autorização das outras pessoas para dar os seus dados à organização.'],
 ['Precio por persona (colaborador)','Price per person (partner)','Preço por pessoa (colaborador)'],
