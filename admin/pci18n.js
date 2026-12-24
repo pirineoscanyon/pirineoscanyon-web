@@ -10,7 +10,9 @@ try{var s=localStorage.getItem('pcLang');if(LANGS.indexOf(s)>=0)LANG=s;else{var 
 var D=[
 ['Club al que perteneces','Club you belong to','Clube a que pertences'],
 ['Ninguno','None','Nenhum'],
-['Otro club de España','Other club in Spain','Outro clube de Espanha'],
+['Otro','Other','Outro'],
+['Nombre de tu club (vacío si no tienes)','Your club’s name (leave blank if none)','Nome do teu clube (vazio se não tiveres)'],
+['Nombre de tu club','Your club’s name','Nome do teu clube'],
 ['Club CAS','CAS Club','Clube CAS'],
 ['Club Nabaín','Nabaín Club','Clube Nabaín'],
 ['Confirmar inscripción','Confirm registration','Confirmar inscrição'],

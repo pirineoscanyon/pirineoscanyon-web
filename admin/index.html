@@ -96,6 +96,7 @@ main{flex:1;min-width:0;max-width:1120px;margin:0 auto;padding:26px 28px}
 #more .sheet button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:15px 8px;font:inherit;font-size:16px;cursor:pointer}
 #more .mh{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#8e8e93;padding:12px 8px 2px}
 #more .sheet button.on{color:var(--red);font-weight:700}
+.st a[data-cg]{color:inherit;text-decoration:underline;text-decoration-color:#bbb;text-underline-offset:3px}
 .st{width:auto;min-width:300px;max-width:420px;border-collapse:collapse;font-size:15px}
 .st th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);text-align:center;padding:6px 14px;border-bottom:2px solid var(--line)}
 .st th:first-child,.st td:first-child{text-align:left;font-weight:600}
@@ -657,7 +658,7 @@ function openFicha(r){
   d.innerHTML=`<form method="dialog" id="ff">
     <div class="fh"><div><h2 style="margin:0">${v(r.full_name)}</h2><div class="mut">${r.code?'Código '+pad(r.code)+' · ':''}${PK[r.kind]||''} · <span class="tag ${st}">${st}</span> · Inscrito el ${new Date(r.created_at).toLocaleDateString('es-ES')}${r.checked_in_at?' · Check-in '+hm(r.checked_in_at):''}</div></div><button type="button" class="xbtn" data-x aria-label="Cerrar" title="Cerrar">✕</button></div>
     <div class="fs">Datos personales</div>
-    <div class="fg">${fld('first_name','Nombre',fn,'text','required')}${fld('last_name','Apellidos',ln,'text','required')}${fld('dni','DNI / NIE',r.dni)}${fld('phone','Móvil',r.phone,'tel')}${fld('email_ro','Correo (no editable)',r.email,'email','disabled')}<label class="fk"><span>Tipo</span><select name="kind">${Object.keys(PK).map(k=>opt(k,PK[k],r.kind)).join('')}</select></label>${fld('company','Marca / empresa',r.company)}<label class="fk"><span>Club</span><select name="club">${opt('','Sin indicar',r.club)}${Object.keys(CLUBL).map(k=>opt(k,CLUBL[k],r.club)).join('')}</select></label><label class="fk"><span>Nombre del club (si es otro)</span><input name="club_otro" value="${esc(r.club_otro||'')}" placeholder="Nombre del club"></label>${r.kind==='participante'?`<label class="fk"><span>Cupo</span><select name="cupo"><option value="publico"${r.cupo!=='reserva'?' selected':''}>Público</option><option value="reserva"${r.cupo==='reserva'?' selected':''}>Reserva de la organización</option></select></label>`:''}</div>
+    <div class="fg">${fld('first_name','Nombre',fn,'text','required')}${fld('last_name','Apellidos',ln,'text','required')}${fld('dni','DNI / NIE',r.dni)}${fld('phone','Móvil',r.phone,'tel')}${fld('email_ro','Correo (no editable)',r.email,'email','disabled')}<label class="fk"><span>Tipo</span><select name="kind">${Object.keys(PK).map(k=>opt(k,PK[k],r.kind)).join('')}</select></label>${fld('company','Marca / empresa',r.company)}<label class="fk"><span>Club</span><select name="club">${opt('','Sin indicar',r.club)}${Object.keys(CLUBL).map(k=>opt(k,CLUBL[k],r.club)).join('')}</select></label><label class="fk"><span>Nombre del club (si es otro)</span><input name="club_otro" value="${esc(r.club_otro||'')}" placeholder="Vacío = ninguno"></label>${r.kind==='participante'?`<label class="fk"><span>Cupo</span><select name="cupo"><option value="publico"${r.cupo!=='reserva'?' selected':''}>Público</option><option value="reserva"${r.cupo==='reserva'?' selected':''}>Reserva de la organización</option></select></label>`:''}</div>
     ${isFree(r)?'':`<div class="fs">Pago</div>
     <div class="fg">${fld('amount','Importe (€)',r.amount,'number','step="0.01" min="0"')}<label class="fk"><span>Forma de pago</span><select name="pay_method">${opt('','Sin elegir',r.pay_method)}${Object.keys(PAYL).map(k=>opt(k,PAYL[k],r.pay_method)).join('')}</select></label>
       <div class="fk"><span>Estado del cobro</span><div style="display:flex;gap:8px;align-items:center;min-height:38px"><span class="tag ${isPaid(r)?'aceptado':'pendiente'}">${isPaid(r)?'Cobrado'+(r.paid_at?' · '+new Date(r.paid_at).toLocaleDateString('es-ES'):''):'Por cobrar'}</span><button type="button" class="b sm ${isPaid(r)?'ghost':''}" id="fpay">${isPaid(r)?'Deshacer cobro':'Marcar cobrado'}</button></div></div></div>`}
@@ -680,7 +681,7 @@ function openFicha(r){
   d.querySelectorAll('[data-sa]').forEach(b=>b.onclick=async()=>{ b.disabled=true; try{ await run(sb.rpc('admin_set_status',{p_id:r.id,p_status:b.dataset.sa})); toast('Estado actualizado'); d.close(); show(tab); }catch{ b.disabled=false; } });
   d.querySelector('#ff').onsubmit=async e=>{ e.preventDefault(); const f=new FormData(e.target), g=k=>(f.get(k)||'').toString().trim();
     const upd={first_name:g('first_name'),last_name:g('last_name'),full_name:(g('first_name')+' '+g('last_name')).trim(),dni:nz(g('dni')),phone:nz(g('phone')),shirt_cut:nz(g('shirt_cut')),shirt_size:nz(g('shirt_size')),menu:nz(g('menu')),gluten_free:f.get('gluten_free')==='on',allergies:nz(g('allergies')),emergency_first_name:nz(g('emergency_first_name')),emergency_last_name:nz(g('emergency_last_name')),emergency_phone:nz(g('emergency_phone'))};
-    upd.company=nz(g('company')); upd.club=nz(g('club')); if(g('cupo')) upd.cupo=g('cupo'); upd.club_otro=upd.club==='otro'?nz(g('club_otro')):null;
+    upd.company=nz(g('company')); upd.club=nz(g('club')); if(g('cupo')) upd.cupo=g('cupo'); upd.club_otro=upd.club==='otro'?nz(g('club_otro')):null; if(upd.club==='otro'&&!upd.club_otro) upd.club='ninguno';
     const nk=g('kind'), kc=nk&&nk!==r.kind;
     if(!isFree(r)||g('amount')!==''){ if(!kc){ upd.amount=g('amount')===''?null:+g('amount'); } }
     if(f.has('pay_method')) upd.pay_method=nz(g('pay_method'));
@@ -688,11 +689,56 @@ function openFicha(r){
     try{ if(kc) await run(sb.rpc('admin_set_kind',{p_id:r.id,p_kind:nk})); await run(sb.from('participants').update(upd).eq('id',r.id)); toast('Ficha guardada'); d.close(); show(tab); }catch{} };
   d.showModal();
 }
+/* ---------- clubes: agrupar lo que cada persona escribe en «Otro club» ----------
+   Se guarda siempre el texto original (participants.club_otro). La tabla club_alias dice qué formas de escribirlo son el mismo club.
+   club_alias.key = texto normalizado -> club = nombre que se muestra. Con club nulo y key «a|b»: el equipo ha dicho que son distintos. */
+const CLUBSTOP=new Set('club clube cd cde cdb cm sm gm ad de del la el los las les l d i y e do da dels deportivo deportiva esportiu esportiva desportivo elemental montana muntanya montanha asociacion associacio asociacio associacao agrupacion agrupacio grupo grup sociedad societat'.split(' '));
+const CLUBNONE=new Set(['','ninguno','ninguna','no','nada','sin','sinclub','none','nenhum','na','notengo','nopertenezco','noclub']);
+const CLUBFIX={atleticosobrarbe:'Club CAS',cascanyon:'Club CAS',casatleticosobrarbe:'Club CAS',navain:'Club Nabaín',nabainboltana:'Club Nabaín',navainboltana:'Club Nabaín'};
+const clubTok=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[.'’·]/g,'').replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean);
+const clubKey=s=>{ const t=clubTok(s), u=t.filter(x=>!CLUBSTOP.has(x)); return (u.length?u:t).join(''); };
+const clubLev=(a,b)=>{ let p=[...Array(b.length+1).keys()]; for(let i=1;i<=a.length;i++){ const c=[i]; for(let j=1;j<=b.length;j++) c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); p=c; } return p[b.length]; };
+const clubSim=(x,y)=>{ const a=clubKey(x), b=clubKey(y); if(!a||!b) return false;
+  const ini=(s,k)=>{ const t=clubTok(s); return k.length>=3&&[t,t.filter(w=>!CLUBSTOP.has(w))].some(w=>w.length>2&&w.map(z=>z[0]).join('')===k); };
+  if(ini(x,b)||ini(y,a)) return true;
+  const m=Math.min(a.length,b.length); if(m<5) return false;
+  return a.includes(b)||b.includes(a)||clubLev(a,b)<=(m>=9?2:1); };
+function clubGroups(people,alias){
+  const map=new Map(alias.filter(x=>x.club).map(x=>[x.key,x.club])), dif=new Set(alias.filter(x=>!x.club).map(x=>x.key));
+  const res=raw=>{ let k=clubKey(raw), lab=null; for(let i=0;i<6;i++){ const n=map.get(k)||CLUBFIX[k]; if(!n) break; lab=n; const nk=clubKey(n); if(nk===k) break; k=nk; } return {id:k,label:lab}; };
+  const G=new Map(); people.filter(r=>r.club==='otro').forEach(r=>{ const raw=(r.club_otro||'').trim(); if(CLUBNONE.has(clubTok(raw).join(''))) return; const {id,label}=res(raw);
+    let g=G.get(id); if(!g){ g={id,label:null,forms:new Map(),n:0}; G.set(id,g); } if(label) g.label=label; g.forms.set(raw,(g.forms.get(raw)||0)+1); if(r.status==='aceptado') g.n++; });
+  G.forEach(g=>{ if(g.id==='cas') g.label='Club CAS'; if(g.id==='nabain') g.label='Club Nabaín'; if(!g.label) g.label=[...g.forms].sort((a,b)=>b[1]-a[1]||b[0].length-a[0].length)[0][0]; });
+  const of=r=>{ if(r.club==='cas'||r.club==='nabain') return r.club; if(r.club!=='otro') return r.club||''; const raw=(r.club_otro||'').trim(); return CLUBNONE.has(clubTok(raw).join(''))?'ninguno':res(raw).id; };
+  const name=r=>{ const i=of(r); return i==='ninguno'||i===''?(CLUBL[i]||''):(i==='cas'||i==='nabain'?CLUBL[i]:G.get(i)?.label||r.club_otro||''); };
+  const L=[...G.values()], sug=[], base=[{id:'cas',label:'Club CAS',forms:new Map([['Club Atlético Sobrarbe',0]]),n:0},{id:'nabain',label:'Club Nabaín',forms:new Map([['Nabaín',0]]),n:0}];
+  const cand=[...base.filter(b=>!G.has(b.id)),...L];
+  for(let i=0;i<cand.length;i++) for(let j=i+1;j<cand.length;j++){ const a=cand[i], b=cand[j], pk=[a.id,b.id].sort().join('|'); if(dif.has(pk)||(base.includes(a)&&base.includes(b))) continue;
+    if([a.label,...a.forms.keys()].some(x=>[b.label,...b.forms.keys()].some(y=>clubSim(x,y)))) sug.push([a,b,pk]); }
+  const keys=id=>[...new Set([id,...[...map.keys()].filter(k=>res(k).id===id),...[...(G.get(id)?.forms.keys()||[])].map(clubKey)])];
+  return {list:L,sug,of,name,keys,map};
+}
+async function clubJoin(C,ids,name){ const ks=[...new Set([...ids.flatMap(C.keys),clubKey(name)])].filter(Boolean); await run(sb.from('club_alias').upsert(ks.map(key=>({key,club:name})))); }
+function clubDialog(C,g){
+  let d=document.getElementById('fd'); if(!d){ d=document.createElement('dialog'); d.id='fd'; document.body.append(d); d.addEventListener('click',e=>{ if(e.target===d) d.close(); }); }
+  const others=[{id:'cas',label:'Club CAS'},{id:'nabain',label:'Club Nabaín'},...C.list.filter(x=>x.id!=='cas'&&x.id!=='nabain')].filter(x=>x.id!==g.id);
+  d.innerHTML=`<form method="dialog" id="ff"><div class="fh"><div><h2 style="margin:0">${esc(g.label)}</h2><div class="mut">Lo que cada persona escribió no se cambia, solo cómo se cuenta.</div></div><button type="button" class="xbtn" data-x aria-label="Cerrar" title="Cerrar">✕</button></div>
+    <div class="fs">Escrito como</div>${[...g.forms].map(([f,n])=>{ const k=clubKey(f); return `<div style="display:flex;gap:10px;align-items:center;padding:5px 0"><span style="flex:1">${esc(f)} <span class="mut">· ${n}</span></span>${C.map.has(k)&&k!==g.id?`<button type="button" class="b sm ghost" data-sep="${esc(k)}">Separar</button>`:''}</div>`; }).join('')}
+    <div class="fs">Agrupar</div><div class="fg"><label class="fk"><span>Nombre que se muestra</span><input name="nm" value="${esc(g.label)}"></label><label class="fk"><span>Es el mismo club que</span><select name="jo"><option value="">—</option>${others.map(o=>`<option value="${esc(o.id)}">${esc(o.label)}</option>`).join('')}</select></label></div>
+    <div class="fa"><button class="b red" type="submit">Guardar</button></div></form>`;
+  const done=t=>{ toast(t); d.close(); vPart.clubs=true; show(tab); };
+  d.querySelector('[data-x]').onclick=()=>d.close();
+  d.querySelectorAll('[data-sep]').forEach(b=>b.onclick=async()=>{ b.disabled=true; try{ await run(sb.from('club_alias').delete().eq('key',b.dataset.sep)); done('Separado'); }catch{ b.disabled=false; } });
+  d.querySelector('#ff').onsubmit=async e=>{ e.preventDefault(); const f=new FormData(e.target), jo=others.find(o=>o.id===f.get('jo')), nm=jo?jo.label:String(f.get('nm')||'').trim(); if(!clubKey(nm)) return;
+    try{ await clubJoin(C,jo?[g.id,jo.id]:[g.id],nm); done(jo?'Clubes agrupados':'Nombre guardado'); }catch{} };
+  d.showModal();
+}
 async function vPart(){
   const CI = tab==='ci';
   if(!CI && inscTab==='pre') return vPrecios();
   const all = await run(sb.from('participants').select('*').order('created_at',{ascending:false}));
   const pricing = Object.fromEntries((await run(sb.from('pricing').select('*'))).map(x=>[x.kind,x.amount]));
+  const CL = CI ? null : clubGroups(all.filter(r=>r.status!=='rechazado'), await run(sb.from('club_alias').select('key,club')));
   const rows = CI ? all.filter(r=>r.status==='aceptado') : all;
   const dueRows = rows.filter(due), dueTot = dueRows.reduce((t,r)=>t+Number(r.amount||0),0);
   const c = s => all.filter(r=>r.status===s).length;
@@ -760,7 +806,7 @@ async function vPart(){
       <input name="phone" placeholder="Móvil" style="flex:1;min-width:120px">
       <select name="kind"><option value="participante">Participante (paga)</option><option value="colaborador">Colaborador (precio de marca)</option><option value="ponente">Ponente (gratis)</option><option value="invitado">Invitado (gratis)</option></select><select name="cupo" title="Cupo"><option value="publico">Cupo público</option><option value="reserva">Favor (fuera del cupo)</option></select>
       <input name="company" placeholder="Marca / empresa (colaborador)" style="flex:2;min-width:180px">
-      <select name="club"><option value="">Club</option><option value="ninguno">Sin club</option><option value="cas">Club CAS (socio)</option><option value="nabain">Club Nabaín (socio)</option><option value="otro">Otro club</option></select><input name="club_otro" placeholder="Nombre del otro club" style="min-width:140px">
+      <select name="club"><option value="">Club</option><option value="ninguno">Sin club</option><option value="cas">Club CAS (socio)</option><option value="nabain">Club Nabaín (socio)</option><option value="otro">Otro club</option></select><input name="club_otro" placeholder="Otro club (vacío = ninguno)" style="min-width:140px">
       <input name="amount" type="number" step="0.01" min="0" placeholder="Importe €" style="flex:1;min-width:100px">
       <select name="pay_method"><option value="">Forma de pago</option><option value="pasarela">Pasarela</option><option value="transferencia">Transferencia</option><option value="efectivo">Efectivo (al llegar)</option></select>
       <select name="shirt_cut"><option value="">Corte</option><option value="hombre">Hombre</option><option value="mujer">Mujer</option></select>
@@ -779,9 +825,10 @@ async function vPart(){
     ${SIZES.map(z=>`<tr><td>${z}</td><td>${cell(n('hombre',z))}</td><td>${cell(n('mujer',z))}</td><td><b>${n('hombre',z)+n('mujer',z)||'·'}</b></td></tr>`).join('')}
     <tr class="tot"><td>Total</td><td>${SIZES.reduce((t,z)=>t+n('hombre',z),0)}</td><td>${SIZES.reduce((t,z)=>t+n('mujer',z),0)}</td><td>${ac.length-sin}</td></tr></tbody></table>
     ${sin?`<div class="mut" style="margin-top:8px">${sin} sin corte o talla indicados todavía.</div>`:''}</div></details>`
-    +(()=>{ const pa=ac.filter(r=>r.kind==='participante'), T=pa.length, pc=v=>T?Math.round(v*100/T)+' %':'0 %', c=k=>pa.filter(r=>(r.club||'')===k).length, oth={}; pa.filter(r=>r.club==='otro').forEach(r=>{ const k=(r.club_otro||'Sin nombre').trim(); oth[k]=(oth[k]||0)+1; });
-      const rowC=(l,v)=>`<tr><td>${l}</td><td><b>${v}</b></td><td>${pc(v)}</td></tr>`;
-      return `<details class="card shirts manual"><summary>Asistentes por club <span class="mut">· ${T} participantes aceptados</span></summary><div style="margin-top:10px"><table class="st"><thead><tr><th>Club</th><th>Personas</th><th>%</th></tr></thead><tbody>${rowC('Club CAS',c('cas'))}${rowC('Club Nabaín',c('nabain'))}${Object.keys(oth).sort((a,b)=>oth[b]-oth[a]).map(k=>rowC('Otro: '+esc(k),oth[k])).join('')}${rowC('Sin club',c('ninguno'))}${rowC('Sin indicar',pa.filter(r=>!r.club).length)}<tr class="tot"><td>Total</td><td>${T}</td><td>${T?'100 %':'0 %'}</td></tr></tbody></table></div></details>`; })(); })()}`;
+    +(()=>{ const pa=ac.filter(r=>r.kind==='participante'), T=pa.length, pc=v=>T?Math.round(v*100/T)+' %':'0 %', c=k=>pa.filter(r=>CL.of(r)===k).length, cnt=g=>pa.filter(r=>CL.of(r)===g.id).length;
+      const rowC=(l,v)=>`<tr><td>${l}</td><td><b>${v}</b></td><td>${pc(v)}</td></tr>`, oth=CL.list.filter(g=>g.id!=='cas'&&g.id!=='nabain').map(g=>[g,cnt(g)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]||a[0].label.localeCompare(b[0].label));
+      const gl=g=>`<a href="#" data-cg="${esc(g.id)}" title="Agrupar o cambiar el nombre">${esc(g.label)}</a>${g.forms.size>1?`<div class="mut" style="font-weight:400;font-size:12px">${[...g.forms.keys()].map(esc).join(' · ')}</div>`:''}`;
+      return `<details class="card shirts manual clubs"${vPart.clubs?' open':''}><summary>Asistentes por club <span class="mut">· ${T} participantes aceptados${CL.sug.length?` · <b>${CL.sug.length} por revisar</b>`:''}</span></summary><div style="margin-top:10px">${CL.sug.length?`<div class="mut" style="margin-bottom:4px">¿Son el mismo club?</div>${CL.sug.map(([a,b],i)=>`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:4px 0"><span style="flex:1;min-width:180px;max-width:420px"><b>${esc(a.label)}</b> <span class="mut">y</span> <b>${esc(b.label)}</b></span><button type="button" class="b sm" data-cy="${i}">Sí, juntar</button><button type="button" class="b sm ghost" data-cn="${i}">No</button></div>`).join('')}<div style="height:10px"></div>`:''}<table class="st"><thead><tr><th>Club</th><th>Personas</th><th>%</th></tr></thead><tbody>${rowC('Club CAS',c('cas'))}${rowC('Club Nabaín',c('nabain'))}${oth.map(([g,v])=>rowC(gl(g),v)).join('')}${rowC('Sin club',c('ninguno'))}${rowC('Sin indicar',c(''))}<tr class="tot"><td>Total</td><td>${T}</td><td>${T?'100 %':'0 %'}</td></tr></tbody></table></div></details>`; })(); })()}`;
   const who = r => `<span class="av">${initials(r.full_name)}</span><span style="display:inline-block;vertical-align:middle"><a href="#" class="fl" data-f="${r.id}">${esc(r.full_name)}</a><div class="mut">${esc(r.phone||'')}</div>${(!CI&&r.kind==='colaborador')?`<div style="display:flex;gap:6px;margin-top:4px"><input data-co="${r.id}" value="${esc(r.company||'')}" placeholder="Marca / empresa" style="width:150px;font-size:12px;padding:4px 6px"></div>`:''}</span>`;
   const draw = () => {
     const q = $('#q').value.toLowerCase(), s = $('#sf').value, kf = $('#kf')?$('#kf').value:'';
@@ -791,7 +838,7 @@ async function vPart(){
       <td class="c-act">${r.checked_in_at?`<span class="tag aceptado">✓ ${hm(r.checked_in_at)}</span>${r.bag_given?' <span class="mut">bolsa entregada</span>':''} <button class="b sm ghost" data-ci="undo" data-id="${r.id}">Deshacer</button>`:`<span class="tag pendiente">Pendiente</span>`}${due(r)?` <button class="b sm red" data-cobro="${r.id}">Cobrado ${eur(r.amount)}</button>`:''}</td></tr>`)
     : list.map(r=>`
       <tr class="rowf" data-rid="${r.id}"><td class="c-code" data-l="Código">${r.code?pad(r.code):'—'}</td><td class="c-name">${who(r)}</td><td class="c-mail">${esc(r.email)}</td>
-      <td data-l="Tipo"><span class="tag">${PK[r.kind]}</span>${r.kind==='participante'&&r.cupo==='reserva'?' <span class="tag">Favor</span>':''}${isSocio(r.club)?` <span class="tag aceptado">${r.club==='cas'?'CAS':'Nabaín'}</span>`:(r.club==='otro'?` <span class="tag">${esc(r.club_otro||'Otro club')}</span>`:'')}</td>
+      <td data-l="Tipo"><span class="tag">${PK[r.kind]}</span>${r.kind==='participante'&&r.cupo==='reserva'?' <span class="tag">Favor</span>':''}${isSocio(r.club)?` <span class="tag aceptado">${r.club==='cas'?'CAS':'Nabaín'}</span>`:(r.club==='otro'&&CL.of(r)!=='ninguno'?` <span class="tag"${r.club_otro?` title="Escribió: ${esc(r.club_otro)}"`:''}>${esc(CL.name(r)||r.club_otro)}</span>`:'')}</td>
       <td data-l="Estado"><span class="tag ${r.status}">${r.status}</span></td>
       <td data-l="Pago">${isFree(r)?'<span class="mut">Gratis</span>':`<b>${eur(r.amount)||'<span class="mut">sin importe</span>'}</b>${r.pay_method?`<div class="mut">${PAYL[r.pay_method]}</div>`:''}${Number(r.amount)>0?`<div><span class="tag ${isPaid(r)?'aceptado':'pendiente'}">${isPaid(r)?'Cobrado':'Por cobrar'}</span></div>`:''}`}</td>
       <td class="c-act">
@@ -840,11 +887,15 @@ async function vPart(){
   } else {
     $('#np').onsubmit = async e => {
       e.preventDefault(); const f=new FormData(e.target);
-      await run(sb.from('participants').insert({first_name:f.get('first_name').trim(),last_name:f.get('last_name').trim(),full_name:(f.get('first_name').trim()+' '+f.get('last_name').trim()).trim(),dni:nz(f.get('dni')),emergency_first_name:nz(f.get('emergency_first_name')),emergency_last_name:nz(f.get('emergency_last_name')),emergency_phone:nz(f.get('emergency_phone')),email:f.get('email').trim(),phone:f.get('phone').trim()||null,kind:f.get('kind'),cupo:f.get('kind')==='participante'?(f.get('cupo')||'publico'):'publico',club:f.get('club')||null,club_otro:f.get('club')==='otro'?nz(f.get('club_otro')):null,amount:(f.get('amount')===''||f.get('amount')==null)?(isFreeK(f.get('kind'))?0:((f.get('kind')==='participante'&&isSocio(f.get('club')))?(pricing.socio??pricing.participante??null):(pricing[f.get('kind')]??null))):+f.get('amount'),pay_method:f.get('pay_method')||(f.get('kind')==='participante'?'pasarela':null),shirt_size:f.get('shirt_size')||null,shirt_cut:f.get('shirt_cut')||null,company:(f.get('company')||'').trim()||null,menu:f.get('menu')||null,gluten_free:f.get('gluten_free')==='on',allergies:nz(f.get('allergies'))}));
+      await run(sb.from('participants').insert({first_name:f.get('first_name').trim(),last_name:f.get('last_name').trim(),full_name:(f.get('first_name').trim()+' '+f.get('last_name').trim()).trim(),dni:nz(f.get('dni')),emergency_first_name:nz(f.get('emergency_first_name')),emergency_last_name:nz(f.get('emergency_last_name')),emergency_phone:nz(f.get('emergency_phone')),email:f.get('email').trim(),phone:f.get('phone').trim()||null,kind:f.get('kind'),cupo:f.get('kind')==='participante'?(f.get('cupo')||'publico'):'publico',club:f.get('club')==='otro'&&!nz(f.get('club_otro'))?'ninguno':(f.get('club')||null),club_otro:f.get('club')==='otro'?nz(f.get('club_otro')):null,amount:(f.get('amount')===''||f.get('amount')==null)?(isFreeK(f.get('kind'))?0:((f.get('kind')==='participante'&&isSocio(f.get('club')))?(pricing.socio??pricing.participante??null):(pricing[f.get('kind')]??null))):+f.get('amount'),pay_method:f.get('pay_method')||(f.get('kind')==='participante'?'pasarela':null),shirt_size:f.get('shirt_size')||null,shirt_cut:f.get('shirt_cut')||null,company:(f.get('company')||'').trim()||null,menu:f.get('menu')||null,gluten_free:f.get('gluten_free')==='on',allergies:nz(f.get('allergies'))}));
       toast('Participante añadido'); show(tab);
     };
   }
-  $('#exp').onclick = () => csv([['Código','Nombre','Apellidos','DNI/NIE','Correo','Móvil','Tipo','Marca/empresa','Club','Corte','Talla','Menú','Sin gluten','Alergias','Contacto emergencia','Móvil emergencia','Estado','Importe','Forma de pago','Cobrado','Check-in','Bolsa entregada'],...rows.map(r=>[r.code?pad(r.code):'',r.first_name||r.full_name,r.last_name,r.dni,r.email,r.phone,PK[r.kind],r.company,(CLUBL[r.club]||'')+(r.club==='otro'&&r.club_otro?': '+r.club_otro:''),r.shirt_cut,r.shirt_size,r.menu==='vegetariano'?'Vegetariano':r.menu==='no_vegetariano'?'No vegetariano':'',r.gluten_free?'Sí':'',r.allergies,[r.emergency_first_name,r.emergency_last_name].filter(Boolean).join(' '),r.emergency_phone,r.status,r.amount==null?'':String(r.amount).replace('.',','),PAYL[r.pay_method]||'',isFree(r)?'Gratis':isPaid(r)?'Sí':'No',r.checked_in_at?new Date(r.checked_in_at).toLocaleString('es-ES'):'',r.bag_given?'Sí':'No'])],CI?'checkin.csv':'inscripciones.csv');
+  if(!CI){ const cd=document.querySelector('details.clubs'); vPart.clubs=false; cd.onclick=async e=>{ const t=e.target.closest('[data-cg],[data-cy],[data-cn]'); if(!t) return; e.preventDefault();
+    if(t.dataset.cg!=null){ clubDialog(CL,CL.list.find(g=>g.id===t.dataset.cg)); return; }
+    const [a,b,pk]=CL.sug[+(t.dataset.cy??t.dataset.cn)], fx=x=>x.id==='cas'||x.id==='nabain'; t.disabled=true;
+    try{ if(t.dataset.cn!=null) await run(sb.from('club_alias').upsert({key:pk,club:null})); else { const w=fx(a)?a:fx(b)?b:(a.n!==b.n?(a.n>b.n?a:b):(a.label.length>=b.label.length?a:b)); await clubJoin(CL,[a.id,b.id],w.label); } toast(t.dataset.cn!=null?'Quedan separados':'Clubes agrupados'); vPart.clubs=true; show(tab); }catch{ t.disabled=false; } }; }
+  $('#exp').onclick = () => csv([['Código','Nombre','Apellidos','DNI/NIE','Correo','Móvil','Tipo','Marca/empresa','Club',...(CI?[]:['Club agrupado']),'Corte','Talla','Menú','Sin gluten','Alergias','Contacto emergencia','Móvil emergencia','Estado','Importe','Forma de pago','Cobrado','Check-in','Bolsa entregada'],...rows.map(r=>[r.code?pad(r.code):'',r.first_name||r.full_name,r.last_name,r.dni,r.email,r.phone,PK[r.kind],r.company,(CLUBL[r.club]||'')+(r.club==='otro'&&r.club_otro?': '+r.club_otro:''),...(CI?[]:[CL.name(r)]),r.shirt_cut,r.shirt_size,r.menu==='vegetariano'?'Vegetariano':r.menu==='no_vegetariano'?'No vegetariano':'',r.gluten_free?'Sí':'',r.allergies,[r.emergency_first_name,r.emergency_last_name].filter(Boolean).join(' '),r.emergency_phone,r.status,r.amount==null?'':String(r.amount).replace('.',','),PAYL[r.pay_method]||'',isFree(r)?'Gratis':isPaid(r)?'Sí':'No',r.checked_in_at?new Date(r.checked_in_at).toLocaleString('es-ES'):'',r.bag_given?'Sí':'No'])],CI?'checkin.csv':'inscripciones.csv');
 }
 
 /* ---------- utilidades de actividades ---------- */
@@ -1760,7 +1811,7 @@ async function vPrecios(){
         const base=q=>q.is('paid_at',null).neq('status','pagado').neq('status','rechazado');
         await run(base(sb.from('participants').update({amount:val('colaborador')}).eq('kind','colaborador')));
         const so=val('socio')!=null?val('socio'):val('participante');
-        await run(base(sb.from('participants').update({amount:val('participante')}).eq('kind','participante').or('club.is.null,club.eq.ninguno')));
+        await run(base(sb.from('participants').update({amount:val('participante')}).eq('kind','participante').or('club.is.null,club.eq.ninguno,club.eq.otro')));
         await run(base(sb.from('participants').update({amount:so}).eq('kind','participante').in('club',['cas','nabain'])));
       }
       toast('Precios guardados'); show('part'); }catch{} };
