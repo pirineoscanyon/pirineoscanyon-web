@@ -8,6 +8,7 @@ try{var s=localStorage.getItem('pcLang');if(LANGS.indexOf(s)>=0)LANG=s;else{var 
 
 /* exactos: [es, en, pt] */
 var D=[
+["Pulsa una charla o actividad para ver el detalle y apuntarte (las informativas no necesitan inscripción).","Tap a talk or activity to see the details and sign up (information-only ones do not need sign-up).","Toca numa palestra ou atividade para ver os detalhes e te inscreveres (as informativas não precisam de inscrição)."],["Tu turno de barranco","Your canyon slot","O teu turno de canyon"],
 ["Aceptar","Accept","Aceitar"],["Rechazar","Decline","Recusar"],
 ["Invitación a un barranco","Canyon invitation","Convite para um canyon"],["te ha invitado a","has invited you to","convidou-te para"],["tu plaza está reservada hasta entonces","your place is held until then","o teu lugar está reservado até lá"],
 ["Se ha liberado tu plaza. Si aún quieres ir, pídele que te invite otra vez.","Your place has been released. If you still want to go, ask them to invite you again.","O teu lugar foi libertado. Se ainda quiseres ir, pede que te convide outra vez."],
