@@ -23,8 +23,8 @@ nav button.on{background:#26262a;color:#fff;font-weight:600;border-left-color:va
 .ph-top h1{margin:0;font-size:26px;letter-spacing:-.02em;font-weight:700}
 .ph-sub{margin:4px 0 0;color:var(--mut);font-size:14.5px;max-width:68ch}
 .phd .ph-top button.b{font-weight:600;padding:10px 18px;border-radius:10px;white-space:nowrap}
-.phd .seg{display:flex;gap:26px;background:none;padding:0;border-radius:0;margin:18px 0 18px;border-bottom:1px solid var(--line);overflow-x:auto}
-.phd .seg button{border:0;background:none;box-shadow:none;border-radius:0;padding:10px 0 11px;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap;font-size:15px}
+.phd .seg{display:flex;gap:26px;background:none;padding:0;border-radius:0;margin:18px 0 18px;border-bottom:0;box-shadow:inset 0 -1px var(--line);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.phd .seg button{border:0;background:none;box-shadow:none;border-radius:0;padding:10px 0 11px;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:0;flex:none;white-space:nowrap;font-size:15px}
 .phd .seg button.on{background:none;box-shadow:none;color:var(--ink);font-weight:700;border-bottom-color:var(--red)}
 
 .tdc{background:#fafafa;border:1px solid #eee;border-radius:14px;padding:14px!important;margin-top:12px}.tdh{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}.tdh b{font-size:16px}
@@ -100,6 +100,8 @@ main{flex:1;min-width:0;max-width:1120px;margin:0 auto;padding:26px 28px}
 .st{width:auto;min-width:300px;max-width:420px;border-collapse:collapse;font-size:15px}
 .st th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);text-align:center;padding:6px 14px;border-bottom:2px solid var(--line)}
 .st th:first-child,.st td:first-child{text-align:left;font-weight:600}
+.st td:last-child{white-space:nowrap}
+@media(max-width:600px){.st th,.st td{padding-left:8px!important;padding-right:8px!important}}
 .st td{text-align:center;padding:7px 14px;border-bottom:1px solid var(--line)}
 .st tr.tot td{border-top:2px solid var(--ink);border-bottom:0;font-weight:700}
 .shirts .st tbody tr:hover{background:#fafafa}
@@ -592,6 +594,7 @@ function show(t){
 
 /* ---------- ayuda contextual bajo el título ---------- */
 const PH={'part|Solicitudes':'Todas las personas apuntadas. Acepta o rechaza las pendientes, añade gente a mano y exporta la lista.',
+'part|Camisetas':'Cuántas hay que pedir de cada talla y corte, contando a las personas aceptadas.',
 'part|Precios':'Cuánto paga cada tipo de persona. Se usa al añadir gente a mano y, más adelante, en la inscripción.',
 part:'Todas las personas apuntadas. Acepta o rechaza las pendientes, añade gente a mano y exporta la lista.',
 ci:'Para el día del evento: busca por nombre o código (o escanea el QR) y pulsa «Hacer check-in».',
@@ -736,6 +739,7 @@ function clubDialog(C,g){
 async function vPart(){
   const CI = tab==='ci';
   if(!CI && inscTab==='pre') return vPrecios();
+  if(!CI && inscTab==='cam') return vCamisetas();
   const all = await run(sb.from('participants').select('*').order('created_at',{ascending:false}));
   const pricing = Object.fromEntries((await run(sb.from('pricing').select('*'))).map(x=>[x.kind,x.amount]));
   const CL = CI ? null : clubGroups(all.filter(r=>r.status!=='rechazado'), await run(sb.from('club_alias').select('key,club')));
@@ -769,7 +773,7 @@ async function vPart(){
     <div class="scroll"><table class="rt"><thead><tr><th>Código</th><th>Nombre</th><th>Tipo</th><th>Camiseta</th><th>Check-in</th></tr></thead><tbody id="pt"></tbody></table></div>
   </div>` : `
   <h2 style="margin:0">Inscripciones</h2>
-  <div class="seg"><button data-it="sol" class="on">Solicitudes</button><button data-it="pre">Precios</button></div>
+  <div class="seg"><button data-it="sol" class="on">Solicitudes</button><button data-it="cam">Camisetas</button><button data-it="pre">Precios</button></div>
   ${(()=>{ const acc=all.filter(r=>r.status==='aceptado'), pubN=acc.filter(r=>r.kind==='participante'&&r.cupo!=='reserva').length, resN=acc.filter(r=>r.kind==='participante'&&r.cupo==='reserva').length, colN=acc.filter(r=>r.kind==='colaborador').length, ponN=acc.filter(r=>r.kind==='ponente').length, invN=acc.filter(r=>r.kind==='invitado').length, extN=resN+colN+ponN+invN, tot=pubN+extN, pc=(v,m)=>m?Math.round(100*v/m)+' %':'0 %', full=pubN>=AF_PUB;
     return `<div class="aforo" style="display:block"><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><b>Aforo del evento</b><span class="mut">· ${AF_PUB} plazas públicas para participantes; el resto, sin tope</span>${full?'<span class="tag rechazado">Cupo público completo: cerrar inscripciones</span>':''}</div>
     <div style="display:grid;gap:8px;margin-top:8px"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="min-width:120px"><b>Público</b></span><div class="bar"><i style="width:${Math.min(100,100*pubN/AF_PUB)}%"></i></div><span><b>${pubN}</b> de ${AF_PUB} (${pc(pubN,AF_PUB)}) · <b>${Math.max(0,AF_PUB-pubN)}</b> libres</span></div>
@@ -819,13 +823,8 @@ async function vPart(){
     </form>
     <div class="mut">Es una vía excepcional. Ponentes e invitados se aceptan sin pago. Los colaboradores pagan el precio de marca (pasarela, transferencia o efectivo al llegar). Con pasarela o transferencia se acepta cuando ha pagado; con efectivo se acepta ya y se cobra al llegar. Los participantes siguen el circuito normal (pendiente → pagado → aceptado). Si dejas el importe vacío se usa el de la pestaña «Precios» de Inscripciones.</div>
   </details>
-  ${(()=>{ const ac=all.filter(r=>r.status==='aceptado'), n=(c,z)=>ac.filter(r=>r.shirt_cut===c&&r.shirt_size===z).length, sin=ac.filter(r=>!r.shirt_cut||!r.shirt_size).length, cell=v=>v?`<b>${v}</b>`:'<span class="mut">·</span>';
-    return `<details class="card shirts manual"><summary>Camisetas por talla <span class="mut">· ${ac.length} aceptados</span></summary><div style="margin-top:10px">
-    <table class="st"><thead><tr><th>Talla</th><th>Hombre</th><th>Mujer</th><th>Total</th></tr></thead><tbody>
-    ${SIZES.map(z=>`<tr><td>${z}</td><td>${cell(n('hombre',z))}</td><td>${cell(n('mujer',z))}</td><td><b>${n('hombre',z)+n('mujer',z)||'·'}</b></td></tr>`).join('')}
-    <tr class="tot"><td>Total</td><td>${SIZES.reduce((t,z)=>t+n('hombre',z),0)}</td><td>${SIZES.reduce((t,z)=>t+n('mujer',z),0)}</td><td>${ac.length-sin}</td></tr></tbody></table>
-    ${sin?`<div class="mut" style="margin-top:8px">${sin} sin corte o talla indicados todavía.</div>`:''}</div></details>`
-    +(()=>{ const pa=ac.filter(r=>r.kind==='participante'), T=pa.length, pc=v=>T?Math.round(v*100/T)+' %':'0 %', c=k=>pa.filter(r=>CL.of(r)===k).length, cnt=g=>pa.filter(r=>CL.of(r)===g.id).length;
+  ${(()=>{ const ac=all.filter(r=>r.status==='aceptado');
+    return (()=>{ const pa=ac.filter(r=>r.kind==='participante'), T=pa.length, pc=v=>T?Math.round(v*100/T)+' %':'0 %', c=k=>pa.filter(r=>CL.of(r)===k).length, cnt=g=>pa.filter(r=>CL.of(r)===g.id).length;
       const rowC=(l,v)=>`<tr><td>${l}</td><td><b>${v}</b></td><td>${pc(v)}</td></tr>`, oth=CL.list.filter(g=>g.id!=='cas'&&g.id!=='nabain').map(g=>[g,cnt(g)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]||a[0].label.localeCompare(b[0].label));
       const gl=g=>`<a href="#" data-cg="${esc(g.id)}" title="Agrupar o cambiar el nombre">${esc(g.label)}</a>${g.forms.size>1?`<div class="mut" style="font-weight:400;font-size:12px">${[...g.forms.keys()].map(esc).join(' · ')}</div>`:''}`;
       return `<details class="card shirts manual clubs"${vPart.clubs?' open':''}><summary>Asistentes por club <span class="mut">· ${T} participantes aceptados${CL.sug.length?` · <b>${CL.sug.length} por revisar</b>`:''}</span></summary><div style="margin-top:10px">${CL.sug.length?`<div class="mut" style="margin-bottom:4px">¿Son el mismo club?</div>${CL.sug.map(([a,b],i)=>`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:4px 0"><span style="flex:1;min-width:180px;max-width:420px"><b>${esc(a.label)}</b> <span class="mut">y</span> <b>${esc(b.label)}</b></span><button type="button" class="b sm" data-cy="${i}">Sí, juntar</button><button type="button" class="b sm ghost" data-cn="${i}">No</button></div>`).join('')}<div style="height:10px"></div>`:''}<table class="st"><thead><tr><th>Club</th><th>Personas</th><th>%</th></tr></thead><tbody>${rowC('Club CAS',c('cas'))}${rowC('Club Nabaín',c('nabain'))}${oth.map(([g,v])=>rowC(gl(g),v)).join('')}${rowC('Sin club',c('ninguno'))}${rowC('Sin indicar',c(''))}<tr class="tot"><td>Total</td><td>${T}</td><td>${T?'100 %':'0 %'}</td></tr></tbody></table></div></details>`; })(); })()}`;
@@ -1783,12 +1782,24 @@ async function vVis(){
   <div class="card"><h2>Últimas visitas</h2><div class="scroll"><table class="rt"><thead><tr><th>Cuándo</th><th>Origen</th><th>Dispositivo</th><th>Idioma</th></tr></thead><tbody>${rows.slice(0,30).map(r=>`<tr><td style="font-size:13px">${fdt(r.at)}</td><td>${esc(visSrc(r))}</td><td>${esc(r.device||'')}</td><td>${esc((r.lang||'').toLowerCase())}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">Sin visitas todavía</td></tr>'}</tbody></table></div></div>`;
   $('#main').onclick=e=>{if(e.target.closest('#vrf')){vVis();return}const b=e.target.closest('[data-vp]');if(b){visP=+b.dataset.vp;vVis()}};
 }
+async function vCamisetas(){
+  const ac=(await run(sb.from('participants').select('status,shirt_cut,shirt_size'))).filter(r=>r.status==='aceptado'), con=ac.filter(r=>r.shirt_cut&&r.shirt_size), sin=ac.length-con.length;
+  const n=(c,z)=>con.filter(r=>r.shirt_cut===c&&r.shirt_size===z).length, tc=c=>con.filter(r=>r.shirt_cut===c).length, pc=v=>con.length?Math.round(v*100/con.length)+' %':'0 %', cell=v=>v?`<b>${v}</b>`:'<span class="mut">·</span>';
+  $('#main').innerHTML=`<h2 style="margin:0">Inscripciones</h2>
+    <div class="seg"><button data-it="sol">Solicitudes</button><button data-it="cam" class="on">Camisetas</button><button data-it="pre">Precios</button></div>
+    <div class="card" style="max-width:640px"><h3 style="margin:0 0 4px">Camisetas por talla</h3>
+    <div class="mut" style="margin-bottom:12px">${con.length} con corte y talla de ${ac.length} personas aceptadas${sin?` · <b>${sin} sin indicar</b>`:''}</div>
+    <table class="st" style="width:100%;max-width:none"><thead><tr><th>Talla</th><th>Hombre</th><th>Mujer</th><th>Total</th><th>%</th></tr></thead><tbody>
+    ${SIZES.map(z=>{ const t=n('hombre',z)+n('mujer',z); return `<tr><td>${z}</td><td>${cell(n('hombre',z))}</td><td>${cell(n('mujer',z))}</td><td>${cell(t)}</td><td>${pc(t)}</td></tr>`; }).join('')}
+    <tr class="tot"><td>Total</td><td>${tc('hombre')}</td><td>${tc('mujer')}</td><td>${con.length}</td><td>${con.length?'100 %':'0 %'}</td></tr></tbody></table></div>`;
+  document.querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>{ inscTab=b.dataset.it; show('part'); });
+}
 async function vPrecios(){
   const [pr,ppl]=await Promise.all([run(sb.from('pricing').select('*')),run(sb.from('participants').select('kind,amount,paid_at,status,club'))]);
   const P=Object.fromEntries(pr.map(x=>[x.kind,x.amount])), act=ppl.filter(x=>x.status!=='rechazado');
   const n=k=>act.filter(x=>x.kind===k).length, sum=act.reduce((t,x)=>t+Number(x.amount||0),0), cob=act.filter(x=>x.paid_at||x.status==='pagado').reduce((t,x)=>t+Number(x.amount||0),0);
   $('#main').innerHTML=`<h2 style="margin:0">Inscripciones</h2>
-    <div class="seg"><button data-it="sol">Solicitudes</button><button data-it="pre" class="on">Precios</button></div>
+    <div class="seg"><button data-it="sol">Solicitudes</button><button data-it="cam">Camisetas</button><button data-it="pre" class="on">Precios</button></div>
     <div class="card" style="max-width:640px"><h3 style="margin:0 0 4px">Importe por persona</h3>
     <div class="mut" style="margin-bottom:14px">Es el importe que se pone por defecto según el tipo de persona. Cada ficha puede tener un importe distinto.</div>
     <form id="prf" class="fg" style="grid-template-columns:1fr 1fr">
