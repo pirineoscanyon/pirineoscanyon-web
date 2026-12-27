@@ -334,7 +334,7 @@ body:not(.full) #dlg{inset:0 auto 0 50%;width:min(400px,100vw);transform:transla
 .bc-time{align-self:start}.bc-cta{background:#fff;border:1.5px solid var(--gc);color:#222;text-align:left;min-height:40px}.bc-cta b{color:#AA132E;font-size:13.5px}.bc.mine .bc-cta{background:transparent}
 .bc-f{align-self:end;margin-top:0!important;padding-top:6px}
 </style>
-<style>body.lock .phone{display:none}body,body.full{padding:0;background:var(--card)}.phone,.full .phone,.full .phone.desk{max-width:none;border:0;border-radius:0;min-height:100vh;min-height:100dvh;overflow:visible}body:not(.full) #dlg{inset:0;width:auto;transform:none}.phone:not(.desk) .nar{max-width:440px;margin:0 auto}.phone:not(.desk):not(.inapp) .body{padding-top:28px}.err{margin:12px 0 0;color:var(--red);font-weight:600;font-size:15px}.ckok{color:#1d6b2f;font-weight:600}[data-wait]{opacity:.6;pointer-events:none}#gate{max-width:420px;margin:18vh auto 0;text-align:center;color:var(--mut)}</style>
+<style>body.lock .phone{display:none}body,body.full{padding:0;background:var(--card)}.phone,.full .phone,.full .phone.desk{max-width:none;border:0;border-radius:0;min-height:100vh;min-height:100dvh;overflow:visible}body:not(.full) #dlg{inset:0;width:auto;transform:none}.phone:not(.desk) .nar{max-width:440px;margin:0 auto}.phone:not(.desk):not(.inapp) .body{padding-top:28px}.err{margin:12px 0 0;color:var(--red);font-weight:600;font-size:15px}.ckok{color:#1d6b2f;font-weight:600}[data-wait]{opacity:.6;pointer-events:none}.sos{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.sos .sb{display:flex;gap:8px;flex-wrap:wrap}.sosb{flex:1 1 170px;min-height:50px;border-radius:12px;font:inherit;font-weight:700;font-size:16px;padding:10px 14px;cursor:pointer;border:2px solid #C8102E;background:#fff;color:#C8102E}.sosb.t{border-color:#b45309;color:#8a4207}.sosl{display:block;width:100%;text-align:center;text-decoration:none;box-sizing:border-box;margin:8px 0 0;min-height:54px;padding:14px;border-radius:12px;font-weight:700;font-size:17px;border:2px solid #C8102E;background:#fff;color:#C8102E;font-family:inherit;cursor:pointer}.sosl.f{background:#C8102E;color:#fff}.sosx{border:2px solid #C8102E;background:#fdf0f2;border-radius:12px;padding:12px;margin-top:12px}.sosx.t{border-color:#d98a00;background:#fff4dc}#gate{max-width:420px;margin:18vh auto 0;text-align:center;color:var(--mut)}</style>
 </head>
 <body class="lock">
 <div id="gate">Comprobando acceso…</div>
@@ -369,7 +369,7 @@ function savePase(){try{localStorage.setItem('pcPase',JSON.stringify({code:ME.co
 function homeBody(){savePase();var L=(window.pcLang&&window.pcLang.get())||'es',dd=Math.max(0,Math.ceil((new Date('2027-06-11T00:00:00+02:00')-Date.now())/864e5)),
  lg=['es','en','pt'].map(function(l){return '<button type="button" data-lng="'+l+'"'+(l===L?' class="on"':'')+'>'+({es:'Español',en:'English',pt:'Português'})[l]+'</button>'}).join(''),
  ic=function(d){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>'};
- return invCard()+avisoBar()+'<div class="hero"><div class="hi"><div class="k">Pirineos Canyon 2027</div><h1>Hola, '+esc(ME.nombre)+'</h1><p>11–13 de junio · Boltaña</p></div><div class="cd"><b>'+dd+'</b><span>días</span></div></div>'
+ return sosInicio()+invCard()+avisoBar()+'<div class="hero"><div class="hi"><div class="k">Pirineos Canyon 2027</div><h1>Hola, '+esc(ME.nombre)+'</h1><p>11–13 de junio · Boltaña</p></div><div class="cd"><b>'+dd+'</b><span>días</span></div></div>'
  +'<div class="hg"><div class="pass"><div class="lab">Tu código</div><div class="num">'+esc(ME.code)+'</div><div class="nm">'+esc(ME.completo)+'</div><div class="qr">'+qr(ME.code)+'</div><a href="/admin/pase.html" class="btn sm ghost" style="display:inline-block;margin-top:10px;text-decoration:none">Ver mi pase sin conexión</a></div>'
  +'<div><div class="panel wkp"><h3 class="wt">Tu fin de semana</h3>'+'<section class="wk ck"><div class="wh"><h4>Check-in</h4><span class="wp">Palacio de Congresos de Boltaña</span></div>'
  +'<div class="wd"><div><b>Vie 11</b><span>16:00–21:00</span></div><div><b>Sáb 12</b><span>8:00–13:30 y 16:00–18:30</span></div></div>'
@@ -409,16 +409,37 @@ function etaHtml(){if(CHECKIN)return '<div class="ckok">✓ Check-in hecho</div>
  +'<select aria-label="Hora"'+(ETAD?'':' disabled')+'><option value="">Aún no lo sé</option>'+(ESL[ETAD]||[]).map(function(x){return '<option value="'+x[0]+'"'+(ETA===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select><span class="etaok" aria-live="polite">'+(ETA?'✓ Anotado, ¡gracias!':'')+'</span></div><div class="s">Es solo orientativo: nos ayuda a organizar el check-in.</div>'}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-ed]');if(!b)return;if(ETAD!==b.dataset.ed){ETAD=b.dataset.ed;if(ETA){ETA='';saveEta()}}var n=b.closest('.eta-p');n.innerHTML=etaHtml();n.querySelector('[data-ed="'+ETAD+'"]').focus();etaRe()});
 document.addEventListener('change',function(e){if(!e.target.matches('.eta-p select'))return;ETA=e.target.value;var ok=e.target.closest('.eta-p').querySelector('.etaok');ok.textContent='';saveEta(function(){ok.textContent=ETA?'✓ Anotado, ¡gracias!':''});etaRe()});
-var ETA='',INV=[];
+var ETA='',INV=[],TEL='';
+/* ---- aviso o emergencia en el barranco. Si no hay señal se guarda y se reintenta con la hora real ---- */
+var SOSP=null;try{SOSP=JSON.parse(localStorage.getItem('pcSOS')||'null')}catch(e){}
+function sosSave(p){SOSP=p;try{if(p)localStorage.setItem('pcSOS',JSON.stringify(p));else localStorage.removeItem('pcSOS')}catch(e){}}
+function telOrg(){return TEL?'<a class="sosl" href="tel:+34'+esc(TEL)+'">📞 Llamar a la organización</a>':''}
+function sosHtml(b){if(b.st==='finalizado'&&!b.sos)return '';var p=SOSP&&SOSP.g===b.gid?SOSP:null,s=b.sos,bien='<button type="button" class="b sm ghost" data-sos="'+b.gid+':bien" style="margin-top:10px">Falsa alarma, estamos bien</button>',pide='<button type="button" class="sosb" data-sosd="'+b.gid+'">🆘 Necesitamos ayuda</button>';
+ if(p&&p.k!=='bien')return '<div class="sosx"><b>Tu aviso aún NO se ha enviado: no hay conexión.</b><div style="margin-top:4px">Se enviará solo en cuanto haya señal. No cierres esta página.</div>'+(p.k==='ayuda'?'<a class="sosl f" href="tel:112">📞 Llamar al 112</a>'+telOrg():'')+'</div>';
+ if(s&&s.k==='ayuda')return '<div class="sosx"><b>🆘 Habéis pedido ayuda a las '+hm(s.at)+'</b><div style="margin-top:4px">'+(s.visto?'✓ La organización ha visto el aviso.':'La organización todavía no ha confirmado que lo ha visto. Llama también por teléfono.')+'</div><a class="sosl f" href="tel:112">📞 Llamar al 112</a>'+telOrg()+(b.st==='finalizado'?'':bien)+'</div>';
+ if(b.st==='finalizado')return '';
+ if(s)return '<div class="sosx t"><b>Retraso avisado a las '+hm(s.at)+'</b><div style="margin-top:4px">La organización sabe que estáis bien y que tardaréis más. Al salir, pulsa «Hemos terminado».</div></div><div class="sos"><div class="sb">'+pide+'</div></div>';
+ return '<div class="sos"><div style="font-weight:700;margin-bottom:8px">¿Ha pasado algo?</div><div class="sb">'+pide+'<button type="button" class="sosb t" data-sos="'+b.gid+':retraso">Vamos con retraso, estamos bien</button></div></div>'}
+function sosDlg(gid){dlgOpen('<h2 style="color:#C8102E">Necesitamos ayuda</h2><p style="margin:6px 0 4px"><b>1. Si hay alguien herido o en peligro, llama primero al 112.</b></p><a class="sosl f" href="tel:112">📞 Llamar al 112</a><p style="margin:16px 0 4px"><b>2. Avisa a la organización.</b> Verá qué barranco es, quiénes sois y vuestros teléfonos.</p><button type="button" class="sosl f" data-sos="'+gid+':ayuda">Enviar el aviso a la organización</button>'+telOrg()+'<p class="mut" style="font-size:14px;margin:14px 0">Este aviso necesita internet. Sin cobertura de tu compañía, prueba igualmente a llamar al 112: puede entrar por la red de otra.</p><button class="b ghost" data-close>Cerrar</button>')}
+function sosPinta(){if(V.querySelector('.app')&&TAB!=='Mapa'){var y=scrollY;show('home');setTimeout(function(){scrollTo(0,y)},60)}}
+function sosEnvia(){var p=SOSP;if(!p||p.v||!ME.code)return;p.v=1;sb.rpc('group_sos',{p_group:p.g,p_kind:p.k,p_at:p.t}).then(function(r){p.v=0;if(r.error){var m=String(r.error.message||'');if(!m||/fetch|network|load failed|timeout/i.test(m)){sosSave({g:p.g,k:p.k,t:p.t});if(!p.n){p.n=SOSP.n=1;sosPinta()}return}
+  if(/JWT|permission denied|No autorizado/i.test(m)){sosPinta();say('Tu sesión se ha cerrado: el aviso no se ha enviado. Llama por teléfono.');return}
+  sosSave(null);say(m);sosPinta();return}
+  sosSave(null);sync().then(sosPinta,sosPinta);say(p.k==='bien'?'Aviso retirado':'✓ Aviso enviado a la organización')})}
+setInterval(function(){sosEnvia()},8000);addEventListener('online',function(){sosEnvia()});
+document.addEventListener('click',function(e){var d=e.target.closest('[data-sosd]');if(d){sosDlg(d.dataset.sosd);return}var b=e.target.closest('[data-sos]');if(!b||b.disabled)return;if(/:bien$/.test(b.dataset.sos)&&!b.dataset.c){b.dataset.c=1;b.textContent='Pulsa otra vez para retirar el aviso';return}b.disabled=true;var q=b.dataset.sos.split(':');dlgClose();sosSave({g:q[0],k:q[1],t:new Date(NOW()).toISOString()});sosEnvia()});
+/* acceso rápido en Inicio cuando el barranco está en marcha */
+function sosInicio(){return Object.keys(BK).filter(function(k){var b=BK[k];return near(b)&&(b.st!=='finalizado'||b.sos)}).map(function(k){var b=BK[k];return '<div class="card2" style="border-left:4px solid #F28C1B;margin-bottom:10px"><div class="k">Tu barranco de ahora</div><div class="v">'+esc(b.t)+' · '+b.h+'</div>'+sosHtml(b)+'<button type="button" class="b sm ghost" data-irb="'+k+'" style="margin-top:10px">Ver mi turno y mi grupo</button></div>'}).join('')}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-irb]');if(b){BSEL=b.dataset.irb;PICK=null;MSG='';TAB='Barrancos';show('home');scrollTo(0,0)}});
 function saveEta(f){sb.rpc('mi_eta',{p_slot:ETA}).then(function(r){if(r.error)fallo(r.error);else if(f)f()})}
 /* ---- datos reales: mi_estado() trae todo lo de esta persona ---- */
 function fallo(e){var m=String(e&&e.message||e||'');if(/JWT|permission denied|No autorizado/i.test(m)||(e&&e.code==='PGRST301')){show('ses');return ''}if(/fetch|network|load failed/i.test(m)||!m)m='No hay conexión. Inténtalo otra vez.';say(m);return esc(m)}
 function sync(){return Promise.all([sb.rpc('mi_estado'),sb.from('activities').select('*').eq('visible',true)]).then(function(rs){if(rs[0].error)throw rs[0].error;if(rs[1].error)throw rs[1].error;var d=rs[0].data;if(!d||!d.ok)return false;
- OFF=Date.parse(d.ahora)-Date.now();delete d.ahora;SNAP=JSON.stringify(d);ME=d.yo;AV=d.avisos;CHECKIN=ME.checkin;PROF={cut:ME.corte,size:ME.talla,menu:ME.menu,gf:ME.gluten,all:ME.alergias,phone:ME.movil};
+ OFF=Date.parse(d.ahora)-Date.now();delete d.ahora;TEL=d.tel?String(d.tel):'';try{localStorage.setItem('pcTel',TEL)}catch(e){}SNAP=JSON.stringify(d);ME=d.yo;AV=d.avisos;CHECKIN=ME.checkin;PROF={cut:ME.corte,size:ME.talla,menu:ME.menu,gf:ME.gluten,all:ME.alergias,phone:ME.movil};
  if(ME.eta){ETA=ME.eta;ETAD=ETA[0]==='s'?'sab':'vie'}else ETA='';
  ACT={};(rs[1].data||[]).forEach(function(a){ACT[a.id]=a});OCC={};d.ocupacion.forEach(function(o){OCC[o.aid+dkey(o.slot)+hm(o.slot)]=o});
  JOINED={};d.reservas.forEach(function(id){var a=ACT[id];if(!a||!a.starts_at)return;var s0=Date.parse(a.starts_at);JOINED[id]={t:a.title,s:s0,e:a.ends_at?Date.parse(a.ends_at):s0+36e5,p:a.place||''}});
- var old=BK;BK={};d.grupos.forEach(function(g){var a=ACT[g.aid]||{title:'Barranco'},s0=Date.parse(g.slot),b={gid:g.gid,d:dkey(g.slot),h:hm(g.slot),m:[],ms:{},mx:{},iv:{},t:a.title,s:s0,e:s0+(a.duration_min||60)*6e4,blk:s0+((a.approach_min||0)+(a.duration_min||180)+(a.return_min||0)+MG+DS)*6e4,st:g.estado,p:a.place||''};
+ var old=BK;BK={};d.grupos.forEach(function(g){var a=ACT[g.aid]||{title:'Barranco'},s0=Date.parse(g.slot),b={gid:g.gid,d:dkey(g.slot),h:hm(g.slot),m:[],ms:{},mx:{},iv:{},t:a.title,sos:g.sos,s:s0,e:s0+(a.duration_min||60)*6e4,blk:s0+((a.approach_min||0)+(a.duration_min||180)+(a.return_min||0)+MG+DS)*6e4,st:g.estado,p:a.place||''};
   if(!g.lider)b.guest=g.lider_nombre||'otra persona';
   if(g.ini){b.by=g.ini_yo?'Tú':(g.ini_por||'la organización');b.t0=hm(g.ini)}if(g.fin){b.by2=g.fin_yo?'Tú':(g.fin_por||'la organización');b.t1=hm(g.fin)}
   g.gente.forEach(function(p){DIR[p.code]=p.name;b.m.push(p.code);b.ms[p.code]=p.st;if(p.exp)b.mx[p.code]=Date.parse(p.exp);if(p.inv)b.iv[p.code]=p.inv});b.sv=b.m.length>0;BK[g.aid]=b});
@@ -557,7 +578,7 @@ function marcar(b){var st=b.st||'apuntado',lab={apuntado:'Pendiente de salir',en
    if(st==='apuntado'&&!near(b)){return '<div class="card"><h3 style="margin-top:0">El día del barranco</h3><div class="pre"><span class="pre-i">⏱</span><div>Cuando empiece tu turno, <b>alguien de tu grupo tiene que pulsar «Empezamos»</b> y, al volver, «Hemos terminado». El botón se activa <b>1 hora antes</b> (a las <b>'+hm(b.s-3600000)+'</b>), aquí mismo y desde tu turno en Programa. Basta con que lo pulse una persona.</div></div></div>'}
    h+='<div class="mut" style="margin:8px 0 12px">Cualquier persona de tu grupo puede marcarlo, por si quien organiza no tiene cobertura. Solo cuenta la primera vez que se pulsa.</div><div class="rw">'+(st==='apuntado'?'<button class="b red" data-mark="start">Empezamos</button>':st==='en_ruta'?'<button class="b red" data-mark="finish">Hemos terminado</button>':'<span class="mut">¡Barranco completado!</span>')+'</div>';
    if(st==='en_ruta'&&b.by!=='Tú')h+='<div class="fine" style="margin-top:8px">Si pulsas «Empezamos» ya no hará falta: la salida ya consta.</div>';
-   return h+(MSG?'<div class="warn">'+MSG+'</div>':'')+'</div>'}
+   return h+sosHtml(b)+(MSG?'<div class="warn">'+MSG+'</div>':'')+'</div>'}
 function markDo(k,w){MSG='';return rpc('group_mark',{p_group:BK[k].gid,p_action:w}).then(function(r){if(r&&r.ok===false)MSG='Ya lo ha marcado '+esc(r.by||'la organización')+'.';else say(w==='start'?'Salida registrada. ¡Buen barranco!':'Llegada registrada. ¡Enhorabuena!')},function(e){if(e)MSG=fallo(e)})}
 function vBarr(el){
  Promise.all([sb.from('activities').select('*').eq('kind','barranco').eq('visible',true).order('title'),sb.from('barranco_turnos').select('activity_id,starts_at').order('starts_at')]).then(function(rs){
@@ -630,10 +651,10 @@ var sb=supabase.createClient('https://ckbxfcnmcbplngawqlnr.supabase.co','sb_publ
 function abrir(s){document.body.classList.remove('lock');var g=document.getElementById('gate');if(g)g.remove();show(s)}
 function arranca(){var had=0;try{had=localStorage.getItem('pcMi')}catch(e){}
  sb.auth.getSession().then(function(r){if(HX)history.replaceState(null,'','/mi/');if(!r.data.session){abrir(LINKERR?'exp':had?'ses':'login');return}
-  return sync().then(function(ok){if(!ok){abrir('noacc');return}marca(1);abrir('home')})}).catch(function(e){if(/JWT|permission denied/i.test(e&&e.message||'')){abrir('ses');return}var g=document.getElementById('gate');if(g){g.innerHTML='No hay conexión.<br><br><button class="btn sm" type="button">Reintentar</button><br><br><a href="/admin/pase.html">Ver mi pase sin conexión</a>';g.querySelector('button').onclick=function(){location.reload()}}})}
+  return sync().then(function(ok){if(!ok){abrir('noacc');return}marca(1);abrir('home');sosEnvia()})}).catch(function(e){if(/JWT|permission denied/i.test(e&&e.message||'')){abrir('ses');return}var g=document.getElementById('gate');if(g){var tl='';try{tl=localStorage.getItem('pcTel')||''}catch(x){}g.innerHTML='No hay conexión.<br><br><a class="sosl f" href="tel:112">📞 Llamar al 112</a>'+(tl?'<a class="sosl" href="tel:+34'+esc(tl)+'">📞 Llamar a la organización</a>':'')+'<br><button class="btn sm" type="button">Reintentar</button><br><br><a href="/admin/pase.html">Ver mi pase sin conexión</a>';g.querySelector('button').onclick=function(){location.reload()}}})}
 arranca();
 </script>
 
-<script src="/admin/pci18n.js?v=20"></script>
+<script src="/admin/pci18n.js?v=21"></script>
 </body>
 </html>
