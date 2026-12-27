@@ -473,7 +473,7 @@ button[data-ci=undo]:hover:not(:disabled){background:#f1f1f4!important;color:#AA
 tbody tr:hover td{background:#fafafb}
 
 /* seguimiento en vivo (v2) */
-.als{display:grid;gap:10px;margin-bottom:16px}
+.als{display:grid;gap:10px;margin-bottom:16px}.gp{flex-wrap:wrap}.gp .gt{flex:1 1 calc(100% - 40px)}.gp .ga{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px;padding-left:20px}.ctl{margin-bottom:12px}.warnt{margin:10px 0;padding:10px 12px;border-radius:10px;background:#fff4dc;border:1px solid #e8c97a;line-height:1.5}.ctl.bad{background:#C8102E;border-color:#C8102E;color:#fff;font-size:16px}.ctl.good{background:#d5efd9;border-color:#9fd3a8}.al.sosal{border:2px solid #C8102E;border-left-width:8px;background:#fff5f6}.sosl2{margin:6px 0;padding:6px 10px;border-radius:8px;background:#fff4dc}.sosl2.ayuda{background:#C8102E;color:#fff}.sosl2.ayuda a{color:#fff}#sosbar{position:fixed;left:0;right:0;top:0;z-index:9999;background:#C8102E;color:#fff;padding:12px 16px;display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap;font-size:16px;box-shadow:0 4px 18px rgba(0,0,0,.3)}#sosbar button{font:inherit;font-weight:700;border:0;border-radius:10px;background:#fff;color:#C8102E;padding:10px 16px;min-height:44px;cursor:pointer}
 .al{display:grid;grid-template-columns:96px 1fr;gap:14px;background:#fff;border:1px solid var(--line);border-left:5px solid var(--red);border-radius:12px;padding:12px 14px}
 .al.noshow{border-left-color:#d98a00}
 .ad{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fdf0f2;border-radius:10px;padding:6px}.al.noshow .ad{background:#fff4dc}
@@ -1517,17 +1517,21 @@ async function vBarr(){
   const drawMar=()=>{
     const tt=a=>(a.approach_min||0)+(a.duration_min||0)+(a.return_min||0);
     const rows=acts.filter(a=>a.duration_min).map(a=>`<tr><td>${esc(a.title)}</td><td>${a.approach_min?fmtDur(a.approach_min):'—'}</td><td>${fmtDur(a.duration_min)}</td><td>${a.return_min?fmtDur(a.return_min):'—'}</td><td><b>${fmtDur(tt(a))}</b></td><td>${hmAdd('10:00',tt(a)+BM.margen)}</td><td>${hmAdd('10:00',tt(a)+BM.margen+BM.descanso)}</td></tr>`).join('');
+    let nTur=0; const tarde=[]; acts.forEach(a=>TD.forEach(d=>{ const w=twOf(a.id)[d]||[]; nTur+=w.length; const l=w.filter(h=>tm2(h)+(a.approach_min||0)+(a.duration_min||180)+(a.return_min||0)>BM.control); if(l.length) l.forEach(h=>tarde.push(`${a.title} · ${DAYLAB[d]} · entra ${h}, sale ${hmAdd(h,(a.approach_min||0)+(a.duration_min||180)+(a.return_min||0))}`)); }));
     const sin=acts.filter(a=>!a.duration_min).length;
-    $('#mcard').innerHTML=`<details><summary style="cursor:pointer;font-weight:700;font-size:16px">Tiempos y márgenes <span class="mut" style="font-weight:400">cortesía ${BM.margen} min · descanso ${BM.descanso} min</span></summary>
+    $('#mcard').innerHTML=`<details><summary style="cursor:pointer;font-weight:700;font-size:16px">Tiempos y márgenes <span class="mut" style="font-weight:400">cortesía ${BM.margen} min · descanso ${BM.descanso} min · control de salidas ${ctlTxt()}${BM.tel?'':' · ⚠ falta el teléfono de emergencias'}</span></summary>
     <div class="mut" style="margin:8px 0">Aproximación, descenso y retorno de cada barranco se ponen en su ficha (Editar). El tiempo total es la suma de los tres. Aquí se fijan los dos márgenes, iguales para todos.</div>
     <div class="row"><label class="tl">Margen de cortesía (min)<input type="number" id="bm1" min="0" step="5" value="${BM.margen}" style="width:90px"></label>
     <label class="tl">Descanso entre barrancos (min)<input type="number" id="bm2" min="0" step="5" value="${BM.descanso}" style="width:90px"></label>
+    <label class="tl">Control de salidas<input type="time" id="bm3" value="${ctlTxt()}" style="width:120px"></label>
+    <label class="tl">Teléfono de emergencias (CAS)<input type="tel" id="bm4" inputmode="numeric" placeholder="9 cifras" value="${BM.tel||''}" style="width:150px"></label>
     <button class="b sm red" id="bms">Guardar</button></div>
-    <div class="mut" style="margin:10px 0 6px"><b>Cortesía:</b> tiempo extra sobre el tiempo total antes de avisar de que un grupo no ha llegado (y tiempo de espera para salir). <b>Descanso:</b> hueco que se exige tras terminar un barranco para poder apuntarse a otro. Un participante no puede tener dos barrancos a la vez, pero sí uno y luego otro cuando ya le da tiempo.</div>
+    <div class="mut" style="margin:10px 0 6px"><b>Cortesía:</b> tiempo extra sobre el tiempo total antes de avisar de que un grupo no ha llegado (y tiempo de espera para salir). <b>Descanso:</b> hueco que se exige tras terminar un barranco para poder apuntarse a otro. Un participante no puede tener dos barrancos a la vez, pero sí uno y luego otro cuando ya le da tiempo. <b>Control de salidas:</b> a esa hora todos los grupos tienen que constar fuera; los que falten salen en rojo en «Seguimiento en vivo». <b>Teléfono:</b> es el que ve el participante en «Necesitamos ayuda», después del 112.</div>
+    ${tarde.length?`<div class="warnt"><b>⚠ ${tarde.length} de ${nTur} turnos (${Math.round(tarde.length*100/nTur)} %) acaban después del control de las ${ctlTxt()}:</b><br>${tarde.map(esc).join('<br>')}</div>`:''}
     ${rows?`<div class="scroll"><table class="rt"><thead><tr><th>Barranco</th><th>Aproximación</th><th>Descenso</th><th>Retorno</th><th>Total</th><th>Si entra a las 10:00, aviso si no llega a las</th><th>Puede entrar a otro desde las</th></tr></thead><tbody>${rows}</tbody></table></div>`:''}
     ${sin?`<div class="mut" style="margin-top:8px">⚠ ${sin} barranco${sin>1?'s':''} sin duración: se usan 3 h por defecto. Ponla en su ficha.</div>`:''}
     </details>`;
-    $('#bms').onclick=async()=>{ const m=Math.max(0,+$('#bm1').value||0), d=Math.max(0,+$('#bm2').value||0); try{ await run(sb.from('app_settings').upsert([{key:'barr_margen',value:m},{key:'barr_descanso',value:d}])); BM.margen=m; BM.descanso=d; toast('Márgenes guardados'); drawMar(); }catch(e){ toast('No se pudo guardar'); } };
+    $('#bms').onclick=async()=>{ const m=Math.max(0,+$('#bm1').value||0), d=Math.max(0,+$('#bm2').value||0), cv=($('#bm3').value||'19:00').split(':'), c=+cv[0]*60+ +cv[1], tl=$('#bm4').value.replace(/^\s*(\+|00)34/,'').replace(/\D/g,''); if(tl&&!/^[6-9]\d{8}$/.test(tl)){ toast('El teléfono tiene que tener 9 cifras',1); return; } try{ await run(sb.from('app_settings').upsert([{key:'barr_margen',value:m},{key:'barr_descanso',value:d},{key:'barr_control',value:c},...(tl?[{key:'tel_emergencia',value:+tl}]:[])])); if(!tl) await run(sb.from('app_settings').delete().eq('key','tel_emergencia')); BM.margen=m; BM.descanso=d; BM.control=c; BM.tel=tl||null; toast('Márgenes guardados'); drawMar(); }catch(e){ toast('No se pudo guardar'); } };
   };
   drawMar();
   const stOf=a=>({n:bk[a.id]||0,g:gc[a.id]||0});
@@ -1693,14 +1697,15 @@ async function vCena(){
 const cnt0=(arr,fn)=>arr.filter(fn).length;
 
 /* ---------- quién está dónde (barrancos en vivo) ---------- */
-let BM={margen:30,descanso:60,cupo:8}; // minutos: cortesía antes de avisar y descanso entre barrancos (tabla app_settings)
-async function loadBM(){ try{ const r=await run(sb.from('app_settings').select('key,value')); r.forEach(x=>{ if(x.key==='barr_margen')BM.margen=+x.value; if(x.key==='barr_descanso')BM.descanso=+x.value; if(x.key==='barr_cupo')BM.cupo=+x.value; }); }catch(e){} return BM; }
+let BM={margen:30,descanso:60,cupo:8,control:1140,tel:null}; // minutos: cortesía antes de avisar y descanso entre barrancos (tabla app_settings)
+async function loadBM(){ try{ const r=await run(sb.from('app_settings').select('key,value')); r.forEach(x=>{ if(x.key==='barr_margen')BM.margen=+x.value; if(x.key==='barr_descanso')BM.descanso=+x.value; if(x.key==='barr_cupo')BM.cupo=+x.value; if(x.key==='barr_control')BM.control=+x.value; if(x.key==='tel_emergencia')BM.tel=x.value; }); }catch(e){} return BM; }
 const waNum = p => { let d=String(p||'').replace(/\D/g,''); if(d.length===9) d='34'+d; return d; };
 const waLink = (p,t) => { const n=waNum(p); return n ? `https://wa.me/${n}?text=${encodeURIComponent(t)}` : ''; };
 const fmtDur = m => { m=Math.max(0,Math.round(m)); const h=Math.floor(m/60), r=m%60; return h ? h+' h'+(r?' '+r+' min':'') : r+' min'; };
 let barrMode='gest';
 const barrTabsHtml=()=>`<div class="seg" style="margin:0"><button data-bm="gest" class="${barrMode==='gest'?'on':''}">Gestión y plazas</button><button data-bm="seg" class="${barrMode==='seg'?'on':''}">Seguimiento en vivo</button></div>`;
 const bindBarrTabs=()=>document.querySelectorAll('[data-bm]').forEach(b=>b.onclick=()=>{ barrMode=b.dataset.bm; show('barr'); });
+const ctlTxt=()=>String(Math.floor(BM.control/60)).padStart(2,'0')+':'+String(BM.control%60).padStart(2,'0');
 let live=null, dondeFilter='', segF='todos', demoSeg=false, demoGrs=null, demoMem=null;
 function makeDemo(bAll){
   const N=['Marta Lasaosa','Jorge Pueyo','Elena Abadía','Pablo Ríos','Carla Moreno','Iván Serrano','Lucía Navarro','Hugo Castán','Sara Bielsa','Diego Palacín','Nuria Fanlo','Adrián Mur','Irene Solanilla','Raúl Campo','Clara Escartín','Óscar Buil','Laia Ferrer','Marc Puig','Ana Lopes','Rui Costa','Sofia Pinto','João Dias','Paula Ibarz','Dani Gracia'];
@@ -1710,14 +1715,30 @@ function makeDemo(bAll){
     const size=3+((i+j)%4), id='demo-'+b.id+'-'+j, slot=T+(c.off)*M;
     const act={id:b.id,title:b.title,starts_at:new Date(slot).toISOString(),ends_at:null,duration_min:180,approach_min:30,return_min:20};
     const led=N[k%N.length]; const g={id,size,status:c.st,nota:null,slot_at:null,started_at:c.st==='apuntado'?null:new Date(slot+5*M).toISOString(),finished_at:c.st==='finalizado'?new Date(slot+250*M).toISOString():null,activity:act,leader:{full_name:led,code:code+k,phone:'6000000'+String(10+k).padStart(2,'0')},starter:null,finisher:null};
+    if(k===2||k===6){ g.sos_kind=k===2?'ayuda':'retraso'; g.sos_at=new Date(T-12*M).toISOString(); g.sosper={full_name:N[(k+1)%N.length],phone:'600000099'}; g.status='en_ruta'; g.started_at=g.started_at||new Date(slot).toISOString(); g.finished_at=null; }
     if(k===1) g.nota='Uno del grupo con rampa en el tobillo; van más despacio.';
     grs.push(g); for(let m=0;m<size;m++){ const n=N[(k+m)%N.length]; mem.push({group_id:id,participant:{full_name:n,code:code+k+m}}); } k++; }); });
   return {grs,mem};
 }
+/* emergencia: se vigila desde cualquier pestaña del panel cada 15 s; banda roja y pitido hasta que alguien la marca como vista */
+let sosN=0, sosAC=null; document.addEventListener('click',()=>{ try{ sosAC=sosAC||new (window.AudioContext||window.webkitAudioContext)(); if(sosAC.state==='suspended') sosAC.resume(); }catch(e){} });
+const sosBeep=()=>{ if(!sosAC) return; [0,.35,.7].forEach(t=>{ const o=sosAC.createOscillator(), g=sosAC.createGain(); o.frequency.value=880; g.gain.value=.25; o.connect(g); g.connect(sosAC.destination); o.start(sosAC.currentTime+t); o.stop(sosAC.currentTime+t+.22); }); };
+const sosTit=document.title;
+async function sosPoll(){ if(document.getElementById('app').classList.contains('hide')) return;
+  let r; try{ r=await sb.from('groups').select('id,size,sos_at,slot_at,activity:activities(title),leader:participants!leader_id(full_name,phone)').eq('sos_kind','ayuda').is('sos_ok_at',null); }catch(e){ return; } if(!r||r.error) return;
+  const L=r.data||[]; let el=document.getElementById('sosbar'); sosN=L.length;
+  document.title=L.length?'🆘 AYUDA · '+sosTit:sosTit;
+  if(!L.length){ if(el) el.remove(); document.body.style.paddingTop=''; return; }
+  if(!el){ el=document.createElement('div'); el.id='sosbar'; el.setAttribute('role','alert'); document.body.appendChild(el); }
+  el.innerHTML=L.map(g=>`<div>🆘 <b>PIDEN AYUDA</b> · ${esc(g.activity?g.activity.title:'')} · turno ${g.slot_at?hm(g.slot_at):''} · ${g.size} pers. · ${esc(g.leader?g.leader.full_name:'')} · ${hm(g.sos_at)}</div>`).join('')+'<button type="button">Ver y atender</button>';
+  el.querySelector('button').onclick=()=>{ demoSeg=false; barrMode='seg'; segF='todos'; show('barr'); };
+  document.body.style.paddingTop=el.offsetHeight+'px';
+  sosBeep(); }
+setInterval(sosPoll,15000); setTimeout(sosPoll,4000);
 async function vDonde(){
   await loadBM();
   const [grs,mem,acts,bAll] = await Promise.all([
-    run(sb.from('groups').select('id,size,status,nota,slot_at,started_at,finished_at,activity:activities(id,title,starts_at,ends_at,duration_min,approach_min,return_min),leader:participants!leader_id(full_name,code,phone),starter:participants!started_by(full_name),finisher:participants!finished_by(full_name)')),
+    run(sb.from('groups').select('id,size,status,nota,sos_kind,sos_at,sos_ok_at,sosper:participants!sos_by(full_name,phone),slot_at,started_at,finished_at,activity:activities(id,title,starts_at,ends_at,duration_min,approach_min,return_min),leader:participants!leader_id(full_name,code,phone),starter:participants!started_by(full_name),finisher:participants!finished_by(full_name)')),
     run(sb.from('bookings').select('group_id,participant:participants(full_name,code)').not('group_id','is',null)),
     run(sb.from('activities').select('id,kind,title,starts_at').neq('kind','barranco').neq('kind','cena').neq('kind','acreditacion').order('starts_at')),
     run(sb.from('activities').select('id,title').eq('kind','barranco').order('title'))
@@ -1725,86 +1746,104 @@ async function vDonde(){
   if(demoSeg){ if(!demoGrs){ const d=makeDemo(bAll); demoGrs=d.grs; demoMem=d.mem; } grs.length=0; demoGrs.forEach(g=>grs.push(g)); mem.length=0; demoMem.forEach(m=>mem.push(m)); }
   grs.forEach(g=>{ if(g.slot_at&&g.activity) g.activity={...g.activity,starts_at:g.slot_at}; });
   const now=Date.now();
+  const ctlD=new Date(now); ctlD.setHours(Math.floor(BM.control/60),BM.control%60,0,0); const ctlT=ctlD.getTime();
   const info = g => {
-    const a=g.activity, st=g.started_at?new Date(g.started_at).getTime():null;
-    let deadline=null;
-    if(g.status==='en_ruta'){ if(a.duration_min&&st) deadline=st+((a.approach_min||0)+a.duration_min+(a.return_min||0)+BM.margen)*60000; else if(a.ends_at) deadline=new Date(a.ends_at).getTime(); }
-    const late = g.status==='en_ruta' && deadline && now>deadline;
-    const noshow = g.status==='apuntado' && a.starts_at && now>new Date(a.starts_at).getTime()+BM.margen*60000;
-    return {late,noshow,st,deadline};
+    // siempre se cuenta desde la hora reservada, aunque nadie pulse «Empezamos»
+    const a=g.activity, st=g.started_at?new Date(g.started_at).getTime():null, slot=a.starts_at?new Date(a.starts_at).getTime():null;
+    const deadline = slot&&g.status!=='finalizado' ? slot+((a.approach_min||0)+(a.duration_min||180)+(a.return_min||0)+BM.margen)*60000 : null;
+    const late = !!deadline && now>deadline;
+    const noshow = !late && g.status==='apuntado' && slot && now>slot+BM.margen*60000;
+    const sos = g.sos_kind==='ayuda';
+    const quiza = g.status==='apuntado' && slot && now>=slot; // puede estar dentro: ha pasado su hora y no consta nada
+    const ctl = !late && !sos && g.status!=='finalizado' && slot && slot<=ctlT && now>=ctlT;
+    return {late,noshow:noshow&&!ctl,st,deadline,slot,sos,quiza,ctl};
   };
   const all = grs.map(g=>({g,...info(g),m:mem.filter(x=>x.group_id===g.id)}));
   const list = all;
   const first = n => (n||'').split(' ')[0];
   const wa = x => {
     const a=x.g.activity, p=x.g.leader.phone, nm=first(x.g.leader.full_name);
-    const t = x.late ? `Hola ${nm}, soy de la organización de Pirineos Canyon. Vuestro grupo salió a las ${hm(x.g.started_at)} del barranco ${a.title} y aún no consta la llegada. ¿Va todo bien? ¿Dónde estáis?`
-      : `Hola ${nm}, soy de la organización de Pirineos Canyon. Vuestro grupo tenía el barranco ${a.title} a las ${hm(a.starts_at)} y no consta que hayáis salido. ¿Vais a hacerlo o preferís cancelar?`;
+    const t = (x.late||x.sos||x.ctl) ? `Hola ${nm}, soy de la organización de Pirineos Canyon. Vuestro grupo tenía el barranco ${a.title} a las ${hm(a.starts_at)} y aún no consta que hayáis salido de él. ¿Va todo bien? ¿Dónde estáis?`
+      : `Hola ${nm}, soy de la organización de Pirineos Canyon. Vuestro grupo tenía el barranco ${a.title} a las ${hm(a.starts_at)} y no consta que hayáis empezado. ¿Vais a hacerlo o preferís cancelar?`;
     const u=waLink(p,t);
     return u ? `<a class="b sm wa" href="${esc(u)}" target="_blank" rel="noopener">WhatsApp</a>` : '<span class="mut">sin teléfono</span>';
   };
   const people = x => x.m.map(k=>`${esc(k.participant.full_name)} <span class="mut">${pad(k.participant.code)}</span>`).join(' · ');
-  const btns = x => x.g.status==='apuntado' ? `<button class="b sm" data-g="${x.g.id}" data-s="en_ruta">Ha salido</button>`
-    : x.g.status==='en_ruta' ? `<button class="b sm ghost" data-g="${x.g.id}" data-s="finalizado">Ha llegado</button>` : '';
+  const btns = x => x.g.status==='apuntado' ? `<button class="b sm" data-g="${x.g.id}" data-s="en_ruta">Han empezado</button>`
+    : x.g.status==='en_ruta' ? `<button class="b sm ghost" data-g="${x.g.id}" data-s="finalizado">Ya están fuera</button>` : '';
+  const btnsA = x => x.g.status==='apuntado'&&(x.quiza) ? `<button class="b sm ghost" data-g="${x.g.id}" data-s="finalizado">Ya están fuera</button><button class="b sm ghost" data-g="${x.g.id}" data-s="finalizado" data-no="1">No han entrado</button>` : '';
   const noteBtn = x => `<button class="b sm ghost" data-gn="${x.g.id}">${x.g.nota?'Editar nota':'+ Nota'}</button>`;
   const noteTxt = x => x.g.nota?`<div class="gnota">📝 ${esc(x.g.nota)}</div>`:'';
   const first2 = n => (n||'').split(' ')[0];
-  const dly = x => x.late ? Math.max(0,(now-x.deadline)/60000) : x.noshow ? Math.max(0,(now-new Date(x.g.activity.starts_at).getTime())/60000) : 0;
-  const alerts = all.filter(x=>x.late||x.noshow).sort((a,b)=>dly(b)-dly(a));
+  const dly = x => x.sos ? Math.max(0,(now-new Date(x.g.sos_at))/60000) : x.ctl ? Math.max(0,(now-ctlT)/60000) : x.late ? Math.max(0,(now-x.deadline)/60000) : x.noshow ? Math.max(0,(now-new Date(x.g.activity.starts_at).getTime())/60000) : 0;
+  const alerts = all.filter(x=>x.late||x.noshow||x.sos||x.ctl).sort((a,b)=>(b.sos-a.sos)||((b.late||b.ctl)-(a.late||a.ctl))||dly(b)-dly(a));
+  const nVis = Math.max(now>=ctlT?99:4, alerts.filter(x=>x.sos).length); // tras el control se ven todos
+  const sosTxt = x => x.g.sos_kind ? `<div class="sosl2 ${x.g.sos_kind}">${x.sos?'🆘 <b>PIDEN AYUDA</b>':'<b>Avisan de retraso, están bien</b>'} · ${hm(x.g.sos_at)}${x.g.sosper?' · lo envía '+esc(x.g.sosper.full_name)+(x.g.sosper.phone?` · <a href="tel:${esc(String(x.g.sosper.phone).replace(/[^\d+]/g,''))}">${esc(x.g.sosper.phone)}</a>`:''):''}${x.g.sos_ok_at?' · ✓ atendido '+hm(x.g.sos_ok_at):''}</div>` : '';
+  const sosBtn = x => x.g.sos_kind ? `${x.sos&&!x.g.sos_ok_at?`<button class="b sm red" data-so="${x.g.id}" data-sa="atender">Lo hemos visto</button>`:''}<button class="b sm ghost" data-so="${x.g.id}" data-sa="cerrar">Cerrar aviso</button>` : '';
   const tel = x => { const p=(x.g.leader.phone||'').replace(/[^\d+]/g,''); return p?`<a class="b sm ghost" href="tel:${esc(p)}">Llamar</a>`:''; };
   const lead = x => `${esc(x.g.leader.full_name)} <span class="mut">${pad(x.g.leader.code)}</span>`;
-  const alertCard = x => { const d=Math.round(dly(x)), late=x.late; return `<div class="al ${late?'late':'noshow'}">
-    <div class="ad"><b>+${fmtDur(d)}</b><small>${late?'sin llegar':'sin salir'}</small></div>
+  const alertCard = x => { const d=Math.round(dly(x)), late=x.late, sinE=x.g.status==='apuntado'; return `<div class="al ${x.sos?'sosal':late||x.ctl?'late':'noshow'}">
+    <div class="ad"><b>${x.sos?'🆘':'+'+fmtDur(d)}</b><small>${x.sos?'hace '+fmtDur(d):late?'no consta fuera':x.ctl?'control '+ctlTxt():'sin empezar'}</small></div>
     <div class="ab"><div class="at"><b>${esc(x.g.activity.title)}</b> <span class="mut">· turno ${hm(x.g.activity.starts_at)} · ${x.g.size} pers.</span></div>
       <div class="mut">Cabeza: ${lead(x)}${x.g.leader.phone?' · '+esc(x.g.leader.phone):''}</div>
-      <div class="mut">${late?`Salió ${hm(x.g.started_at)} · debía estar de vuelta a las ${hm(new Date(x.deadline))}`:`Debía salir a las ${hm(x.g.activity.starts_at)} y no consta la salida`}</div>
-      ${noteTxt(x)}<div class="aa">${tel(x)}${wa(x)}${btns(x)}${noteBtn(x)}</div></div></div>`; };
-  const chip = x => { const st=x.g.status, cl=x.late?'late':x.noshow?'noshow':st;
-    const txt = st==='en_ruta' ? `salió ${hm(x.g.started_at)}${x.deadline?' · vuelta '+hm(new Date(x.deadline-BM.margen*60000)):''}` : st==='finalizado' ? `llegó ${x.g.finished_at?hm(x.g.finished_at):''}` : 'esperando';
-    return `<div class="gp ${cl}"><span class="dot"></span><div class="gt"><b>${esc(first2(x.g.leader.full_name))}</b> <span class="mut">${pad(x.g.leader.code)} · ${x.g.size} pers.</span><div class="mut">${txt}${x.late?' · +'+fmtDur(Math.round(dly(x))):''}${x.noshow?' · +'+fmtDur(Math.round(dly(x)))+' tarde':''}</div>${noteTxt(x)}</div><div class="ga">${btns(x)}${noteBtn(x)}</div></div>`; };
+      <div class="mut">${x.deadline?(sinE?'Nadie ha pulsado «Empezamos»':'Empezó a las '+hm(x.g.started_at))+` · vuelta prevista a las ${hm(new Date(x.deadline-BM.margen*60000))}${late?', aviso desde las '+hm(new Date(x.deadline)):''}`:''}</div>
+      ${x.sos||late||x.ctl?`<div class="mut">Grupo: ${people(x)||'—'}</div>`:''}${sosTxt(x)}${noteTxt(x)}<div class="aa">${sosBtn(x)}${tel(x)}${wa(x)}${btns(x)}${btnsA(x)}${noteBtn(x)}</div></div></div>`; };
+  const chip = x => { const st=x.g.status, cl=x.late||x.sos||x.ctl?'late':x.noshow?'noshow':st;
+    const txt = st==='en_ruta' ? `empezó ${hm(x.g.started_at)}${x.deadline?' · vuelta '+hm(new Date(x.deadline-BM.margen*60000)):''}` : st==='finalizado' ? (x.g.nota||'').startsWith('No han entrado')?'no entraron':`fuera ${x.g.finished_at?hm(x.g.finished_at):''}` : x.quiza?'sin empezar · puede estar dentro':'esperando';
+    return `<div class="gp ${cl}"><span class="dot"></span><div class="gt"><b>${esc(first2(x.g.leader.full_name))}</b> <span class="mut">${pad(x.g.leader.code)} · ${x.g.size} pers.</span><div class="mut">${txt}${x.late?' · +'+fmtDur(Math.round(dly(x))):''}${x.noshow?' · +'+fmtDur(Math.round(dly(x)))+' tarde':''}</div>${sosTxt(x)}${noteTxt(x)}</div><div class="ga">${btns(x)}${btnsA(x)}${noteBtn(x)}</div></div>`; };
   const byB = bAll.map(b=>({b,gs:all.filter(x=>x.g.activity&&x.g.activity.id===b.id)}));
   const barrCard = ({b,gs}) => {
-    const inside=gs.filter(x=>x.g.status==='en_ruta').reduce((t,x)=>t+x.g.size,0), wait=gs.filter(x=>x.g.status==='apuntado').length, done=gs.filter(x=>x.g.status==='finalizado').length, al=gs.filter(x=>x.late||x.noshow).length;
+    const inside=gs.filter(x=>x.g.status==='en_ruta').reduce((t,x)=>t+x.g.size,0), wait=gs.filter(x=>x.g.status==='apuntado').length, done=gs.filter(x=>x.g.status==='finalizado').length, al=gs.filter(x=>x.late||x.noshow||x.sos||x.ctl).length;
     const slots={}; gs.forEach(x=>{ const k=hm(x.g.activity.starts_at); (slots[k]=slots[k]||[]).push(x); });
     const rowsH=Object.keys(slots).sort().map(k=>`<div class="sl"><div class="stm">${k}</div><div class="sgp">${slots[k].map(chip).join('')}</div></div>`).join('')||'<div class="mut" style="padding:6px 0">Sin grupos apuntados.</div>';
     const nxt=gs.filter(x=>x.g.status==='en_ruta'&&x.deadline&&!x.late).map(x=>x.deadline-BM.margen*60000).sort((p,q)=>p-q)[0];
     const stc=al?'hasal':inside?'isin':wait?'iswait':done?'isdone':'isidle';
-    return `<details class="bq ${stc}" ${al?'open':''}><summary><b>${esc(b.title)}</b>${nxt?`<span class="nxt">vuelve ~${hm(new Date(nxt))}</span>`:''}<span class="chips">${inside?`<span class="ch in">${inside} dentro</span>`:''}${wait?`<span class="ch">${wait} esperando</span>`:''}${done?`<span class="ch ok">${done} llegados</span>`:''}${al?`<span class="ch chal">${al} aviso${al>1?'s':''}</span>`:''}${!gs.length?'<span class="ch">sin grupos</span>':''}</span></summary>${rowsH}</details>`; };
-  const sev=z=>z.gs.some(x=>x.late||x.noshow)?4:z.gs.some(x=>x.g.status==='en_ruta')?3:z.gs.some(x=>x.g.status==='apuntado')?2:z.gs.length?1:0;
+    return `<details class="bq ${stc}" ${al?'open':''}><summary><b>${esc(b.title)}</b>${nxt?`<span class="nxt">vuelve ~${hm(new Date(nxt))}</span>`:''}<span class="chips">${inside?`<span class="ch in">${inside} dentro</span>`:''}${wait?`<span class="ch">${wait} esperando</span>`:''}${done?`<span class="ch ok">${done} fuera</span>`:''}${al?`<span class="ch chal">${al} aviso${al>1?'s':''}</span>`:''}${!gs.length?'<span class="ch">sin grupos</span>':''}</span></summary>${rowsH}</details>`; };
+  const sev=z=>z.gs.some(x=>x.sos)?5:z.gs.some(x=>x.late||x.noshow||x.ctl)?4:z.gs.some(x=>x.g.status==='en_ruta')?3:z.gs.some(x=>x.g.status==='apuntado')?2:z.gs.length?1:0;
   byB.sort((p,q)=>sev(q)-sev(p)||p.b.title.localeCompare(q.b.title));
   const bIdle=byB.filter(z=>!z.gs.length);
-  const bShow=segF==='avisos'?byB.filter(z=>sev(z)===4):segF==='activos'?byB.filter(z=>sev(z)>=2):byB.filter(z=>z.gs.length);
+  const bShow=segF==='avisos'?byB.filter(z=>sev(z)>=4):segF==='activos'?byB.filter(z=>sev(z)>=2):byB.filter(z=>z.gs.length);
   const nTot=all.length||1, pc=n=>Math.round(n*100/nTot)+' %';
   const nR=all.filter(x=>x.g.status==='en_ruta'), nW=all.filter(x=>x.g.status==='apuntado'), nF=all.filter(x=>x.g.status==='finalizado');
-  const persDentro=nR.reduce((t,x)=>t+x.g.size,0);
+  const dentro=all.filter(x=>x.g.status==='en_ruta'||x.quiza);
+  const persDentro=dentro.reduce((t,x)=>t+x.g.size,0);
+  /* control de salidas: a la hora fijada todos los grupos de hoy (o de antes) tienen que constar fuera */
+  const hoyG=all.filter(x=>x.slot&&x.slot<ctlT-BM.control*60000+864e5), hoyDia=hoyG.filter(x=>x.slot>=ctlT-BM.control*60000), pend=hoyG.filter(x=>x.g.status!=='finalizado'), pp=pend.reduce((t,x)=>t+x.g.size,0), nh=hoyDia.length+pend.filter(x=>x.slot<ctlT-BM.control*60000).length;
+  const ctlHtml = !nh?`<div class="card ctl">Control de salidas: <b>${ctlTxt()}</b>. A esa hora todos los grupos tienen que constar fuera. Hoy no hay barrancos.</div>`
+    : now<ctlT?`<div class="card ctl">Control de salidas: <b>${ctlTxt()}</b> (en ${fmtDur((ctlT-now)/60000)}). ${pend.length?`Faltan por salir <b>${pend.length} de ${nh} grupos</b> (${Math.round(pend.length*100/nh)} %), ${pp} personas.`:`Los ${nh} grupos de hoy (100 %) ya constan fuera ✓`}</div>`
+    : pend.length?`<div class="card ctl bad"><b>CONTROL DE LAS ${ctlTxt()}: ${pend.length} de ${nh} grupos (${Math.round(pend.length*100/nh)} %), ${pp} personas, no constan fuera.</b> Llamad uno a uno y marcad «Ya están fuera».</div>`
+    : `<div class="card ctl good"><b>✓ Control de las ${ctlTxt()}:</b> los ${nh} grupos de hoy (100 %) constan fuera.</div>`;
   const head = `<div class="row" style="margin:0 0 12px"><h2 style="margin:0">Barrancos</h2>${barrTabsHtml()}</div>`;
   const demoBtn = `<button class="b sm ghost" id="demotog">${demoSeg?'Salir de la simulación':'Ver simulación'}</button>`;
-  const demoBan = demoSeg?`<div class="card" style="background:#fff4dc;border-color:#e8c97a;margin:0 0 12px"><b>SIMULACIÓN</b> · datos inventados, no se guarda nada en la base de datos. Puedes pulsar Ha salido / Ha llegado / Nota para probar.</div>`:'';
+  const demoBan = demoSeg?`<div class="card" style="background:#fff4dc;border-color:#e8c97a;margin:0 0 12px"><b>SIMULACIÓN</b> · datos inventados, no se guarda nada en la base de datos. Puedes pulsar Han empezado / Ya están fuera / Nota para probar.</div>`:'';
   const secBtn = `<button class="b red secbtn" id="secopen">Quién está dentro ahora · ${persDentro} pers.</button>`;
   $('#main').innerHTML = `
   ${head}${demoBan}
-  <div class="row" style="margin:0 0 12px;justify-content:space-between;gap:8px"><div class="mut">Se actualiza solo cada 30 s. Avisa a +${BM.margen} min del tiempo previsto o de la hora de salida.</div><div class="row" style="gap:8px">${demoBtn}${secBtn}</div></div>
+  <div class="row" style="margin:0 0 12px;justify-content:space-between;gap:8px"><div class="mut">Se actualiza solo cada 30 s. Cuenta desde la hora reservada, aunque nadie pulse «Empezamos», y avisa a los ${BM.margen} min.</div><div class="row" style="gap:8px">${demoBtn}${secBtn}</div></div>
+  ${ctlHtml}
   <div class="stats stl">
-    <div class="stat"><b>${nR.length}</b>En ruta <small>${pc(nR.length)} · ${persDentro} pers.</small></div>
-    <div class="stat"><b>${nW.length}</b>Sin salir <small>${pc(nW.length)}</small></div>
-    <div class="stat"><b>${nF.length}</b>Finalizados <small>${pc(nF.length)}</small></div>
+    <div class="stat"><b>${nR.length}</b>En ruta <small>${pc(nR.length)} · ${nR.reduce((t,x)=>t+x.g.size,0)} pers.</small></div>
+    <div class="stat"><b>${nW.length}</b>Sin empezar <small>${pc(nW.length)}</small></div>
+    <div class="stat"><b>${nF.length}</b>Fuera <small>${pc(nF.length)}</small></div>
     <div class="stat ${alerts.length?'alert':''}"><b>${alerts.length}</b>Avisos <small>${pc(alerts.length)}</small></div>
   </div>
-  ${alerts.length?`<h3 class="ah red">Avisos · de más a menos retraso</h3><div class="als">${alerts.slice(0,4).map(alertCard).join('')}${alerts.length>4?`<details class="moreal"><summary>Ver los ${alerts.length-4} avisos restantes</summary>${alerts.slice(4).map(alertCard).join('')}</details>`:''}</div>`:'<div class="card mut" style="margin-bottom:12px">✓ Sin avisos: todos los grupos van en hora.</div>'}
+  ${alerts.length?`<h3 class="ah red">Avisos · de más a menos retraso</h3><div class="als">${alerts.slice(0,nVis).map(alertCard).join('')}${alerts.length>nVis?`<details class="moreal"><summary>Ver ${alerts.length-nVis===1?'el aviso restante':'los '+(alerts.length-nVis)+' avisos restantes'}</summary>${alerts.slice(nVis).map(alertCard).join('')}</details>`:''}</div>`:'<div class="card mut" style="margin-bottom:12px">✓ Sin avisos: todos los grupos van en hora.</div>'}
   <h3 class="ah" style="color:#555">Por barranco y turno</h3>
   <div class="segf">${[['todos','Todos'],['activos','Con actividad'],['avisos','Solo con avisos']].map(([k,l])=>`<button class="chip ${segF===k?'on':''}" data-sf="${k}">${l}</button>`).join('')}</div>
   <div class="bqs">${bShow.map(barrCard).join('')}</div>
   ${segF==='todos'&&bIdle.length?`<div class="idle">Sin grupos: ${bIdle.map(z=>esc(z.b.title)).join(' · ')}</div>`:''}
   ${!grs.length?'<div class="card mut">Todavía no hay grupos de barranco apuntados.</div>':''}`;
   bindBarrTabs();
-  const secHtml = () => { const bs=byB.map(({b,gs})=>({b,gs:gs.filter(x=>x.g.status==='en_ruta')})).filter(z=>z.gs.length);
-    return `<div id="secov"><div class="secin"><div class="sech"><h2 style="margin:0">Quién está dentro ahora</h2><div class="mut">${new Date().toLocaleString('es-ES',{weekday:'long',hour:'2-digit',minute:'2-digit'})} · ${persDentro} personas en ${nR.length} grupos</div><div class="secb noprint"><button class="b red" id="secprint">Imprimir</button> <button class="b ghost" id="secclose">Cerrar</button></div></div>
-    ${bs.map(({b,gs})=>`<div class="secb2"><h3>${esc(b.title)} <span class="mut">· ${gs.reduce((t,x)=>t+x.g.size,0)} pers.</span></h3>${gs.map(x=>`<div class="secg"><div><b>Turno ${hm(x.g.activity.starts_at)}</b> · salió ${hm(x.g.started_at)}${x.deadline?' · vuelta prevista '+hm(new Date(x.deadline-BM.margen*60000)):''}${x.late?' · <b style="color:#AA132E">SIN LLEGAR</b>':''}</div><div>Cabeza: ${lead(x)} · ${x.g.leader.phone?`<a href="tel:${esc((x.g.leader.phone||'').replace(/[^\d+]/g,''))}">${esc(x.g.leader.phone)}</a>`:'sin teléfono'}</div><div class="mut">${people(x)||'—'}</div>${noteTxt(x)}</div>`).join('')}</div>`).join('')||'<p class="mut">Ahora mismo no hay ningún grupo en ruta.</p>'}</div></div>`; };
+  const secHtml = () => { const bs=byB.map(({b,gs})=>({b,gs:gs.filter(x=>x.g.status==='en_ruta'||x.quiza)})).filter(z=>z.gs.length);
+    return `<div id="secov"><div class="secin"><div class="sech"><h2 style="margin:0">Quién está dentro ahora</h2><div class="mut">${new Date().toLocaleString('es-ES',{weekday:'long',hour:'2-digit',minute:'2-digit'})} · ${persDentro} personas en ${dentro.length} grupos</div><div class="secb noprint"><button class="b red" id="secprint">Imprimir</button> <button class="b ghost" id="secclose">Cerrar</button></div></div>
+    ${bs.map(({b,gs})=>`<div class="secb2"><h3>${esc(b.title)} <span class="mut">· ${gs.reduce((t,x)=>t+x.g.size,0)} pers.</span></h3>${gs.map(x=>`<div class="secg"><div><b>Turno ${hm(x.g.activity.starts_at)}</b> · ${x.g.started_at?'empezó '+hm(x.g.started_at):'<b>sin confirmar que haya entrado</b>'}${x.deadline?' · vuelta prevista '+hm(new Date(x.deadline-BM.margen*60000)):''}${x.late?' · <b style="color:#AA132E">NO CONSTA FUERA</b>':''}${x.sos?' · <b style="color:#AA132E">PIDEN AYUDA</b>':''}</div><div>Cabeza: ${lead(x)} · ${x.g.leader.phone?`<a href="tel:${esc((x.g.leader.phone||'').replace(/[^\d+]/g,''))}">${esc(x.g.leader.phone)}</a>`:'sin teléfono'}</div><div class="mut">${people(x)||'—'}</div>${noteTxt(x)}</div>`).join('')}</div>`).join('')||'<p class="mut">Ahora mismo no hay ningún grupo en ruta.</p>'}</div></div>`; };
   $('#secopen').onclick = () => { const o=document.getElementById('secov'); if(o) o.remove(); document.body.insertAdjacentHTML('beforeend',secHtml()); document.getElementById('secclose').onclick=()=>document.getElementById('secov').remove(); document.getElementById('secprint').onclick=()=>window.print(); };
   document.querySelectorAll('[data-sf]').forEach(b=>b.onclick=()=>{ segF=b.dataset.sf; vDonde(); });
   $('#demotog').onclick = () => { demoSeg=!demoSeg; demoGrs=null; vDonde(); };
-  $('#main').onclick = async e => { const n=e.target.closest('[data-gn]'); if(n){ const g=grs.find(r=>r.id===n.dataset.gn); const v=prompt('Nota de incidencia (vacío para borrar):', (g&&g.nota)||''); if(v===null) return; if(demoSeg){ if(g) g.nota=v.trim()||null; toast('Nota guardada (simulación)'); vDonde(); return; } await run(sb.rpc('group_set_note',{p_group:n.dataset.gn,p_note:v.trim()||null})); toast('Nota guardada'); vDonde(); return; } const b=e.target.closest('[data-g]'); if(!b) return;
-    if(demoSeg){ const g=grs.find(r=>r.id===b.dataset.g); if(g){ g.status=b.dataset.s; const t=new Date().toISOString(); if(g.status==='en_ruta') g.started_at=t; else g.finished_at=t; } toast('Simulación: grupo actualizado'); vDonde(); return; }
+  $('#main').onclick = async e => { const so=e.target.closest('[data-so]'); if(so){ const ac=so.dataset.sa; if(demoSeg){ const g=grs.find(r=>r.id===so.dataset.so); if(g){ if(ac==='cerrar') g.sos_kind=null; else g.sos_ok_at=new Date().toISOString(); } toast('Simulación: aviso actualizado'); vDonde(); return; } if(ac==='cerrar'&&!confirm('¿Cerrar el aviso? Hazlo solo si ya está resuelto.')) return; await run(sb.rpc('group_sos_admin',{p_group:so.dataset.so,p_action:ac})); toast(ac==='cerrar'?'Aviso cerrado':'Marcado como visto: el grupo lo ve en su móvil'); vDonde(); sosPoll(); return; }
+    const n=e.target.closest('[data-gn]'); if(n){ const g=grs.find(r=>r.id===n.dataset.gn); const v=prompt('Nota de incidencia (vacío para borrar):', (g&&g.nota)||''); if(v===null) return; if(demoSeg){ if(g) g.nota=v.trim()||null; toast('Nota guardada (simulación)'); vDonde(); return; } await run(sb.rpc('group_set_note',{p_group:n.dataset.gn,p_note:v.trim()||null})); toast('Nota guardada'); vDonde(); return; } const b=e.target.closest('[data-g]'); if(!b) return;
+    if(demoSeg){ const g=grs.find(r=>r.id===b.dataset.g); if(g){ if(b.dataset.no) g.nota='No han entrado'; g.status=b.dataset.s; const t=new Date().toISOString(); if(g.status==='en_ruta') g.started_at=t; else g.finished_at=t; } toast('Simulación: grupo actualizado'); vDonde(); return; }
+    if(b.dataset.no){ const g=grs.find(r=>r.id===b.dataset.g); await run(sb.rpc('group_set_note',{p_group:b.dataset.g,p_note:'No han entrado'+(g&&g.nota?' · '+g.nota:'')})); }
     await run(sb.rpc('group_set_status',{p_group:b.dataset.g,p_status:b.dataset.s})); toast('Grupo actualizado'); vDonde(); };
 }
 

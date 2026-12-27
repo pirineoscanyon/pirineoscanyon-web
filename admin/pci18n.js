@@ -8,6 +8,34 @@ try{var s=localStorage.getItem('pcLang');if(LANGS.indexOf(s)>=0)LANG=s;else{var 
 
 /* exactos: [es, en, pt] */
 var D=[
+["¿Ha pasado algo?", "Has something happened?", "Aconteceu alguma coisa?"],
+["🆘 Necesitamos ayuda", "🆘 We need help", "🆘 Precisamos de ajuda"],
+["Necesitamos ayuda", "We need help", "Precisamos de ajuda"],
+["Vamos con retraso, estamos bien", "We are running late, we are fine", "Vamos atrasados, estamos bem"],
+["Falsa alarma, estamos bien", "False alarm, we are fine", "Falso alarme, estamos bem"],
+["📞 Llamar al 112", "📞 Call 112", "📞 Ligar para o 112"],
+["Llamar al 112", "Call 112", "Ligar para o 112"],
+["📞 Llamar a la organización", "📞 Call the organisers", "📞 Ligar para a organização"],
+["Llamar a la organización", "Call the organisers", "Ligar para a organização"],
+["1. Si hay alguien herido o en peligro, llama primero al 112.", "1. If anyone is hurt or in danger, call 112 first.", "1. Se alguém estiver ferido ou em perigo, liga primeiro para o 112."],
+["2. Avisa a la organización.", "2. Alert the organisers.", "2. Avisa a organização."],
+["Verá qué barranco es, quiénes sois y vuestros teléfonos.", "They will see which canyon it is, who you are and your phone numbers.", "Verá qual é o canyon, quem são e os vossos telefones."],
+["Enviar el aviso a la organización", "Send the alert to the organisers", "Enviar o aviso à organização"],
+["Este aviso necesita internet. Sin cobertura de tu compañía, prueba igualmente a llamar al 112: puede entrar por la red de otra.", "This alert needs internet. With no signal from your operator, try calling 112 anyway: it may go through another network.", "Este aviso precisa de internet. Sem rede da tua operadora, tenta na mesma ligar para o 112: pode passar pela rede de outra."],
+["Tu aviso aún NO se ha enviado: no hay conexión.", "Your alert has NOT been sent yet: there is no connection.", "O teu aviso ainda NÃO foi enviado: não há ligação."],
+["Se enviará solo en cuanto haya señal. No cierres esta página.", "It will be sent automatically as soon as there is signal. Do not close this page.", "Será enviado automaticamente assim que houver rede. Não feches esta página."],
+["✓ La organización ha visto el aviso.", "✓ The organisers have seen the alert.", "✓ A organização viu o aviso."],
+["La organización ha visto el aviso.", "The organisers have seen the alert.", "A organização viu o aviso."],
+["La organización todavía no ha confirmado que lo ha visto. Llama también por teléfono.", "The organisers have not confirmed they have seen it yet. Phone them as well.", "A organização ainda não confirmou que o viu. Liga também por telefone."],
+["La organización sabe que estáis bien y que tardaréis más. Al salir, pulsa «Hemos terminado».", "The organisers know you are fine and will take longer. When you are out, press “We have finished”.", "A organização sabe que estão bem e que vão demorar mais. Ao sair, carrega em «Terminámos»."],
+["Aviso enviado a la organización", "Alert sent to the organisers", "Aviso enviado à organização"],
+["✓ Aviso enviado a la organización", "✓ Alert sent to the organisers", "✓ Aviso enviado à organização"],
+["Aviso retirado", "Alert withdrawn", "Aviso retirado"],
+["Tu sesión se ha cerrado: el aviso no se ha enviado. Llama por teléfono.", "You have been signed out: the alert was not sent. Please phone.", "A tua sessão terminou: o aviso não foi enviado. Liga por telefone."],
+["Pulsa otra vez para retirar el aviso", "Press again to withdraw the alert", "Carrega outra vez para retirar o aviso"],
+["Ir a la ficha del barranco", "Go to the canyon page", "Ir para a ficha do canyon"],
+["Tu barranco de ahora", "Your canyon now", "O teu canyon de agora"],
+["Ver mi turno y mi grupo", "See my slot and group", "Ver o meu turno e grupo"],
 ["Usa el correo con el que te inscribiste. Te mandamos un enlace para entrar, sin contraseña.", "Use the email you registered with. We will send you a link to sign in, no password needed.", "Usa o e-mail com que te inscreveste. Enviamos-te um link para entrar, sem palavra-passe."],
 ["Se han pedido demasiados enlaces. Inténtalo dentro de un rato.", "Too many links requested. Try again in a while.", "Foram pedidos demasiados links. Tenta daqui a pouco."],
 ["Ese correo no parece correcto. Revísalo.", "That email does not look right. Please check it.", "Esse e-mail não parece correto. Verifica-o."],
@@ -263,6 +291,8 @@ var IDX={};D.forEach(function(r){IDX[r[0]]={en:r[1],pt:r[2]}});
 
 /* con variables: [regex, en, pt] */
 var R=[
+[/^(🆘 )?Habéis pedido ayuda a las (\d+:\d+)$/,'$1You asked for help at $2','$1Pediram ajuda às $2'],
+[/^Retraso avisado a las (\d+:\d+)$/,'Delay reported at $1','Atraso comunicado às $1'],
 [/^Acabamos de enviarte un enlace\. Espera (\d+) segundos para pedir otro\.$/,'We have just sent you a link. Wait $1 seconds to ask for another.','Acabámos de te enviar um link. Espera $1 segundos para pedir outro.'],
 [/^(\d+) invitaciones enviadas ✓$/,'$1 invitations sent ✓','$1 convites enviados ✓'],
 [/^Invitación enviada a (.+) ✓$/,'Invitation sent to $1 ✓','Convite enviado a $1 ✓'],
