@@ -8,6 +8,8 @@ try{var s=localStorage.getItem('pcLang');if(LANGS.indexOf(s)>=0)LANG=s;else{var 
 
 /* exactos: [es, en, pt] */
 var D=[
+["Avisa a la organización. Verá qué barranco es, quiénes sois y vuestros teléfonos.", "Alert the organisers. They will see which canyon it is, who you are and your phone numbers.", "Avisa a organização. Verá qual é o canyon, quem são e os vossos telefones."],
+["El aviso necesita internet: si no hay conexión, se enviará al recuperar la señal. En una emergencia grave, el teléfono es el 112.", "The alert needs internet: with no connection, it will be sent when the signal is back. In a serious emergency, the number is 112.", "O aviso precisa de internet: sem ligação, será enviado quando houver rede. Numa emergência grave, o número é o 112."],
 ["¿Ha pasado algo?", "Has something happened?", "Aconteceu alguma coisa?"],
 ["🆘 Necesitamos ayuda", "🆘 We need help", "🆘 Precisamos de ajuda"],
 ["Necesitamos ayuda", "We need help", "Precisamos de ajuda"],
